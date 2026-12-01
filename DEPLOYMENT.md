@@ -20,6 +20,7 @@ stores, and creating a GitHub Release draft on the public
   - [CI Workflow](#ci-workflow)
   - [Release Preparation](#release-preparation)
   - [Publish Workflow](#publish-workflow)
+    - [Release approvals](#release-approvals)
     - [Workflow artifacts](#workflow-artifacts)
   - [Failure recovery](#failure-recovery)
   - [Mirror](#mirror)
@@ -98,28 +99,51 @@ the build mounts CRX/AMO secrets).
    converts it per browser — see [Version Tagging](#version-tagging)),
    fetches the channel CRX certificate from Vault, builds
    `{beta|release}-build-output`.
-4. **Static Chrome** — `deploy-to-static.yml` →
+4. **Release approval** — the `approve-release` job waits in the
+   `release-approval` environment and deploys nothing. Steps 5–9 and the
+   static deploy of step 11 start only after it; see
+   [Release approvals](#release-approvals).
+5. **Static Chrome** — `deploy-to-static.yml` →
    `vpn-webext-chrome-{beta|release}`.
-5. **Chrome Web Store** — `deploy-to-chrome-web-store.yml` (beta or
+6. **Chrome Web Store** — `deploy-to-chrome-web-store.yml` (beta or
    release item id), staged: after review, publish the version manually
    from the Developer Dashboard and set the rollout percentage there.
-6. **Release AMO** — `deploy-to-firefox-addons.yml` (listed) with
+7. **Release AMO** — `deploy-to-firefox-addons.yml` (listed) with
    `firefox.zip` + `source.zip` + approval notes.
-7. **Release Edge** — `deploy-to-edge-addons.yml`.
-8. **Release static Firefox** — `deploy-to-static.yml` →
+8. **Release Edge** — `deploy-to-edge-addons.yml`.
+9. **Release static Firefox** — `deploy-to-static.yml` →
    `vpn-webext-firefox-release`.
-9. **GitHub Release draft** — `create-gh-release.yml` on
-   `AdguardTeam/AdGuardVPNExtension` (Octopass).
-10. **Beta Firefox (isolated)** — Docker `firefox-beta-sign-output`
+10. **GitHub Release draft** — `create-gh-release.yml` on
+    `AdguardTeam/AdGuardVPNExtension` (Octopass). The draft waits for no
+    approval.
+11. **Beta Firefox (isolated)** — Docker `firefox-beta-sign-output`
     signs via `go-webext`, then static deploy
     `vpn-webext-firefox-beta`, then attaches assets to the GitHub
     Release draft.
-11. **Slack** — `#adguard-extension-vcs`.
-12. **Publish the draft** — after the workflow completes, review the
+12. **Slack** — `#adguard-extension-vcs`.
+13. **Publish the draft** — after the workflow completes, review the
     notes and assets in the `AdguardTeam/AdGuardVPNExtension` GitHub
     Release draft and publish it manually. Both channels stay in draft
     until this step; attaching signed Firefox beta assets also preserves
     the draft state.
+
+#### Release approvals
+
+A deploy takes two decisions by two people. Both are made in the workflow
+run (`Review deployments`) and are backed by GitHub environments with
+approval rules:
+
+1. QA approves the built release in the `release-approval` environment.
+   For an urgent hotfix the team lead approves instead of QA. The person
+   who started the run cannot approve it. Nothing is deployed at this
+   point.
+2. The release manager approves the deploy environments. Each approval
+   starts the deploy to that target, so the release manager chooses when
+   to deploy and to which targets.
+
+The QA approval does not wait for the Firefox beta signing. The static
+deploy of the signed Firefox beta needs both the signed build and the QA
+approval. The environments are listed in [Follow-ups](#follow-ups).
 
 #### Workflow artifacts
 
@@ -158,7 +182,10 @@ The name describes the way of distribution, not the manifest version.
   inputs.
 - Publish runs are serialized (`cancel-in-progress: false`). A hung
   Firefox sign holds the next publish until it finishes or times out
-  (job cap 180 minutes).
+  (job cap 180 minutes). A run that waits for an approval holds the next
+  publish too.
+- A rejected `release-approval` fails the run before any deploy. The tag
+  already exists by then, and the GitHub Release draft may exist too.
 - The green “published” Slack message waits for the Firefox beta static
   deploy + GitHub Release assets on beta tags; on release tags those
   jobs are skipped.
@@ -173,7 +200,7 @@ On every push to `master` and on `v*` tags, mirrors to the public
 Note: tags pushed by the pipeline (via `GITHUB_TOKEN`) do **not** trigger
 `mirror.yml` — GitHub suppresses workflow triggers from token-pushed refs.
 The public tag materializes through the GitHub Release draft created by
-`create-gh-release.yml`, and only when the draft is published (step 12).
+`create-gh-release.yml`, and only when the draft is published (step 13).
 This also means a force-retag after a failed publish does not re-mirror;
 the release assets go to whichever commit the public tag points at, and
 compare links in the release notes can 404 until the tag is recreated.
@@ -192,12 +219,15 @@ Release PR merged to master
         ├─ tag-from-changelog.yml
         ├─ checks (lint, unit tests, locales, bundle size)
         ├─ build (Chrome CRX/ZIP + Edge/Opera [+ Firefox zip + source on release])
-        ├─ static chrome (+ static firefox on release)
-        ├─ Chrome Web Store
-        ├─ release: AMO listed + Edge Add-ons
-        ├─ create-gh-release.yml (draft)
+        ├─ create-gh-release.yml (draft, no approval)
+        ├─ approve-release (QA approves the build, nothing is deployed)
+        │     └─ then one release manager approval per target:
+        │           ├─ static chrome (+ static firefox on release)
+        │           ├─ Chrome Web Store
+        │           └─ release: AMO listed + Edge Add-ons
         └─ beta only (parallel, may be slow):
-              build-firefox-beta (AMO sign) → static firefox → GH release assets
+              build-firefox-beta (AMO sign) → GH release assets
+                └─ static firefox (also needs approve-release)
 ```
 
 ## Docker Image
@@ -311,13 +341,23 @@ These replace the former Bamboo plan variables (`devVpnApiUrl`,
 - Provision Vault path/role `extensions-private-adguard-vpn` with
   `UNTRUSTED_certificate-beta` and `UNTRUSTED_certificate-release`.
 - Set the six repository variables listed above.
-- GitHub Environments (provisioned via terraform-github):
-  `chrome-static-beta`, `chrome-static-release`, `firefox-static-beta`,
-  `firefox-static-release`, `chrome-webstore-beta`,
-  `chrome-webstore-release`, `firefox-amo-release`,
-  `edge-addons-release`, `github-release`.
-- `beta-static` and `production-static` stay declared until the branches
-  `release/v2.12`–`release/v2.13` close. No new job references them.
+- GitHub Environments (provisioned via terraform-github,
+  `team_extensions.tf`):
+    - `release-approval`. Its reviewers are QA and the team lead. It must
+      prevent self-review, so the person who started the run needs a
+      second person.
+    - Deploy environments: `chrome-static-beta`, `chrome-static-release`,
+      `firefox-static-beta`, `firefox-static-release`,
+      `chrome-webstore-beta`, `chrome-webstore-release`,
+      `firefox-amo-release`, `edge-addons-release`. Their reviewers are
+      the team. They must allow self-review, so the release manager who
+      started the run can start each deploy.
+- Apply a new environment before the first publish run that uses it; a
+  missing environment is created by GitHub without protection rules.
+- `beta-static`, `production-static` and `github-release` stay declared.
+  No job on `master` references them, but the workflows in the published
+  tags do, and removing them would let those runs recreate the
+  environments without reviewers.
 - After the first beta static deploy, confirm existing update URLs still
   resolve (`https://static.adtidy.net/extensions/adguardvpn/beta/update.xml`
   and `update.json`). Deployer module names changed; paths must not.
