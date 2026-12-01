@@ -169,8 +169,8 @@ jobs:
 
   checks:
     # Pre-build gates, formerly the Bamboo "Checks" stage: lint, unit tests,
-    # translations, bundle size. Runs on the ref being published so a manual
-    # dispatch of an older tag is verified too.
+    # translations (release only), bundle size. Runs on the ref being
+    # published so a manual dispatch of an older tag is verified too.
     name: Lint, test, locales, bundle size
     needs: [resolve, tag]
     runs-on: team-extensions
@@ -213,6 +213,9 @@ jobs:
           retention-days: 7
 
       - name: Check translations via Docker
+        # Betas may ship while translations are still in progress; releases
+        # must be fully translated.
+        if: needs.tag.outputs.release-channel == 'release'
         run: >-
           DOCKER_BUILDKIT=1 docker build --progress plain
           --target locales-check-output

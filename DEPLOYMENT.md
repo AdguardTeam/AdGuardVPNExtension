@@ -93,8 +93,9 @@ the build mounts CRX/AMO secrets).
 
 1. **Tag** — `tag-from-changelog.yml` reads the version from
    `CHANGELOG.md` and creates `v<version>` / `v<version>-beta.N`.
-2. **Checks** — lint, unit tests, translations, and bundle-size gates
-   (former Bamboo "Checks" stage).
+2. **Checks** — lint, unit tests, and bundle-size gates on both channels;
+   translation completeness is required for release tags but skipped for beta
+   tags (former Bamboo "Checks" stage).
 3. **Build** — Injects the full version into `package.json` (the build
    converts it per browser — see [Version Tagging](#version-tagging)),
    fetches the channel CRX certificate from Vault, builds
