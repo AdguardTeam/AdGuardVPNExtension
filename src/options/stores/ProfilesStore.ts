@@ -99,6 +99,12 @@ export class ProfilesStore {
     @observable public webRtcCache: Record<string, boolean> = {};
 
     /**
+     * Per-profile "Hide precise location" cache.
+     * Key is profile ID, value is whether geolocation spoofing is enabled.
+     */
+    @observable public geoSpoofingCache: Record<string, boolean> = {};
+
+    /**
      * Per-profile DNS settings cache.
      * Key is profile ID, value is the DNS data for that profile.
      */
@@ -170,11 +176,13 @@ export class ProfilesStore {
     @action
     private fillSimpleCachesFromState(state: ProfilesStateStripped): void {
         this.webRtcCache = {};
+        this.geoSpoofingCache = {};
         this.dnsCache = {};
         this.locationCache = {};
         this.quickConnectCache = {};
         state.profiles.forEach((p) => {
             this.webRtcCache[p.id] = p.settings.handleWebRtcEnabled;
+            this.geoSpoofingCache[p.id] = p.settings.geoSpoofingEnabled;
             this.dnsCache[p.id] = {
                 selectedDnsServer: p.settings.selectedDnsServer,
                 customDnsServers: p.settings.customDnsServers,
@@ -216,6 +224,17 @@ export class ProfilesStore {
     @action
     public updateWebRtcCache(profileId: string, enabled: boolean): void {
         this.webRtcCache[profileId] = enabled;
+    }
+
+    /**
+     * Updates the "Hide precise location" cache for a given profile.
+     *
+     * @param profileId Profile ID.
+     * @param enabled Whether geolocation spoofing is enabled.
+     */
+    @action
+    public updateGeoSpoofingCache(profileId: string, enabled: boolean): void {
+        this.geoSpoofingCache[profileId] = enabled;
     }
 
     /**
@@ -271,6 +290,7 @@ export class ProfilesStore {
         this.profiles = this.profiles.filter((p) => p.id !== profileId);
         delete this.exclusionsCache[profileId];
         delete this.webRtcCache[profileId];
+        delete this.geoSpoofingCache[profileId];
         delete this.dnsCache[profileId];
         delete this.locationCache[profileId];
         delete this.quickConnectCache[profileId];

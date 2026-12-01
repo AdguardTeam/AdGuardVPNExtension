@@ -14,6 +14,7 @@ import { type PreparedTab } from './tabs';
 import { type LocalePreference } from './locale';
 import { type NotifierType } from './notifier';
 import { type ActiveProfileChangedPayload } from './profiles';
+import { type DesktopAppPromoStatus } from './desktopAppPromo';
 
 /**
  * Simplified permissions error sent from the background page.
@@ -55,6 +56,8 @@ export interface NotifierEventArgsMap {
     [NotifierType.DNS_SERVER_SET]: [address: string];
     [NotifierType.UPDATE_BROWSER_ACTION_ICON]: [];
     [NotifierType.SHOW_RATE_MODAL]: [];
+    [NotifierType.SHOW_DOWNLOAD_APP_MODAL]: [];
+    [NotifierType.DESKTOP_APP_PROMO_STATUS_UPDATED]: [status: DesktopAppPromoStatus];
     [NotifierType.AUTH_CACHE_UPDATED]: {
         [K in AuthCacheKey]: [field: K, value: AuthCacheData[K]]
     }[AuthCacheKey];
@@ -100,6 +103,8 @@ export type NotifierMessage =
     | { type: NotifierType.DNS_SERVER_SET; data: string }
     | { type: NotifierType.UPDATE_BROWSER_ACTION_ICON }
     | { type: NotifierType.SHOW_RATE_MODAL }
+    | { type: NotifierType.SHOW_DOWNLOAD_APP_MODAL }
+    | { type: NotifierType.DESKTOP_APP_PROMO_STATUS_UPDATED; data: DesktopAppPromoStatus }
     | { type: NotifierType.AUTH_CACHE_UPDATED; data: AuthCacheKey.PolicyAgreement; value: boolean }
     | { type: NotifierType.AUTH_CACHE_UPDATED; data: AuthCacheKey.HelpUsImprove; value: boolean }
     | { type: NotifierType.AUTH_CACHE_UPDATED; data: AuthCacheKey.WebAuthFlowState; value: WebAuthState }

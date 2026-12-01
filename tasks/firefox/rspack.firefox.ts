@@ -22,6 +22,7 @@ const FIREFOX_PATH = 'firefox';
 let zipFilename = 'firefox.zip';
 
 const BACKGROUND_PATH = path.resolve(__dirname, '..', SRC_PATH, 'background');
+const GEO_SPOOFING_FIREFOX_SCRIPT = path.resolve(__dirname, '..', SRC_PATH, 'content-scripts/geoSpoofing/firefox.ts');
 
 if (IS_DEV && STAGE_ENV === StageEnv.Prod) {
     zipFilename = 'firefox-prod.zip';
@@ -67,6 +68,9 @@ if (!outputPath) {
 }
 
 const firefoxDiffConfig: Configuration = {
+    entry: {
+        'geo-spoofing-firefox': GEO_SPOOFING_FIREFOX_SCRIPT,
+    },
     output: {
         path: path.join(outputPath, FIREFOX_PATH),
     },

@@ -47,7 +47,12 @@ export const Header = observer(({
     } = useContext(rootStore);
 
     const { isPremiumToken } = vpnStore;
-    const { hasGlobalError, isLimitedOfferActive } = settingsStore;
+    const {
+        hasGlobalError,
+        isLimitedOfferActive,
+        isDesktopAppPromoIndicatorVisible,
+        registerDesktopAppPromoMenuOpened,
+    } = settingsStore;
 
     const handleOpenModal = (): void => {
         if (screenName) {
@@ -58,6 +63,10 @@ export const Header = observer(({
         }
 
         uiStore.openOptionsModal();
+
+        if (isDesktopAppPromoIndicatorVisible) {
+            registerDesktopAppPromoMenuOpened();
+        }
     };
 
     const handleOpenReferral = async (): Promise<void> => {
@@ -103,7 +112,12 @@ export const Header = observer(({
                     </button>
                 )}
                 {showMenuButton && (
-                    <IconButton name="sidebar-burger" onClick={handleOpenModal} />
+                    <div className="header__menu">
+                        <IconButton name="sidebar-burger" onClick={handleOpenModal} />
+                        {isDesktopAppPromoIndicatorVisible && (
+                            <span className="header__menu-indicator" />
+                        )}
+                    </div>
                 )}
             </div>
         </div>

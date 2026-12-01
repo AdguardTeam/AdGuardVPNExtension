@@ -21,12 +21,13 @@ import type {
     LocationInterface,
 } from '../../../src/background/schema';
 import { locationsService, LocationsService } from '../../../src/background/endpoints/locationsService';
-import { LocationsTab } from '../../../src/background/endpoints/locationsEnums';
+import { LocationsTab, TunnelAction } from '../../../src/background/endpoints/locationsEnums';
 import { profilesService } from '../../../src/background/profiles';
 import { notifier } from '../../../src/common/notifier';
 import * as helpers from '../../../src/common/helpers';
 import { settings } from '../../../src/background/settings';
-import { DEFAULT_PROFILE_SETTINGS } from '../../../src/background/schema';
+import { DEFAULT_PROFILE_SETTINGS, StorageKey } from '../../../src/background/schema';
+import { stateStorage } from '../../../src/background/stateStorage';
 import { QuickConnectSetting } from '../../../src/common/constants';
 import { type ProfilesStateStripped } from '../../../src/common/profiles';
 
@@ -544,46 +545,133 @@ describe('location service', () => {
             );
         });
 
-        it('should reconnect VPN when { reconnect: true } and VPN is connected', async () => {
+        it('should reconnect VPN when { tunnel: "reconnect" } and VPN is connected', async () => {
             vi.mocked(profilesService.updateProfileSettings).mockImplementation(
                 async (_id, _patch, onApply) => { if (onApply) await onApply(); },
             );
             vi.spyOn(connectivityService, 'isVPNDisconnectedIdle').mockReturnValue(false);
             vi.spyOn(connectivityService, 'isVPNIdle').mockReturnValue(false);
 
-            await locationsService.setSelectedLocation('default', 'loc-berlin', { reconnect: true });
+            await locationsService.setSelectedLocation('default', 'loc-berlin', { tunnel: TunnelAction.Reconnect });
 
             expect(settings.disableProxy).toHaveBeenCalledWith(true);
             expect(settings.enableProxy).toHaveBeenCalledWith(true);
         });
 
-        it('should not reconnect when { reconnect: true } but VPN is DisconnectedIdle', async () => {
-            vi.mocked(profilesService.updateProfileSettings).mockImplementation(
-                async (_id, _patch, onApply) => { if (onApply) await onApply(); },
-            );
-            vi.spyOn(connectivityService, 'isVPNDisconnectedIdle').mockReturnValue(true);
-            vi.spyOn(connectivityService, 'isVPNIdle').mockReturnValue(false);
+        describe('user picked location', () => {
+            /**
+             * Calls the locations service the same way the SET_SELECTED_LOCATION
+             * message handler does.
+             */
+            const pickLocation = async (locationId = 'loc-berlin'): Promise<boolean> => {
+                return locationsService.setSelectedLocation('default', locationId, {
+                    tunnel: TunnelAction.Connect,
+                    persistToProfile: false,
+                    isUserPick: true,
+                });
+            };
 
-            await locationsService.setSelectedLocation('default', 'loc-berlin', { reconnect: true });
+            /**
+             * Mocks the connectivity state of the tunnel.
+             */
+            const mockTunnelState = ({
+                idle = false,
+                disconnectedIdle = false,
+            }: { idle?: boolean; disconnectedIdle?: boolean } = {}): void => {
+                vi.spyOn(connectivityService, 'isVPNIdle').mockReturnValue(idle);
+                vi.spyOn(connectivityService, 'isVPNDisconnectedIdle').mockReturnValue(disconnectedIdle);
+            };
 
-            expect(settings.disableProxy).not.toHaveBeenCalled();
-            expect(settings.enableProxy).not.toHaveBeenCalled();
+            it('should connect an idle tunnel', async () => {
+                mockTunnelState({ idle: true });
+
+                await pickLocation();
+
+                expect(settings.enableProxy).toHaveBeenCalledWith(true);
+                expect(settings.disableProxy).not.toHaveBeenCalled();
+            });
+
+            it('should connect a disconnected-idle tunnel', async () => {
+                mockTunnelState({ disconnectedIdle: true });
+
+                await pickLocation();
+
+                expect(settings.enableProxy).toHaveBeenCalledWith(true);
+                expect(settings.disableProxy).not.toHaveBeenCalled();
+            });
+
+            it('should restart the tunnel when it is active or connecting', async () => {
+                mockTunnelState({});
+
+                await pickLocation();
+
+                expect(settings.disableProxy).toHaveBeenCalledWith(true);
+                expect(settings.enableProxy).toHaveBeenCalledWith(true);
+            });
+
+            it('should write the selected location before the tunnel action', async () => {
+                mockTunnelState({ idle: true });
+                let locationAtConnect: LocationInterface | null = null;
+                vi.mocked(settings.enableProxy).mockImplementation(async () => {
+                    locationAtConnect = await locationsService.getSelectedLocation();
+                });
+
+                await pickLocation();
+
+                expect(locationAtConnect).toEqual(expect.objectContaining({ id: 'loc-berlin' }));
+            });
+
+            it('should not connect an idle tunnel when the tunnel action is reconnect', async () => {
+                // The options page changes a profile location through the same
+                // message: a settings change must not start a stopped tunnel.
+                mockTunnelState({ idle: true });
+
+                await locationsService.setSelectedLocation('default', 'loc-berlin', {
+                    tunnel: TunnelAction.Reconnect,
+                    persistToProfile: false,
+                    isUserPick: true,
+                });
+
+                expect(settings.enableProxy).not.toHaveBeenCalled();
+                expect(settings.disableProxy).not.toHaveBeenCalled();
+            });
+
+            it('should act on an idle tunnel only for the "connect" tunnel action', async () => {
+                mockTunnelState({ idle: true });
+
+                await locationsService.setSelectedLocation('default', 'loc-berlin', {
+                    tunnel: TunnelAction.Keep,
+                    persistToProfile: false,
+                });
+                await locationsService.setSelectedLocation('default', 'loc-berlin', {
+                    tunnel: TunnelAction.Reconnect,
+                    persistToProfile: false,
+                });
+
+                expect(settings.enableProxy).not.toHaveBeenCalled();
+                expect(settings.disableProxy).not.toHaveBeenCalled();
+
+                await locationsService.setSelectedLocation('default', 'loc-berlin', {
+                    tunnel: TunnelAction.Connect,
+                    persistToProfile: false,
+                });
+
+                expect(settings.enableProxy).toHaveBeenCalledWith(true);
+                expect(settings.disableProxy).not.toHaveBeenCalled();
+            });
+
+            it('should not touch the tunnel when the location is unknown', async () => {
+                mockTunnelState({ idle: true });
+
+                const applied = await pickLocation('nonexistent-id');
+
+                expect(applied).toBe(false);
+                expect(settings.enableProxy).not.toHaveBeenCalled();
+                expect(settings.disableProxy).not.toHaveBeenCalled();
+            });
         });
 
-        it('should not reconnect when { reconnect: true } but VPN is Idle', async () => {
-            vi.mocked(profilesService.updateProfileSettings).mockImplementation(
-                async (_id, _patch, onApply) => { if (onApply) await onApply(); },
-            );
-            vi.spyOn(connectivityService, 'isVPNDisconnectedIdle').mockReturnValue(false);
-            vi.spyOn(connectivityService, 'isVPNIdle').mockReturnValue(true);
-
-            await locationsService.setSelectedLocation('default', 'loc-berlin', { reconnect: true });
-
-            expect(settings.disableProxy).not.toHaveBeenCalled();
-            expect(settings.enableProxy).not.toHaveBeenCalled();
-        });
-
-        it('should not reconnect when reconnect option is not passed', async () => {
+        it('should not reconnect when the tunnel action is not passed', async () => {
             vi.mocked(profilesService.updateProfileSettings).mockImplementation(
                 async (_id, _patch, onApply) => { if (onApply) await onApply(); },
             );
@@ -617,14 +705,14 @@ describe('location service', () => {
             expect(selectedLocation).toEqual(expect.objectContaining({ id: 'loc-berlin' }));
         });
 
-        it('should reconnect when persistToProfile is false and reconnect is true', async () => {
+        it('should reconnect when persistToProfile is false and the tunnel action is reconnect', async () => {
             vi.spyOn(connectivityService, 'isVPNDisconnectedIdle').mockReturnValue(false);
             vi.spyOn(connectivityService, 'isVPNIdle').mockReturnValue(false);
 
             await locationsService.setSelectedLocation(
                 'default',
                 'loc-berlin',
-                { reconnect: true, persistToProfile: false },
+                { tunnel: TunnelAction.Reconnect, persistToProfile: false },
             );
 
             expect(settings.disableProxy).toHaveBeenCalledWith(true);
@@ -953,6 +1041,54 @@ describe('location service', () => {
 
             const selectedLocation = await locationsService.getSelectedLocation();
             expect(selectedLocation).toEqual(expect.objectContaining({ id: 'loc-berlin' }));
+        });
+
+        /**
+         * Clears the session selection, so the profile switch is a location change
+         * regardless of the order the tests run in.
+         */
+        const resetSessionSelection = async (): Promise<void> => {
+            const state = await stateStorage.getItem(StorageKey.LocationsService);
+            await stateStorage.setItem(StorageKey.LocationsService, {
+                ...state,
+                selectedLocation: null,
+            });
+        };
+
+        it('should not connect the VPN when the tunnel is idle', async () => {
+            // A profile switch changes the location but is not a request
+            // to connect: only a user pick starts an idle tunnel.
+            await resetSessionSelection();
+            vi.mocked(profilesService.getProfileSettings).mockReturnValue({
+                ...DEFAULT_PROFILE_SETTINGS,
+                selectedLocation: pinnedLocation,
+                quickConnect: QuickConnectSetting.SpecificLocation,
+            });
+            vi.spyOn(connectivityService, 'isVPNIdle').mockReturnValue(true);
+            vi.spyOn(connectivityService, 'isVPNDisconnectedIdle').mockReturnValue(false);
+
+            await locationsService.applyProfileLocation('profile-1');
+
+            const selectedLocation = await locationsService.getSelectedLocation();
+            expect(selectedLocation).toEqual(expect.objectContaining({ id: 'loc-berlin' }));
+            expect(settings.enableProxy).not.toHaveBeenCalled();
+            expect(settings.disableProxy).not.toHaveBeenCalled();
+        });
+
+        it('should reconnect the VPN when the tunnel is active and the location changed', async () => {
+            await resetSessionSelection();
+            vi.mocked(profilesService.getProfileSettings).mockReturnValue({
+                ...DEFAULT_PROFILE_SETTINGS,
+                selectedLocation: pinnedLocation,
+                quickConnect: QuickConnectSetting.SpecificLocation,
+            });
+            vi.spyOn(connectivityService, 'isVPNIdle').mockReturnValue(false);
+            vi.spyOn(connectivityService, 'isVPNDisconnectedIdle').mockReturnValue(false);
+
+            await locationsService.applyProfileLocation('profile-1');
+
+            expect(settings.disableProxy).toHaveBeenCalledWith(true);
+            expect(settings.enableProxy).toHaveBeenCalledWith(true);
         });
 
         it('should keep the current location for last used profiles', async () => {

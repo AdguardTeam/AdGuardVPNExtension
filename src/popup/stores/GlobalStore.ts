@@ -233,6 +233,8 @@ export class GlobalStore {
                 shouldShowRateModal,
                 shouldShowHintPopup,
                 shouldShowMobileEdgePromoBanner,
+                desktopAppPromoStatus,
+                shouldShowDownloadAppDialog,
                 isVpnBlocked,
                 isHostPermissionsGranted,
                 username,
@@ -281,6 +283,10 @@ export class GlobalStore {
             settingsStore.setIsRoutable(isRoutable);
             settingsStore.setIsVpnBlocked(isVpnBlocked);
             settingsStore.setShowMobileEdgePromoBanner(shouldShowMobileEdgePromoBanner);
+            settingsStore.setDesktopAppPromoStatus(desktopAppPromoStatus);
+            if (shouldShowDownloadAppDialog) {
+                uiStore.openDownloadAppDialog();
+            }
             uiStore.setShouldShowRegionNotice(shouldShowRegionNotice);
             settingsStore.setLimitedOfferData(limitedOfferData);
             if (promoNotification) {

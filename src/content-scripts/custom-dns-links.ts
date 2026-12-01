@@ -1,8 +1,7 @@
-import { MessageType } from '../common/constants';
+import { CUSTOM_DNS_ADDRESS_PARAMETER, CUSTOM_DNS_NAME_PARAMETER, MessageType } from '../common/constants';
 import { log } from '../common/logger';
 
 const CUSTOM_PROTOCOL = 'adguardvpnext:';
-const LINK_TAG_NAME = 'a';
 
 // @ts-ignore
 // eslint-disable-next-line @typescript-eslint/no-use-before-define
@@ -11,8 +10,11 @@ const browser = chrome || browser;
 /**
  * Gets the subscription parameters 'name' and 'address' from the specified URL.
  *
+ * `URLSearchParams` already decodes the values, so they are returned as is.
+ *
  * @param url The URL containing the subscription parameters.
- * @returns An object containing the 'name' and 'address' parameters, or null if not found.
+ * @returns Object with the 'name' and 'address' parameters; a field is `null` when the parameter
+ * is absent.
  */
 export const getSubscriptionParams = (url: string): { name: string | null, address: string | null } => {
     let urlObject: URL;
@@ -24,33 +26,35 @@ export const getSubscriptionParams = (url: string): { name: string | null, addre
     }
     const params = new URLSearchParams(urlObject.search);
 
-    const name = params.get('name');
-    const address = params.get('address');
-
     return {
-        name: name ? decodeURIComponent(name) : null,
-        address: address ? decodeURIComponent(address) : null,
+        name: params.get(CUSTOM_DNS_NAME_PARAMETER),
+        address: params.get(CUSTOM_DNS_ADDRESS_PARAMETER),
     };
 };
 
 /**
- * Handles a link click event, specifically for links with a custom protocol.
- * If the link meets the criteria, it sends a message to handle the custom DNS link.
+ * Handles a click on a link with the custom protocol and asks the background to handle it.
+ *
+ * Only clicks produced by the user agent are handled: a page script can dispatch a click on a link
+ * it has created, and such a request must not reach the settings page. A handled click also sends
+ * the hostname of the page that produced it.
  *
  * @param event The mouse event object associated with the link click.
  * @returns A Promise that resolves to void.
  */
 const onLinkClicked = async (event: MouseEvent): Promise<void> => {
+    if (!event.isTrusted) {
+        return;
+    }
+
     if (event.button === 2) {
         // ignore right-click
         return;
     }
 
-    const target = event.target as HTMLAnchorElement | null;
+    const { target } = event;
 
-    if (!target
-        || target.tagName.toLowerCase() !== LINK_TAG_NAME
-        || target.protocol !== CUSTOM_PROTOCOL) {
+    if (!(target instanceof HTMLAnchorElement) || target.protocol !== CUSTOM_PROTOCOL) {
         return;
     }
 
@@ -68,7 +72,11 @@ const onLinkClicked = async (event: MouseEvent): Promise<void> => {
 
     await browser.runtime.sendMessage({
         type: MessageType.HANDLE_CUSTOM_DNS_LINK,
-        data: { address, name },
+        data: {
+            address,
+            name,
+            source: window.location.hostname,
+        },
     });
 };
 

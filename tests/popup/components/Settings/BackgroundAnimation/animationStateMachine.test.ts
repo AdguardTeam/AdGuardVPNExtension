@@ -33,6 +33,13 @@ describe('animationStateMachine', () => {
                 .toBe(AnimationState.VpnDisconnecting);
         });
 
+        it('ends the location switching animation on the enabled state', () => {
+            // The video is gone when the screen unmounts mid-transition, so the
+            // ending has to be explicit or the state never settles.
+            expect(next(AnimationState.VpnSwitchingLocation, AnimationEvent.AnimationEnded))
+                .toBe(AnimationState.VpnEnabled);
+        });
+
         it('keeps playing the disconnection animation when the site becomes excluded while disconnecting', () => {
             expect(next(AnimationState.VpnDisconnecting, AnimationEvent.SiteExcluded))
                 .toBe(AnimationState.VpnDisconnecting);

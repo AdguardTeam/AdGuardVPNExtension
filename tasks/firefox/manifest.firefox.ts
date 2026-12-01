@@ -49,6 +49,9 @@ export const firefoxManifestDiff = {
     permissions: [
         'tabs',
         'alarms',
+        // Registers the "Hide precise location" content script while the
+        // setting is on.
+        'scripting',
     ],
     host_permissions: [
         '<all_urls>',

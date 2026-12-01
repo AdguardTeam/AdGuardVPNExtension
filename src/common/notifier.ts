@@ -14,6 +14,8 @@ export enum NotifierType {
     DNS_SERVER_SET = 'event.dns.server.set',
     UPDATE_BROWSER_ACTION_ICON = 'event.update.browser.action.icon',
     SHOW_RATE_MODAL = 'event.show.rate.modal',
+    SHOW_DOWNLOAD_APP_MODAL = 'event.show.download.app.modal',
+    DESKTOP_APP_PROMO_STATUS_UPDATED = 'event.desktop.app.promo.status.updated',
     AUTH_CACHE_UPDATED = 'event.auth.cache.updated',
 
     VPN_INFO_UPDATED = 'event.vpn.info.updated',

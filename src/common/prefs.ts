@@ -301,6 +301,21 @@ export class Preferences {
     }
 
     /**
+     * Checks whether the desktop app is available for the current OS.
+     *
+     * @returns Promise that will be fulfilled with `true` if the desktop app
+     * is available for Windows or MacOS, `false` otherwise.
+     */
+    public async hasDesktopAppForOs(): Promise<boolean> {
+        const isWindows = await this.isWindows();
+        if (isWindows) {
+            return true;
+        }
+
+        return this.isMacOS();
+    }
+
+    /**
      * Checks whether the current OS is Android.
      *
      * @returns Promise that will be fulfilled with `true` if the current OS is Android, `false` otherwise.

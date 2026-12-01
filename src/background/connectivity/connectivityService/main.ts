@@ -138,6 +138,15 @@ export class ConnectivityService {
     }
 
     /**
+     * Checks if VPN is inactive, i.e. either idle or disconnected idle.
+     *
+     * @returns True if VPN is idle or disconnected idle, false otherwise.
+     */
+    public isVPNInactive(): boolean {
+        return this.isVPNIdle() || this.isVPNDisconnectedIdle();
+    }
+
+    /**
      * Checks if VPN is disconnected.
      *
      * @returns True if VPN is disconnected, false otherwise.

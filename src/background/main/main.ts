@@ -47,11 +47,14 @@ import { setUninstallUrl } from '../uninstall';
 import { telemetry } from '../telemetry';
 import { notifications } from '../notifications';
 import { rateModal } from '../rateModal';
+import { desktopAppPromoService } from '../desktopAppPromo';
 import { runtime } from '../browserApi/runtime';
 import { BROWSER, BUILD_ENV, STAGE_ENV } from '../config';
 import { statisticsService } from '../statistics';
 import { userLocationService } from '../userLocationService';
 import { profileWebRtcService } from '../WebRtcService';
+import { geoSpoofingContentScriptRegistrar } from '../geoSpoofing/contentScriptRegistrar';
+import { markGeoSpoofingDependenciesReady } from '../geoSpoofing/dependenciesReady';
 import { profilesService } from '../profiles';
 
 declare global {
@@ -106,6 +109,9 @@ const syncInitModules = (): void => {
     // because the web auth redirect can wake up the service worker and the event
     // may be emitted before the asynchronous init chain finishes
     authSideEffects.init();
+    // permission change listeners must be registered synchronously, so that
+    // an event that wakes the service worker is not lost
+    geoSpoofingContentScriptRegistrar.init();
 };
 
 /**
@@ -131,9 +137,18 @@ const asyncInitModules = async (): Promise<void> => {
         await statisticsService.init();
         await connectivityService.start();
         await proxy.init();
+        await settings.init();
+        // The geolocation decision needs settings, connectivity, the stored
+        // non-routable list and the persisted exclusions. Opening the gate
+        // before the network-bound steps below keeps pages from waiting for
+        // them, which would exceed the content script timeout and expose the
+        // real position. The non-routable listeners are registered later, in
+        // `nonRoutable.init()`, after the exclusions subscribed to its events.
+        await nonRoutable.load();
+        markGeoSpoofingDependenciesReady();
+        await geoSpoofingContentScriptRegistrar.sync();
         await fallbackApi.init();
         await updateService.init();
-        await settings.init();
         // Must run after settings.init() because active profile DNS settings
         // are read from profiles state initialized by settings.
         await dns.init();
@@ -156,6 +171,7 @@ const asyncInitModules = async (): Promise<void> => {
         await exclusions.init();
         await endpointsTldExclusions.init();
         await rateModal.initState();
+        await desktopAppPromoService.initState();
         await profileWebRtcService.init(profilesService.getActiveProfileId());
         await settings.applySettings(); // we have to apply settings when credentials are ready
         await endpoints.init(); // update endpoints list on extension or browser restart
@@ -170,6 +186,12 @@ const asyncInitModules = async (): Promise<void> => {
         log.error('[vpn.main]: Unable to start extension because of error:', e && e.message);
     } finally {
         authSideEffects.markDependenciesReady();
+        // The promo status gate must settle even when an earlier init step throws,
+        // otherwise the popup data request waits for it forever.
+        desktopAppPromoService.markDependenciesReady();
+        // Normally opened right after settings.init(); this releases pending
+        // geolocation decision requests when an earlier init step throws.
+        markGeoSpoofingDependenciesReady();
     }
 };
 

@@ -37,6 +37,13 @@ vi.mock('../../../../../src/options/components/Profiles/ProfileSettings/Location
     ),
 }));
 
+vi.mock('../../../../../src/options/components/General/GeoSpoofing', () => ({
+    GeoSpoofing: ({ profileId, isProfileContext }: {
+        profileId: string;
+        isProfileContext: boolean;
+    }) => <div data-testid="geo-spoofing-row">{`${profileId}:${String(isProfileContext)}`}</div>,
+}));
+
 vi.mock('../../../../../src/options/components/General/WebRTC', () => ({
     WebRTC: ({ profileId, isProfileContext }: {
         profileId: string;
@@ -77,6 +84,7 @@ describe('ProfileSettings block', () => {
             'exclusions-row',
             'dns-row',
             'location-row',
+            'geo-spoofing-row',
             'webrtc-row',
         ]);
     });
@@ -90,6 +98,8 @@ describe('ProfileSettings block', () => {
             .toBe('profile-1');
         expect(container.querySelector('[data-testid="location-row"]')?.textContent)
             .toBe('profile-1');
+        expect(container.querySelector('[data-testid="geo-spoofing-row"]')?.textContent)
+            .toContain('profile-1');
         expect(container.querySelector('[data-testid="webrtc-row"]')?.textContent)
             .toContain('profile-1');
     });
@@ -99,6 +109,8 @@ describe('ProfileSettings block', () => {
 
         expect(container.querySelector('[data-testid="exclusions-row"]')?.textContent)
             .toBe('profile-1:general_settings_screen');
+        expect(container.querySelector('[data-testid="geo-spoofing-row"]')?.textContent)
+            .toBe('profile-1:false');
         expect(container.querySelector('[data-testid="webrtc-row"]')?.textContent)
             .toBe('profile-1:false');
     });
@@ -108,6 +120,8 @@ describe('ProfileSettings block', () => {
 
         expect(container.querySelector('[data-testid="exclusions-row"]')?.textContent)
             .toBe('profile-1:profile_settings_screen');
+        expect(container.querySelector('[data-testid="geo-spoofing-row"]')?.textContent)
+            .toBe('profile-1:true');
         expect(container.querySelector('[data-testid="webrtc-row"]')?.textContent)
             .toBe('profile-1:true');
     });

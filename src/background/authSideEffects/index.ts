@@ -1,3 +1,4 @@
+import { actionPopup } from '../../common/actionPopup';
 import { notifier } from '../../common/notifier';
 import { notifications } from '../notifications';
 import { updateService } from '../updateService';
@@ -14,4 +15,5 @@ export const authSideEffects = new AuthSideEffects({
     forwarder,
     tabs,
     endpoints,
+    actionPopup,
 });

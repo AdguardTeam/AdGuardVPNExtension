@@ -26,6 +26,11 @@ export const profileSettingsScheme = v.strictObject({
     handleWebRtcEnabled: v.boolean(),
 
     /**
+     * Whether geolocation spoofing ("Hide precise location") is enabled.
+     */
+    geoSpoofingEnabled: v.boolean(),
+
+    /**
      * ID of the selected DNS server (e.g. `'default'`, `'adguard-dns'`).
      */
     selectedDnsServer: v.string(),

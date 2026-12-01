@@ -14,6 +14,42 @@ import { TelemetryActionName, TelemetryScreenName } from '../../../background/te
 import './vpn-blocked-details.pcss';
 
 /**
+ * Buttons and closes of the dialog that report a telemetry action.
+ */
+enum DialogActionName {
+    HowToInstall = 'howToInstall',
+    Later = 'later',
+    Close = 'close',
+}
+
+/**
+ * Actions of the Linux dialog. Their screen is fixed by
+ * `TelemetryActionToScreenMap`.
+ */
+const LINUX_DIALOG_ACTIONS: {
+    [DialogActionName.HowToInstall]: TelemetryActionName.SwitchToLinuxHowToInstallClick;
+    [DialogActionName.Later]: TelemetryActionName.SwitchToLinuxLaterClick;
+    [DialogActionName.Close]: TelemetryActionName.CloseSwitchToLinuxClick;
+} = {
+    [DialogActionName.HowToInstall]: TelemetryActionName.SwitchToLinuxHowToInstallClick,
+    [DialogActionName.Later]: TelemetryActionName.SwitchToLinuxLaterClick,
+    [DialogActionName.Close]: TelemetryActionName.CloseSwitchToLinuxClick,
+};
+
+/**
+ * Actions of the dialog on other systems, unchanged by the Linux variants.
+ */
+const DESKTOP_DIALOG_ACTIONS: {
+    [DialogActionName.HowToInstall]: TelemetryActionName.GetDesktopClick;
+    [DialogActionName.Later]: TelemetryActionName.DeclineDesktopClick;
+    [DialogActionName.Close]: TelemetryActionName.DeclineDesktopClick;
+} = {
+    [DialogActionName.HowToInstall]: TelemetryActionName.GetDesktopClick,
+    [DialogActionName.Later]: TelemetryActionName.DeclineDesktopClick,
+    [DialogActionName.Close]: TelemetryActionName.DeclineDesktopClick,
+};
+
+/**
  * Component for displaying connection error details.
  */
 export const VpnBlockedDetails = observer(() => {
@@ -25,23 +61,47 @@ export const VpnBlockedDetails = observer(() => {
 
     const isOpen = uiStore.isShownVpnBlockedErrorDetails;
 
-    useTelemetryPageViewEvent(
-        telemetryStore,
-        TelemetryScreenName.DialogDesktopVersionPromo,
-        isOpen,
-    );
-
     const {
         forwarderDomain,
         isLinux,
         isAndroidBrowser,
     } = settingsStore;
 
-    const openDownloadPage = (): void => {
+    /**
+     * Linux users get a dedicated screen in the telemetry table, other users
+     * keep the desktop version promo screen.
+     */
+    const screenName = isLinux
+        ? TelemetryScreenName.SwitchToLinuxModal
+        : TelemetryScreenName.DialogDesktopVersionPromo;
+
+    useTelemetryPageViewEvent(telemetryStore, screenName, isOpen);
+
+    /**
+     * Reports an action of the dialog on the screen of its variant.
+     *
+     * Each variant is read separately so the action and the screen stay tied by
+     * `TelemetryActionToScreenMap` instead of widening to the union of both.
+     *
+     * @param action Button or close that was used.
+     */
+    const sendDialogEvent = (action: DialogActionName): void => {
+        if (isLinux) {
+            telemetryStore.sendCustomEvent(
+                LINUX_DIALOG_ACTIONS[action],
+                TelemetryScreenName.SwitchToLinuxModal,
+            );
+            return;
+        }
+
         telemetryStore.sendCustomEvent(
-            TelemetryActionName.GetDesktopClick,
+            DESKTOP_DIALOG_ACTIONS[action],
             TelemetryScreenName.DialogDesktopVersionPromo,
         );
+    };
+
+    const openDownloadPage = (): void => {
+        sendDialogEvent(DialogActionName.HowToInstall);
         const forwarderQuery = isLinux
             ? FORWARDER_URL_QUERIES.VPN_BLOCKED_GET_APP_LINUX
             : FORWARDER_URL_QUERIES.VPN_BLOCKED_GET_APP;
@@ -49,13 +109,18 @@ export const VpnBlockedDetails = observer(() => {
     };
 
     /**
-     * Closes the error notice by changing the flag in the **settingsStore**.
+     * Closes the dialog when the cross, the overlay or the Esc key is used.
      */
-    const closeErrorDetails = (): void => {
-        telemetryStore.sendCustomEvent(
-            TelemetryActionName.DeclineDesktopClick,
-            TelemetryScreenName.DialogDesktopVersionPromo,
-        );
+    const handleCloseClick = (): void => {
+        sendDialogEvent(DialogActionName.Close);
+        uiStore.closeVpnBlockedErrorDetails();
+    };
+
+    /**
+     * Closes the dialog when the "Later" button is used.
+     */
+    const handleLaterClick = (): void => {
+        sendDialogEvent(DialogActionName.Later);
         uiStore.closeVpnBlockedErrorDetails();
     };
 
@@ -107,12 +172,12 @@ export const VpnBlockedDetails = observer(() => {
             className="modal vpn-blocked-details"
             shouldCloseOnOverlayClick
             overlayClassName="modal__overlay"
-            onRequestClose={closeErrorDetails}
+            onRequestClose={handleCloseClick}
         >
             <IconButton
                 name="cross"
                 className="close-icon-btn"
-                onClick={closeErrorDetails}
+                onClick={handleCloseClick}
             />
 
             <div className="vpn-blocked-details__image" />
@@ -134,7 +199,7 @@ export const VpnBlockedDetails = observer(() => {
             <button
                 type="button"
                 className="button button--medium button--medium--wide button--outline-secondary vpn-blocked-details__button"
-                onClick={closeErrorDetails}
+                onClick={handleLaterClick}
             >
                 {translator.getMessage('popup_vpn_blocked_error_details_later_button')}
             </button>

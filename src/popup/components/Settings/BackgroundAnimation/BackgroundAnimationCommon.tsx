@@ -29,6 +29,7 @@ export const BackgroundAnimationCommon = observer(() => {
             // The screen re-mounts on every main <-> exclusions switch, so the
             // listener must not leak.
             animationService.off(listener);
+            settingsStore.handleAnimationEnd();
         };
     }, [settingsStore]);
 

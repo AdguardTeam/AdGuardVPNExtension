@@ -122,6 +122,13 @@ const isAllExclusionsListsEmpty = (handlers: ExclusionsHandlers): boolean => {
 
 export class ExclusionsService {
     /**
+     * Entries whose tree is fully built, by profile ID. The cache holds the
+     * promise of an entry that may still be waiting for the services data,
+     * so latency-sensitive readers use this map to avoid awaiting it.
+     */
+    private readonly builtEntries = new Map<string, ProfileExclusionsEntry>();
+
+    /**
      * Initializes the exclusions service by loading handlers for the active profile.
      */
     public async init(): Promise<void> {
@@ -252,6 +259,11 @@ export class ExclusionsService {
             };
 
             await this.updateTreeForProfile(entry);
+            // The profile may have been deleted while the tree was being
+            // built; a late write must not resurrect the entry.
+            if (profileStateService.exclusionsCache.has(profileId)) {
+                this.builtEntries.set(profileId, entry);
+            }
 
             return entry;
         });
@@ -263,9 +275,20 @@ export class ExclusionsService {
         try {
             return await loadPromise;
         } catch (error) {
+            this.builtEntries.delete(profileId);
             await profileStateService.exclusionsCache.delete(profileId);
             throw error;
         }
+    }
+
+    /**
+     * Drops the built exclusions entry of a deleted profile, so its handlers
+     * and tree are not kept in memory until the service worker restarts.
+     *
+     * @param profileId Profile ID to drop the entry for.
+     */
+    public clearProfileData(profileId: string): void {
+        this.builtEntries.delete(profileId);
     }
 
     /**
@@ -919,9 +942,48 @@ export class ExclusionsService {
 
         const profileId = profilesService.getActiveProfileId();
         const ctx = await this.getProfileContext(profileId);
-        const { currentModeHandler } = ctx;
-        const isExcluded = currentModeHandler.isExcluded(punycode.toASCII(url));
-        return currentModeHandler.mode === ExclusionsMode.Selective ? isExcluded : !isExcluded;
+        return ExclusionsService.isVpnEnabledByHandler(ctx.currentModeHandler, url);
+    }
+
+    /**
+     * Same decision as {@link isVpnEnabledByUrl}, but never waits for the
+     * services data: the exclusions are taken from the entry if it is fully
+     * built or, when it is missing or still being built, from the persisted
+     * profile settings.
+     * Used on latency-sensitive paths that must not wait for the network.
+     *
+     * @param url URL to check for VPN status.
+     *
+     * @returns True if VPN is enabled for the URL, false otherwise.
+     */
+    public async isVpnEnabledByUrlWithoutServices(url: string | null): Promise<boolean> {
+        if (!url) {
+            return true;
+        }
+
+        const profileId = profilesService.getActiveProfileId();
+        const entry = this.builtEntries.get(profileId);
+        if (entry) {
+            return ExclusionsService.isVpnEnabledByHandler(getCurrentModeHandler(entry), url);
+        }
+
+        const { exclusions } = profilesService.getProfileSettings(profileId);
+        const mode = exclusions.inverted ? ExclusionsMode.Selective : ExclusionsMode.Regular;
+        const handler = new ExclusionsHandler(async () => {}, exclusions[mode] ?? [], mode);
+        return ExclusionsService.isVpnEnabledByHandler(handler, url);
+    }
+
+    /**
+     * Resolves whether VPN is enabled for the URL by the handler's exclusions.
+     *
+     * @param handler Handler of the current exclusions mode.
+     * @param url URL to check.
+     *
+     * @returns True if VPN is enabled for the URL, false otherwise.
+     */
+    private static isVpnEnabledByHandler(handler: ExclusionsHandler, url: string): boolean {
+        const isExcluded = handler.isExcluded(punycode.toASCII(url));
+        return handler.mode === ExclusionsMode.Selective ? isExcluded : !isExcluded;
     }
 
     /**

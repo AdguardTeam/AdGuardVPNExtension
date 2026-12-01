@@ -64,6 +64,23 @@
         justify-content: flex-end;
         column-gap: 16px;
     }
+
+    &__menu {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    &__menu-indicator {
+        position: absolute;
+        top: 0;
+        right: -2px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: var(--promo-indicator);
+        pointer-events: none;
+    }
 }
 
 .logo {

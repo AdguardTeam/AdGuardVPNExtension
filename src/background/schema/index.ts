@@ -36,6 +36,12 @@ export {
 } from './dns';
 
 export {
+    geoSpoofingStateScheme,
+    type GeoSpoofingState,
+    GEO_SPOOFING_STATE_DEFAULTS,
+} from './geoSpoofing';
+
+export {
     endpointInterfaceScheme,
     type EndpointInterface,
     locationDataScheme,

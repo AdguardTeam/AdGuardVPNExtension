@@ -137,12 +137,6 @@ describe('DnsStore', () => {
             expect(dnsStore.isCustomDnsModalOpen).toBe(true);
         });
 
-        it('should close custom DNS modal', () => {
-            dnsStore.openCustomDnsModal();
-            dnsStore.closeCustomDnsModal();
-            expect(dnsStore.isCustomDnsModalOpen).toBe(false);
-        });
-
         it('should set dns server name', () => {
             dnsStore.setDnsServerName('My DNS');
             expect(dnsStore.dnsServerName).toBe('My DNS');
@@ -167,6 +161,66 @@ describe('DnsStore', () => {
             expect(dnsStore.dnsServerToEdit).toBeNull();
             expect(dnsStore.dnsServerName).toBe('keep');
             expect(dnsStore.dnsServerAddress).toBe('keep');
+        });
+    });
+
+    describe('customDnsRequest', () => {
+        it('should default to null', () => {
+            expect(dnsStore.customDnsRequest).toBeNull();
+        });
+
+        it('should keep an empty host to mark an unknown requesting site', () => {
+            dnsStore.openCustomDnsRequest({
+                host: '',
+                name: 'AdGuard DNS',
+                address: 'tls://dns.example.com',
+            });
+
+            expect(dnsStore.customDnsRequest?.host).toBe('');
+        });
+
+        it('should be cleared on reset', () => {
+            dnsStore.openCustomDnsRequest({
+                host: 'example.com',
+                name: 'AdGuard DNS',
+                address: 'tls://dns.example.com',
+            });
+
+            dnsStore.resetUiState();
+
+            expect(dnsStore.customDnsRequest).toBeNull();
+        });
+    });
+
+    describe('openCustomDnsRequest', () => {
+        it('should open the dialog with the request, the name and the address', () => {
+            dnsStore.openCustomDnsRequest({
+                host: 'example.com',
+                name: 'AdGuard DNS',
+                address: 'tls://dns.example.com',
+            });
+
+            expect(dnsStore.isCustomDnsModalOpen).toBe(true);
+            expect(dnsStore.customDnsRequest).toEqual({
+                host: 'example.com',
+                name: 'AdGuard DNS',
+                address: 'tls://dns.example.com',
+            });
+            expect(dnsStore.dnsServerName).toBe('AdGuard DNS');
+            expect(dnsStore.dnsServerAddress).toBe('tls://dns.example.com');
+        });
+
+        it('should not leave the request behind after a manual dialog is opened', () => {
+            dnsStore.openCustomDnsRequest({
+                host: 'example.com',
+                name: 'AdGuard DNS',
+                address: 'tls://dns.example.com',
+            });
+
+            dnsStore.resetUiState();
+            dnsStore.openCustomDnsModal();
+
+            expect(dnsStore.customDnsRequest).toBeNull();
         });
     });
 

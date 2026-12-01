@@ -11,6 +11,26 @@ import { ConnectivityEventType } from '../../src/background/connectivity/connect
 import { RateModal, RateModalStatus } from '../../src/background/rateModal/RateModal';
 import { ConnectivityStateType } from '../../src/common/connectivityState';
 
+const STORAGE_KEY = 'open.rate.modal.state';
+const CONNECTIVITY_EVENT = 'event.connectivity.state.changed';
+const SHOW_EVENT = 'event.show.rate.modal';
+
+/**
+ * Connectivity state changes of a successful connection made by pressing the
+ * connect button.
+ */
+const CONNECTING_BY_BUTTON_PRESS = {
+    value: ConnectivityStateType.ConnectingIdle,
+    event: ConnectivityEventType.ConnectBtnPressed,
+};
+
+const CONNECTED = {
+    value: ConnectivityStateType.Connected,
+    event: ConnectivityEventType.ConnectionSuccess,
+};
+
+type StateChange = { value: string, event: string };
+
 const mockStorage = {
     get: vi.fn().mockResolvedValue({
         connections: 0,
@@ -28,15 +48,21 @@ const mockNotifier = {
     removeListener: vi.fn(),
     notifyListeners: vi.fn(),
     types: {
-        SETTING_UPDATED: 'event.setting.updated',
-        SHOW_RATE_MODAL: 'event.rateModal.show',
+        CONNECTIVITY_STATE_CHANGED: CONNECTIVITY_EVENT,
+        SHOW_RATE_MODAL: SHOW_EVENT,
     },
 };
 
 describe('RateModal', () => {
     let rateModal: RateModal;
+    let listener: (state: StateChange) => Promise<void> = (): Promise<void> => Promise.resolve();
 
     beforeEach(() => {
+        mockNotifier.addSpecifiedListener.mockImplementation((_, savedListener) => {
+            listener = savedListener as (state: StateChange) => Promise<void>;
+            return 'some-random-id';
+        });
+
         rateModal = new RateModal({
             // @ts-ignore - partially mocked
             storage: mockStorage,
@@ -49,15 +75,20 @@ describe('RateModal', () => {
 
     afterEach(() => {
         vi.clearAllMocks();
+        mockSettings.getSetting.mockReturnValue(true);
     });
 
     describe('RateModal.initState', () => {
         it('should read state from local storage and attach listener', async () => {
             await rateModal.initState();
 
-            expect(mockStorage.get).toHaveBeenCalledTimes(1);
+            expect(mockStorage.get).toHaveBeenCalledWith(STORAGE_KEY);
             expect(mockStorage.set).toHaveBeenCalledTimes(0);
             expect(mockNotifier.addSpecifiedListener).toHaveBeenCalledTimes(1);
+            expect(mockNotifier.addSpecifiedListener).toHaveBeenCalledWith(
+                CONNECTIVITY_EVENT,
+                expect.any(Function),
+            );
         });
 
         it('should save state if not found in local storage', async () => {
@@ -65,8 +96,11 @@ describe('RateModal', () => {
 
             await rateModal.initState();
 
-            expect(mockStorage.get).toHaveBeenCalledTimes(1);
             expect(mockStorage.set).toHaveBeenCalledTimes(1);
+            expect(mockStorage.set).toHaveBeenCalledWith(STORAGE_KEY, {
+                connections: 0,
+                status: RateModalStatus.Initial,
+            });
         });
 
         it('should not attach listener if flow is finished', async () => {
@@ -89,176 +123,97 @@ describe('RateModal', () => {
         });
     });
 
-    describe('RateModal.handleConnectivityStateChange', () => {
-        it('should not trigger state update if connectivity status is not "connected"', async () => {
-            let savedListener!: (state: any) => void;
-            mockNotifier.addSpecifiedListener.mockImplementationOnce((_, listener) => {
-                savedListener = listener;
-                return 'some-random-id';
-            });
-
+    describe('RateModal connectivity handling', () => {
+        it('should not count a connection which is not caused by pressing the button', async () => {
             await rateModal.initState();
 
-            // Simulate event emit
-            savedListener({
-                value: ConnectivityStateType.Idle,
-                event: 'any-event',
-            });
-            savedListener({
+            await listener({
                 value: ConnectivityStateType.ConnectingIdle,
                 event: ConnectivityEventType.ExtensionLaunched,
             });
-            savedListener({
-                value: ConnectivityStateType.ConnectingRetrying,
-                event: 'any-event',
-            });
-            savedListener({
-                value: ConnectivityStateType.DisconnectedIdle,
-                event: 'any-event',
-            });
-            savedListener({
-                value: ConnectivityStateType.DisconnectedRetrying,
-                event: 'any-event',
-            });
+            await listener(CONNECTED);
 
-            // It should not update state
             expect(mockStorage.set).not.toHaveBeenCalled();
+            expect(mockNotifier.notifyListeners).not.toHaveBeenCalled();
         });
 
-        it('should not trigger state update and should remove listener if setting is disabled', async () => {
-            let savedListener!: (state: any) => void;
-            mockNotifier.addSpecifiedListener.mockImplementationOnce((_, listener) => {
-                savedListener = listener;
-                return 'some-random-id';
-            });
-
+        it('should count the connection caused by pressing the button', async () => {
             await rateModal.initState();
 
-            // Simulate setting change
-            mockSettings.getSetting.mockReturnValueOnce(false);
+            await listener(CONNECTING_BY_BUTTON_PRESS);
+            await listener(CONNECTED);
 
-            // Simulate event emit
-            savedListener({
-                value: ConnectivityStateType.Connected,
-                event: ConnectivityEventType.ConnectionSuccess,
-            });
-
-            // It should not update state
-            expect(mockStorage.set).not.toHaveBeenCalled();
-            expect(mockNotifier.removeListener).toHaveBeenCalledTimes(1);
-            expect(mockNotifier.removeListener).toHaveBeenCalledWith('some-random-id');
-        });
-
-        it('should not trigger state update if connected is not caused by pressing btn', async () => {
-            let savedListener!: (state: any) => void;
-            mockNotifier.addSpecifiedListener.mockImplementationOnce((_, listener) => {
-                savedListener = listener;
-                return 'some-random-id';
-            });
-
-            await rateModal.initState();
-
-            // Simulate event emit
-            savedListener({
-                value: ConnectivityStateType.ConnectingIdle,
-                event: ConnectivityEventType.ExtensionLaunched,
-            });
-            savedListener({
-                value: ConnectivityStateType.Connected,
-                event: ConnectivityEventType.ConnectionSuccess,
-            });
-
-            // It should update state
-            expect(mockStorage.set).not.toHaveBeenCalled();
-            expect(mockNotifier.removeListener).not.toHaveBeenCalled();
-        });
-
-        it('should update state', async () => {
-            let savedListener!: (state: any) => void;
-            mockNotifier.addSpecifiedListener.mockImplementationOnce((_, listener) => {
-                savedListener = listener;
-                return 'some-random-id';
-            });
-
-            await rateModal.initState();
-
-            // Simulate event emit
-            savedListener({
-                value: ConnectivityStateType.ConnectingIdle,
-                event: ConnectivityEventType.ConnectBtnPressed,
-            });
-            savedListener({
-                value: ConnectivityStateType.Connected,
-                event: ConnectivityEventType.ConnectionSuccess,
-            });
-
-            // It should update state
             expect(mockStorage.set).toHaveBeenCalledTimes(1);
-            expect(mockStorage.set).toHaveBeenCalledWith(
-                expect.any(String),
-                {
-                    connections: 1,
-                    status: RateModalStatus.Initial,
-                },
-            );
+            expect(mockStorage.set).toHaveBeenCalledWith(STORAGE_KEY, {
+                connections: 1,
+                status: RateModalStatus.Initial,
+            });
         });
 
-        it('should emit event to open modal', async () => {
-            let savedListener!: (state: any) => void;
-            mockNotifier.addSpecifiedListener.mockImplementationOnce((_, listener) => {
-                savedListener = listener;
-                return 'some-random-id';
-            });
-
+        it('should emit event to open the modal after the third connection', async () => {
             mockStorage.get.mockResolvedValueOnce({
                 connections: 2,
                 status: RateModalStatus.Initial,
             });
-
             await rateModal.initState();
 
-            // Simulate event emit
-            savedListener({
-                value: ConnectivityStateType.ConnectingIdle,
-                event: ConnectivityEventType.ConnectBtnPressed,
-            });
-            savedListener({
-                value: ConnectivityStateType.Connected,
-                event: ConnectivityEventType.ConnectionSuccess,
-            });
+            await listener(CONNECTING_BY_BUTTON_PRESS);
+            await listener(CONNECTED);
 
-            // It should update state
-            expect(mockStorage.set).toHaveBeenCalledTimes(1);
-            expect(mockStorage.set).toHaveBeenCalledWith(
-                expect.any(String),
-                {
-                    connections: 3,
-                    status: RateModalStatus.Initial,
-                },
-            );
+            expect(mockStorage.set).toHaveBeenCalledWith(STORAGE_KEY, {
+                connections: 3,
+                status: RateModalStatus.Initial,
+            });
+            expect(mockNotifier.notifyListeners).toHaveBeenCalledWith(SHOW_EVENT);
+        });
+
+        it('should not emit event before the third connection', async () => {
+            mockStorage.get.mockResolvedValueOnce({
+                connections: 1,
+                status: RateModalStatus.Initial,
+            });
+            await rateModal.initState();
+
+            await listener(CONNECTING_BY_BUTTON_PRESS);
+            await listener(CONNECTED);
+
+            expect(mockNotifier.notifyListeners).not.toHaveBeenCalled();
+        });
+
+        it('should not count and should remove listener if setting is disabled', async () => {
+            await rateModal.initState();
+
+            mockSettings.getSetting.mockReturnValue(false);
+
+            await listener(CONNECTING_BY_BUTTON_PRESS);
+            await listener(CONNECTED);
+
+            expect(mockStorage.set).not.toHaveBeenCalled();
+            expect(mockNotifier.notifyListeners).not.toHaveBeenCalled();
+            expect(mockNotifier.removeListener).toHaveBeenCalledWith('some-random-id');
         });
     });
 
     describe('RateModal.shouldShowRateModal', () => {
         it('should return "false" if setting is disabled', async () => {
+            mockSettings.getSetting.mockReturnValue(false);
+            mockStorage.get.mockResolvedValueOnce({
+                connections: 3,
+                status: RateModalStatus.Initial,
+            });
             await rateModal.initState();
 
-            mockSettings.getSetting.mockReturnValueOnce(false);
-
-            const shouldShow = rateModal.shouldShowRateModal();
-            expect(shouldShow).toBe(false);
+            expect(rateModal.shouldShowRateModal()).toBe(false);
         });
 
         it('should return "false" if flow is finished', async () => {
             mockStorage.get.mockResolvedValueOnce({
-                connections: 0,
+                connections: 30,
                 status: RateModalStatus.Finished,
             });
-
             await rateModal.initState();
 
-            const shouldShow = rateModal.shouldShowRateModal();
-            expect(shouldShow).toBe(false);
+            expect(rateModal.shouldShowRateModal()).toBe(false);
         });
 
         it('should return "false" if initial and less than 3 connections', async () => {
@@ -266,11 +221,9 @@ describe('RateModal', () => {
                 connections: 2,
                 status: RateModalStatus.Initial,
             });
-
             await rateModal.initState();
 
-            const shouldShow = rateModal.shouldShowRateModal();
-            expect(shouldShow).toBe(false);
+            expect(rateModal.shouldShowRateModal()).toBe(false);
         });
 
         it('should return "true" if initial and equal or more than 3 connections', async () => {
@@ -278,11 +231,9 @@ describe('RateModal', () => {
                 connections: 3,
                 status: RateModalStatus.Initial,
             });
-
             await rateModal.initState();
 
-            const shouldShow = rateModal.shouldShowRateModal();
-            expect(shouldShow).toBe(true);
+            expect(rateModal.shouldShowRateModal()).toBe(true);
         });
 
         it('should return "false" if hidden and less than 30 connections', async () => {
@@ -290,23 +241,19 @@ describe('RateModal', () => {
                 connections: 29,
                 status: RateModalStatus.Hidden,
             });
-
             await rateModal.initState();
 
-            const shouldShow = rateModal.shouldShowRateModal();
-            expect(shouldShow).toBe(false);
+            expect(rateModal.shouldShowRateModal()).toBe(false);
         });
 
         it('should return "true" if hidden and equal or more than 30 connections', async () => {
             mockStorage.get.mockResolvedValueOnce({
                 connections: 30,
-                status: RateModalStatus.Initial,
+                status: RateModalStatus.Hidden,
             });
-
             await rateModal.initState();
 
-            const shouldShow = rateModal.shouldShowRateModal();
-            expect(shouldShow).toBe(true);
+            expect(rateModal.shouldShowRateModal()).toBe(true);
         });
     });
 
@@ -316,8 +263,8 @@ describe('RateModal', () => {
                 connections: 0,
                 status: RateModalStatus.Finished,
             });
-
             await rateModal.initState();
+
             await rateModal.hideAfterRate();
 
             expect(mockStorage.set).not.toHaveBeenCalled();
@@ -325,17 +272,15 @@ describe('RateModal', () => {
 
         it('should update state to "finished" and remove listener', async () => {
             await rateModal.initState();
+
             await rateModal.hideAfterRate();
 
             expect(mockStorage.set).toHaveBeenCalledTimes(1);
-            expect(mockStorage.set).toHaveBeenCalledWith(
-                expect.any(String),
-                {
-                    connections: 0,
-                    status: RateModalStatus.Finished,
-                },
-            );
-            expect(mockNotifier.removeListener).toHaveBeenCalledTimes(1);
+            expect(mockStorage.set).toHaveBeenCalledWith(STORAGE_KEY, {
+                connections: 0,
+                status: RateModalStatus.Finished,
+            });
+            expect(mockNotifier.removeListener).toHaveBeenCalledWith('some-random-id');
         });
     });
 
@@ -345,8 +290,8 @@ describe('RateModal', () => {
                 connections: 0,
                 status: RateModalStatus.Finished,
             });
-
             await rateModal.initState();
+
             await rateModal.hideAfterCancel();
 
             expect(mockStorage.set).not.toHaveBeenCalled();
@@ -354,16 +299,14 @@ describe('RateModal', () => {
 
         it('should update state to "hidden" if it was "initial"', async () => {
             await rateModal.initState();
+
             await rateModal.hideAfterCancel();
 
-            expect(mockStorage.set).toHaveBeenCalledTimes(1);
-            expect(mockStorage.set).toHaveBeenCalledWith(
-                expect.any(String),
-                {
-                    connections: 0,
-                    status: RateModalStatus.Hidden,
-                },
-            );
+            expect(mockStorage.set).toHaveBeenCalledWith(STORAGE_KEY, {
+                connections: 0,
+                status: RateModalStatus.Hidden,
+            });
+            expect(mockNotifier.removeListener).not.toHaveBeenCalled();
         });
 
         it('should update state to "finished" if it was "hidden"', async () => {
@@ -371,18 +314,15 @@ describe('RateModal', () => {
                 connections: 0,
                 status: RateModalStatus.Hidden,
             });
-
             await rateModal.initState();
+
             await rateModal.hideAfterCancel();
 
-            expect(mockStorage.set).toHaveBeenCalledTimes(1);
-            expect(mockStorage.set).toHaveBeenCalledWith(
-                expect.any(String),
-                {
-                    connections: 0,
-                    status: RateModalStatus.Finished,
-                },
-            );
+            expect(mockStorage.set).toHaveBeenCalledWith(STORAGE_KEY, {
+                connections: 0,
+                status: RateModalStatus.Finished,
+            });
+            expect(mockNotifier.removeListener).toHaveBeenCalledWith('some-random-id');
         });
     });
 });

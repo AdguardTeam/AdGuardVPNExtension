@@ -31,6 +31,17 @@ export class InMemoryProfileStore<T> implements ProfileStore<T> {
     }
 
     /**
+     * Checks whether the profile has a stored value, without awaiting it.
+     *
+     * @param profileId Profile ID.
+     *
+     * @returns True if a value is stored for the profile.
+     */
+    public has(profileId: string): boolean {
+        return this.data.has(profileId);
+    }
+
+    /**
      * Stores a value for the given profile.
      *
      * @param profileId Profile ID.

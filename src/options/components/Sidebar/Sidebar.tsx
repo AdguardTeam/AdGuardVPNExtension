@@ -25,7 +25,6 @@ import {
 } from '../routes';
 
 import { SidebarLink } from './SidebarLink';
-import { Rate } from './Rate';
 import { ProfileSwitcher } from './ProfileSwitcher';
 
 import './sidebar.pcss';
@@ -161,7 +160,6 @@ export const Sidebar = observer(() => {
                     className="sidebar__close-btn"
                     onClick={closeSidebar}
                 />
-                <Rate />
                 <ProfileSwitcher onNavigate={handleCloseAll} />
             </div>
         </div>

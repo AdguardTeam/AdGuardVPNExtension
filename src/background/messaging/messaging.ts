@@ -4,6 +4,9 @@ import {
     MessageType,
     SETTINGS_IDS,
     CUSTOM_DNS_ANCHOR_NAME,
+    CUSTOM_DNS_ADDRESS_PARAMETER,
+    CUSTOM_DNS_NAME_PARAMETER,
+    CUSTOM_DNS_SOURCE_PARAMETER,
     QuickConnectSetting,
 } from '../../common/constants';
 import { logStorage } from '../../common/log-storage';
@@ -23,6 +26,7 @@ import { management } from '../management';
 import { permissionsError } from '../permissionsChecker/permissionsError';
 import { permissionsChecker } from '../permissionsChecker';
 import { locationsService } from '../endpoints/locationsService';
+import { TunnelAction } from '../endpoints/locationsEnums';
 import { promoNotifications } from '../promoNotifications';
 import { tabs } from '../../common/tabs';
 import { type RequestSupportParameters, vpnProvider } from '../providers/vpnProvider';
@@ -36,6 +40,7 @@ import { vpnBlockedNotice } from '../vpnBlockedNotice';
 import { limitedOfferService } from '../limitedOfferService';
 import { telemetry } from '../telemetry';
 import { mobileEdgePromoService } from '../mobileEdgePromoService';
+import { desktopAppPromoService } from '../desktopAppPromo';
 import { savedLocations } from '../savedLocations';
 import { getConsentData, setConsentData } from '../consent';
 import { isMessage } from '../../common/messenger';
@@ -44,6 +49,8 @@ import { profilesService } from '../profiles';
 import { ProfileManager } from '../profiles/profileManager';
 import { CancelledError } from '../profiles/CancelledError';
 import { profileWebRtcService } from '../WebRtcService';
+import { geoSpoofingContentScriptRegistrar } from '../geoSpoofing/contentScriptRegistrar';
+import { geoSpoofingService } from '../geoSpoofing/GeoSpoofingService';
 import { type OptionsData } from '../../options/stores/SettingsStore';
 import { type ProfilesOptionsData } from '../../common/profiles';
 import { updateService } from '../updateService';
@@ -68,7 +75,6 @@ const eventListeners: EventListeners = {};
 const getOptionsData = async (isDataRefresh: boolean): Promise<OptionsData> => {
     const appVersion = appStatus.version;
     const username = await credentials.getUsername();
-    const isRateVisible = settings.getSetting(SETTINGS_IDS.RATE_SHOW);
     const isPremiumFeaturesShow = settings.getSetting(SETTINGS_IDS.PREMIUM_FEATURES_SHOW);
     const contextMenusEnabled = settings.getSetting(SETTINGS_IDS.CONTEXT_MENU_ENABLED);
     const helpUsImprove = settings.getSetting(SETTINGS_IDS.HELP_US_IMPROVE);
@@ -116,7 +122,6 @@ const getOptionsData = async (isDataRefresh: boolean): Promise<OptionsData> => {
         appVersion,
         username,
         forwarderDomain,
-        isRateVisible,
         isPremiumFeaturesShow,
         contextMenusEnabled,
         helpUsImprove,
@@ -133,7 +138,14 @@ const getOptionsData = async (isDataRefresh: boolean): Promise<OptionsData> => {
     };
 };
 
-const messagesHandler = async (message: unknown, sender: Runtime.MessageSender): Promise<any> => {
+/**
+ * Dispatches a message to its handler.
+ *
+ * @param message Message from a sender.
+ * @param sender Sender information.
+ * @returns Handler result.
+ */
+const messagesHandler = async (message: unknown, sender: Runtime.MessageSender): Promise<unknown> => {
     if (!isMessage(message)) {
         log.error('[vpn.messaging]: Invalid message received:', message);
         return null;
@@ -235,12 +247,19 @@ const messagesHandler = async (message: unknown, sender: Runtime.MessageSender):
             return accountProvider.getAvailableBonuses(accessToken);
         }
         case MessageType.SET_SELECTED_LOCATION: {
-            const { profileId, locationId, persistToProfile } = message.data;
+            const {
+                profileId,
+                locationId,
+                persistToProfile,
+                connectIfIdle,
+            } = message.data;
             return locationsService.setSelectedLocation(
                 profileId,
                 locationId,
                 {
-                    reconnect: true,
+                    tunnel: connectIfIdle
+                        ? TunnelAction.Connect
+                        : TunnelAction.Reconnect,
                     persistToProfile,
                     isUserPick: true,
                 },
@@ -438,6 +457,19 @@ const messagesHandler = async (message: unknown, sender: Runtime.MessageSender):
             await mobileEdgePromoService.hideBanner();
             break;
         }
+        case MessageType.MARK_DOWNLOAD_APP_DIALOG_AS_DISMISSED: {
+            const { action } = message.data;
+            await desktopAppPromoService.markDialogDismissed(action);
+            break;
+        }
+        case MessageType.DESKTOP_APP_PROMO_MENU_OPENED: {
+            await desktopAppPromoService.registerMenuOpened();
+            break;
+        }
+        case MessageType.DESKTOP_APP_PROMO_INDICATOR_HIDE: {
+            await desktopAppPromoService.hideIndicator();
+            break;
+        }
         case MessageType.GET_GENERAL_EXCLUSIONS: {
             const { profileId } = message.data;
             return exclusions.getRegularExclusions(profileId);
@@ -451,17 +483,18 @@ const messagesHandler = async (message: unknown, sender: Runtime.MessageSender):
             return exclusions.restoreExclusions(profileId);
         }
         case MessageType.HANDLE_CUSTOM_DNS_LINK: {
-            const { name, address } = message.data;
-            if (!name || !address) {
-                log.error('[vpn.messaging]: Invalid custom DNS link', { name, address });
+            const { name, address, source } = message.data;
+            if (!name || !address || typeof source !== 'string') {
+                log.error('[vpn.messaging]: Invalid custom DNS link', { name, address, source });
                 return null;
             }
             await actions.openOptionsPage(
                 {
                     anchorName: CUSTOM_DNS_ANCHOR_NAME,
                     queryParams: {
-                        name,
-                        address,
+                        [CUSTOM_DNS_NAME_PARAMETER]: name,
+                        [CUSTOM_DNS_ADDRESS_PARAMETER]: address,
+                        [CUSTOM_DNS_SOURCE_PARAMETER]: source,
                     },
                 },
             );
@@ -605,6 +638,17 @@ const messagesHandler = async (message: unknown, sender: Runtime.MessageSender):
             const { profileId, enabled } = message.data;
             await profileWebRtcService.setProfileWebRtc(profileId, enabled);
             break;
+        }
+        case MessageType.SET_PROFILE_GEO_SPOOFING: {
+            const { profileId, enabled } = message.data;
+            await profilesService.updateProfileSettings(profileId, { geoSpoofingEnabled: enabled });
+            if (profileId === profilesService.getActiveProfileId()) {
+                await geoSpoofingContentScriptRegistrar.sync();
+            }
+            break;
+        }
+        case MessageType.GET_GEO_SPOOFING_POSITION: {
+            return geoSpoofingService.getSpoofedPosition(sender);
         }
         case MessageType.SET_PROFILE_QUICK_CONNECT: {
             const { profileId, quickConnect } = message.data;

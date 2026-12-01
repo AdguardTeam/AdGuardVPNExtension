@@ -1,6 +1,6 @@
 /* eslint-disable max-len */
 import throttle from 'lodash/throttle';
-import ipaddr, { type IPv4 } from 'ipaddr.js';
+import ipaddr from 'ipaddr.js';
 import browser from 'webextension-polyfill';
 import { isIP } from 'is-ip';
 
@@ -25,6 +25,17 @@ type HostnameData = {
 };
 
 export type HostnameMap = Map<string, HostnameData | string[]>;
+
+/**
+ * Checks whether a stored value is a hostname record, not a list.
+ *
+ * @param value Value from a hostname map.
+ *
+ * @returns True if the value is a hostname record.
+ */
+const isHostnameData = (value: HostnameData | string[] | null | undefined): value is HostnameData => {
+    return !!value && !Array.isArray(value);
+};
 
 const IPV6 = 'ipv6';
 
@@ -62,6 +73,8 @@ export class NonRoutableService implements NonRoutableServiceInterface {
 
     private nonRoutableList: string[] = [];
 
+    private loadPromise: Promise<void> | null = null;
+
     private storage: Storage;
 
     private parsedCIDRList: [(ipaddr.IPv4 | ipaddr.IPv6), number][];
@@ -71,8 +84,27 @@ export class NonRoutableService implements NonRoutableServiceInterface {
         this.parsedCIDRList = NON_ROUTABLE_CIDR_NETS.map((net) => ipaddr.parseCIDR(net));
     }
 
+    /**
+     * Loads the stored non-routable list. Idempotent, so it can run early
+     * (the geolocation decision needs the list) without the listeners that
+     * {@link init} registers.
+     */
+    public load(): Promise<void> {
+        if (!this.loadPromise) {
+            this.loadPromise = (async (): Promise<void> => {
+                try {
+                    this.nonRoutableList = (await this.storage.get<string[]>(this.NON_ROUTABLE_KEY)) || [];
+                } catch (e) {
+                    this.loadPromise = null;
+                    throw e;
+                }
+            })();
+        }
+        return this.loadPromise;
+    }
+
     public async init(): Promise<void> {
-        this.nonRoutableList = <string[]>(await this.storage.get(this.NON_ROUTABLE_KEY)) || [];
+        await this.load();
 
         notifier.addSpecifiedListener(
             notifier.types.NON_ROUTABLE_DOMAIN_FOUND,
@@ -133,8 +165,8 @@ export class NonRoutableService implements NonRoutableServiceInterface {
 
         const storageKeys = Object.keys(storage);
         storageKeys.forEach((key: string) => {
-            const value = <HostnameData>storage.get(key);
-            if ((value).timeAdded < (currentTime - VALUE_TTL_MS)) {
+            const value = storage.get(key);
+            if (isHostnameData(value) && value.timeAdded < (currentTime - VALUE_TTL_MS)) {
                 storage.delete(key);
             }
         });
@@ -153,8 +185,8 @@ export class NonRoutableService implements NonRoutableServiceInterface {
         if (!hostname) {
             return;
         }
-        const webRequestError = <HostnameData> this.getByHostname(hostname, this.webRequestErrorHostnames);
-        if (webRequestError && webRequestError.tabId && webRequestError.url) {
+        const webRequestError = this.getByHostname(hostname, this.webRequestErrorHostnames);
+        if (isHostnameData(webRequestError) && webRequestError.tabId && webRequestError.url) {
             this.addNewNonRoutableDomain(hostname);
             tabs.update(webRequestError.tabId, webRequestError.url);
         } else {
@@ -176,16 +208,9 @@ export class NonRoutableService implements NonRoutableServiceInterface {
         const ERROR = 'net::ERR_TUNNEL_CONNECTION_FAILED';
         const STATUS_CODE = 502;
 
-        const {
-            url,
-            type,
-            tabId,
-            statusCode,
-        } = <browser.WebRequest.OnHeadersReceivedDetailsType>details;
-
-        const {
-            error,
-        } = <browser.WebRequest.OnErrorOccurredDetailsType>details;
+        const { url, type, tabId } = details;
+        const statusCode = 'statusCode' in details ? details.statusCode : undefined;
+        const error = 'error' in details ? details.error : undefined;
 
         if ((error === ERROR || statusCode === STATUS_CODE) && type === MAIN_FRAME) {
             const hostname = getHostname(url);
@@ -253,8 +278,12 @@ export class NonRoutableService implements NonRoutableServiceInterface {
             return true;
         }
 
-        return !this.parsedCIDRList.some((parsedCIDR) => {
-            return (<IPv4>addr).match(<[IPv4, number]>parsedCIDR);
+        if (!(addr instanceof ipaddr.IPv4)) {
+            return true;
+        }
+
+        return !this.parsedCIDRList.some(([net, bits]) => {
+            return net instanceof ipaddr.IPv4 && addr.match(net, bits);
         });
     }
 

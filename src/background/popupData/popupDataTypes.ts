@@ -8,6 +8,7 @@ import { type LocationsTab } from '../endpoints/locationsEnums';
 import { type ExperimentSlotValues } from '../abTestManager/ABTestManager';
 import { type FlagsStorageData } from '../flagsStorageData';
 import { type LocalePreference } from '../../common/locale';
+import { type DesktopAppPromoStatus } from '../../common/desktopAppPromo';
 
 /**
  * Data returned by the popup data fetcher.
@@ -118,6 +119,16 @@ export interface PopupDataInterface {
      * Mobile Edge promo banner visibility flag.
      */
     shouldShowMobileEdgePromoBanner?: boolean;
+
+    /**
+     * Whether the desktop app promo indicator is due for this user.
+     */
+    desktopAppPromoStatus?: DesktopAppPromoStatus;
+
+    /**
+     * Download app dialog visibility flag.
+     */
+    shouldShowDownloadAppDialog?: boolean;
 
     /**
      * Authenticated user's username.

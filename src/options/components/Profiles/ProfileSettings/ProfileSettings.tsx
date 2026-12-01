@@ -4,6 +4,7 @@ import { useHistory, useLocation } from 'react-router-dom';
 
 import { TelemetryActionName, TelemetryScreenName } from '../../../../background/telemetry/telemetryEnums';
 import { rootStore } from '../../../stores';
+import { GeoSpoofing } from '../../General/GeoSpoofing';
 import { WebRTC } from '../../General/WebRTC';
 import { DnsSettingsButton } from '../../General/DnsSettings';
 import { getProfileDnsRoute, getProfileLocationRoute, withProfileOrigin } from '../profileRoutes';
@@ -35,7 +36,7 @@ interface ProfileSettingsProps {
 
 /**
  * Reusable block of per-profile settings rows:
- * exclusions, DNS server, quick connect and WebRTC.
+ * exclusions, DNS server, quick connect, hide precise location and WebRTC.
  * Rendered on the Settings screen for the active profile
  * and on the profile detail screen.
  */
@@ -75,6 +76,7 @@ export const ProfileSettings = observer(({
             />
             <DnsSettingsButton profileId={profileId} onClick={handleDnsClick} />
             <LocationButton profileId={profileId} onClick={handleLocationClick} />
+            <GeoSpoofing profileId={profileId} isProfileContext={isProfileContext} />
             <WebRTC profileId={profileId} isProfileContext={isProfileContext} />
         </>
     );

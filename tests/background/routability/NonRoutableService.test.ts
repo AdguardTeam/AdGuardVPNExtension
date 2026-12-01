@@ -56,3 +56,16 @@ describe('is routable works', () => {
         expect(nonRoutableService.isUrlRoutable('http://yandex.ru')).toBeTruthy();
     });
 });
+
+describe('load', () => {
+    it('loads the stored list once', async () => {
+        const getMock = vi.fn(async () => ['stored.example']);
+        // @ts-ignore - partly implementation
+        const service = new NonRoutableService({ get: getMock, set: vi.fn() });
+
+        await Promise.all([service.load(), service.load()]);
+
+        expect(getMock).toHaveBeenCalledTimes(1);
+        expect(service.isUrlRoutable('http://stored.example')).toBeFalsy();
+    });
+});

@@ -70,10 +70,10 @@ export const DeleteProfileModal = observer(({
                 {translator.getMessage('settings_profiles_delete_modal_description_active_notice')}
                 <br />
                 <br />
-                {translator.getMessage('settings_profiles_delete_modal_description_active', { profile_name: profileName })}
+                {translator.getMessage('settings_profiles_delete_modal_description_settings_active', { profile_name: profileName })}
             </>
         )
-        : translator.getMessage('settings_profiles_delete_modal_description');
+        : translator.getMessage('settings_profiles_delete_modal_description_settings');
 
     const handleSubmit = async (): Promise<void> => {
         if (isSubmitting) {

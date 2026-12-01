@@ -21,6 +21,7 @@ import { LOCATIONS_SERVICE_STATE_DEFAULTS, locationsServiceStateScheme } from '.
 import { POPUP_OPENED_COUNTER_DEFAULTS, popupOpenedCounterStateScheme } from '../popupData';
 import { CONNECTIVITY_DATA_DEFAULTS, connectivityDataScheme } from '../connectivity/data';
 import { limitedOfferStorageDataScheme } from '../limitedOffer';
+import { geoSpoofingStateScheme, GEO_SPOOFING_STATE_DEFAULTS } from '../geoSpoofing';
 
 export const enum StorageKey {
     FallbackInfo = 'fallbackInfo',
@@ -40,6 +41,7 @@ export const enum StorageKey {
     GlobalProxyConfig = 'globalProxyConfig',
     HostCredentialsRepository = 'hostCredentialsRepository',
     LimitedOfferService = 'limitedOfferService',
+    GeoSpoofingState = 'geoSpoofingState',
 }
 
 export const storageDataScheme = v.object({
@@ -65,6 +67,12 @@ export const storageDataScheme = v.object({
     [StorageKey.GlobalProxyConfig]: v.nullable(proxyConfigInterfaceScheme),
     [StorageKey.HostCredentialsRepository]: hostCredentialsRepositoryScheme,
     [StorageKey.LimitedOfferService]: limitedOfferStorageDataScheme,
+    // Optional with a default: sessions created before the feature lack this
+    // key, and a required key would reset the entire state on validation.
+    [StorageKey.GeoSpoofingState]: v.optional(
+        v.nullable(geoSpoofingStateScheme),
+        GEO_SPOOFING_STATE_DEFAULTS,
+    ),
 });
 
 export type StorageData = v.InferOutput<typeof storageDataScheme>;
@@ -87,4 +95,5 @@ export const DEFAULT_STORAGE_DATA: StorageData = {
     [StorageKey.GlobalProxyConfig]: null,
     [StorageKey.HostCredentialsRepository]: DEFAULT_HOST_CREDENTIALS_REPOSITORY,
     [StorageKey.LimitedOfferService]: null,
+    [StorageKey.GeoSpoofingState]: GEO_SPOOFING_STATE_DEFAULTS,
 };

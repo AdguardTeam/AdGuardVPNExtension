@@ -26,6 +26,7 @@ import {
     type DisplayedLocation,
 } from './constants';
 import { type NotifierType } from './notifier';
+import { type DownloadAppDialogAction } from './desktopAppPromo';
 import { type NotifierMessage } from './notifierEvents';
 
 export type { NotifierMessage } from './notifierEvents';
@@ -342,13 +343,40 @@ class Messenger {
         return this.sendMessage(type);
     }
 
-    public async setCurrentLocation(
-        profileId: string,
-        locationId: string,
+    /**
+     * Applies the picked location to the active profile or session
+     * and optionally asks the background to connect an idle VPN.
+     *
+     * @param options Pick options.
+     * @param options.profileId Profile the pick belongs to.
+     * @param options.locationId Picked location id.
+     * @param options.persistToProfile Whether to save the location to the profile.
+     *   "Last used location" profiles save it anyway: their location follows the
+     *   one the user connects to.
+     * @param options.connectIfIdle Whether to connect the VPN when it is idle.
+     *   Only the popup location pick asks for it: changing a profile location
+     *   is not a request to connect.
+     *
+     * @returns True when the location was applied.
+     */
+    public async setCurrentLocation({
+        profileId,
+        locationId,
         persistToProfile = true,
-    ): Promise<ExtractMessageResponse<MessageType.SET_SELECTED_LOCATION>> {
+        connectIfIdle = false,
+    }: {
+        profileId: string;
+        locationId: string;
+        persistToProfile?: boolean;
+        connectIfIdle?: boolean;
+    }): Promise<ExtractMessageResponse<MessageType.SET_SELECTED_LOCATION>> {
         const type = MessageType.SET_SELECTED_LOCATION;
-        return this.sendMessage(type, { profileId, locationId, persistToProfile });
+        return this.sendMessage(type, {
+            profileId,
+            locationId,
+            persistToProfile,
+            connectIfIdle,
+        });
     }
 
     public async deauthenticateUser(): Promise<ExtractMessageResponse<MessageType.DEAUTHENTICATE_USER>> {
@@ -561,6 +589,32 @@ class Messenger {
     public async hideMobileEdgePromoBanner():
     Promise<ExtractMessageResponse<MessageType.HIDE_MOBILE_EDGE_PROMO_BANNER>> {
         const type = MessageType.HIDE_MOBILE_EDGE_PROMO_BANNER;
+        return this.sendMessage(type);
+    }
+
+    /**
+     * Tells the background that the user acted on the Download app dialog.
+     *
+     * @param action What the user did in the dialog.
+     *
+     * @returns Promise that resolves when the background handled the message.
+     */
+    public async markDownloadAppDialogAsDismissed(
+        action: DownloadAppDialogAction,
+    ): Promise<ExtractMessageResponse<MessageType.MARK_DOWNLOAD_APP_DIALOG_AS_DISMISSED>> {
+        const type = MessageType.MARK_DOWNLOAD_APP_DIALOG_AS_DISMISSED;
+        return this.sendMessage(type, { action });
+    }
+
+    public async registerDesktopAppPromoMenuOpened():
+    Promise<ExtractMessageResponse<MessageType.DESKTOP_APP_PROMO_MENU_OPENED>> {
+        const type = MessageType.DESKTOP_APP_PROMO_MENU_OPENED;
+        return this.sendMessage(type);
+    }
+
+    public async hideDesktopAppPromoIndicator():
+    Promise<ExtractMessageResponse<MessageType.DESKTOP_APP_PROMO_INDICATOR_HIDE>> {
+        const type = MessageType.DESKTOP_APP_PROMO_INDICATOR_HIDE;
         return this.sendMessage(type);
     }
 
@@ -1010,6 +1064,20 @@ class Messenger {
         enabled: boolean,
     ): Promise<void> {
         const type = MessageType.SET_PROFILE_WEBRTC;
+        return this.sendMessage(type, { profileId, enabled });
+    }
+
+    /**
+     * Sets the "Hide precise location" setting for a profile.
+     *
+     * @param profileId Profile ID.
+     * @param enabled Whether geolocation spoofing should be enabled.
+     */
+    public async setProfileGeoSpoofing(
+        profileId: string,
+        enabled: boolean,
+    ): Promise<void> {
+        const type = MessageType.SET_PROFILE_GEO_SPOOFING;
         return this.sendMessage(type, { profileId, enabled });
     }
 

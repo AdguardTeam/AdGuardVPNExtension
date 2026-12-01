@@ -47,9 +47,24 @@
             font-weight: 500;
         }
 
-        /* Increase specificity to override the .button border */
-        &.extra-options__item--divided {
-            border-top: 1px solid var(--grayd8);
+        &--with-indicator {
+            position: relative;
         }
+    }
+
+    &__divider {
+        border-top: 1px solid var(--grayd8);
+    }
+
+    &__item-indicator {
+        position: absolute;
+        top: 50%;
+        right: 20px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: var(--promo-indicator);
+        transform: translateY(-50%);
+        pointer-events: none;
     }
 }

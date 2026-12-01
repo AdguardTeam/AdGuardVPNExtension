@@ -281,7 +281,10 @@ describe('ProfileLocationSettings', () => {
         await waitFor(() => {
             expect(mockUpdateQuickConnectCache).toHaveBeenCalledWith('profile-2', 'specificLocation');
         });
-        expect(messenger.setCurrentLocation).toHaveBeenCalledWith('profile-2', 'loc-berlin');
+        expect(messenger.setCurrentLocation).toHaveBeenCalledWith({
+            profileId: 'profile-2',
+            locationId: 'loc-berlin',
+        });
         expect(mockSendCustomEvent).toHaveBeenCalledWith(
             'location_quick_connect_click',
             'quick_connect_screen',
@@ -305,7 +308,10 @@ describe('ProfileLocationSettings', () => {
         fireEvent.click(container.querySelector('input[value="loc-berlin"]')!);
 
         await waitFor(() => {
-            expect(messenger.setCurrentLocation).toHaveBeenCalledWith('profile-2', 'loc-berlin');
+            expect(messenger.setCurrentLocation).toHaveBeenCalledWith({
+                profileId: 'profile-2',
+                locationId: 'loc-berlin',
+            });
         });
         expect(mockUpdateQuickConnectCache).not.toHaveBeenCalled();
     });
@@ -338,7 +344,10 @@ describe('ProfileLocationSettings', () => {
         resolveLocation(true);
 
         await waitFor(() => {
-            expect(messenger.setCurrentLocation).toHaveBeenCalledWith('profile-2', 'loc-berlin');
+            expect(messenger.setCurrentLocation).toHaveBeenCalledWith({
+                profileId: 'profile-2',
+                locationId: 'loc-berlin',
+            });
         });
         expect(mockUpdateQuickConnectCache).not.toHaveBeenCalledWith('profile-2', 'specificLocation');
     });
@@ -377,7 +386,10 @@ describe('ProfileLocationSettings', () => {
         resolveLocation(true);
 
         await waitFor(() => {
-            expect(messenger.setCurrentLocation).toHaveBeenCalledWith('profile-2', 'loc-berlin');
+            expect(messenger.setCurrentLocation).toHaveBeenCalledWith({
+                profileId: 'profile-2',
+                locationId: 'loc-berlin',
+            });
         });
         expect(mockUpdateQuickConnectCache).not.toHaveBeenCalledWith('profile-2', 'specificLocation');
     });

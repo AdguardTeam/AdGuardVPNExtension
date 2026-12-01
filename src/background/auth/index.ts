@@ -1,3 +1,4 @@
+import { actionPopup } from '../../common/actionPopup';
 import { authCache } from '../authentication';
 import { flagsStorage } from '../flagsStorage';
 import { notifier } from '../../common/notifier';
@@ -20,4 +21,5 @@ export const webAuth = new WebAuth({
     notifier,
     tabs,
     windowsApi: WindowsApi,
+    actionPopup,
 });

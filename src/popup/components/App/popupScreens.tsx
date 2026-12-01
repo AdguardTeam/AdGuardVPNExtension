@@ -23,6 +23,7 @@ import { LimitedOfferModal } from '../LimitedOfferModal';
 import { MobileEdgePromo } from '../MobileEdgePromo';
 import { Stats } from '../Stats';
 import { ProfileToast } from '../Profiles/ProfileToast/ProfileToast';
+import { DownloadAppModal } from '../DownloadAppModal';
 
 import { PopupScreen } from './popupAppMachineEnums';
 
@@ -247,7 +248,8 @@ export const renderPopupScreen = (
                         (shouldShowRegionNotice || isVpnBlocked)
                         // do not show the warning if there is a limited offer active
                         && !isLimitedOfferActive
-                        && <VpnBlockedError />
+                        // the exclusions screen replaces the home screen, so the notice is not a home screen one
+                        && <VpnBlockedError isHomeScreenNotice={!isSiteExcluded} />
                     }
                     {
                         isLimitedOfferActive
@@ -269,6 +271,7 @@ export const renderPopupScreen = (
                             </>
                         )}
                     <ReviewPopup />
+                    <DownloadAppModal />
                 </>
             );
         }

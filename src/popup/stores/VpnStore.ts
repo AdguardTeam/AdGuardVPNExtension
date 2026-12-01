@@ -20,7 +20,7 @@ import {
 } from '../../common/profiles';
 import { daysToRenewal } from '../../common/utils/date';
 import { animationService } from '../components/Settings/BackgroundAnimation/animationStateMachine';
-import { AnimationEvent } from '../constants';
+import { AnimationEvent, AnimationState } from '../constants';
 import { type ForwarderUrlQueryKey } from '../../background/config';
 import { LocationsTab } from '../../background/endpoints/locationsEnums';
 import { containsIgnoreCase } from '../../common/components/SearchHighlighter/helpers';
@@ -141,7 +141,18 @@ export class VpnStore {
         this.pings[id] = state;
     };
 
-    @action public selectLocation = async (id: string): Promise<void> => {
+    /**
+     * Applies the picked location to the current session and asks
+     * the background to connect or reconnect the VPN.
+     *
+     * @param id Picked location id.
+     *
+     * @returns True when the background applied the location, false when it
+     *   rejected the pick.
+     *
+     * @throws When the location is not in the popup list at all.
+     */
+    @action public selectLocation = async (id: string): Promise<boolean> => {
         animationService.send(AnimationEvent.LocationSelected);
 
         const selectedLocation = this.locations.find((location) => {
@@ -152,10 +163,27 @@ export class VpnStore {
             throw new Error(`No endpoint with id: '${id}' found`);
         }
 
-        await messenger.setCurrentLocation(this.activeProfileId, selectedLocation.id, false);
+        const isLocationApplied = await messenger.setCurrentLocation({
+            profileId: this.activeProfileId,
+            locationId: selectedLocation.id,
+            persistToProfile: false,
+            connectIfIdle: true,
+        });
+
+        if (!isLocationApplied) {
+            // End the switching animation the pick started: the tunnel was not touched.
+            if (animationService.getSnapshot().matches(AnimationState.VpnSwitchingLocation)) {
+                animationService.send(AnimationEvent.VpnConnected);
+            }
+
+            return false;
+        }
+
         runInAction(() => {
             this.selectedLocation = { ...selectedLocation };
         });
+
+        return true;
     };
 
     @action public setSelectedLocation = (location: LocationData): void => {
@@ -474,6 +502,17 @@ export class VpnStore {
     @action public setTooManyDevicesConnected = (state: boolean): void => {
         this.tooManyDevicesConnected = state;
     };
+
+    /**
+     * Whether a dialog owned by this store is open.
+     *
+     * Popup dialogs are not centralised, so every store that owns dialogs lists
+     * them here; the popup UI store aggregates these getters.
+     */
+    @computed
+    public get isModalOpen(): boolean {
+        return this.tooManyDevicesConnected;
+    }
 
     @action public setMaxDevicesAllowed = (maxDevicesAllowed: number): void => {
         this.maxDevicesAllowed = maxDevicesAllowed;

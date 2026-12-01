@@ -8,7 +8,7 @@ import {
 import { messenger } from '../../common/messenger';
 import { FLAGS_FIELDS } from '../../common/constants';
 import { type AuthCacheData, AuthCacheKey } from '../../background/authentication/authCacheTypes';
-import { WebAuthAction, WebAuthState } from '../../background/auth/webAuthEnums';
+import { isWebAuthState, WebAuthAction, WebAuthState } from '../../background/auth/webAuthEnums';
 
 import { RequestStatus } from './constants';
 import type { RootStore } from './RootStore';
@@ -202,13 +202,19 @@ export class AuthStore {
     @action public handleAuthCacheUpdate = <T extends AuthCacheKey>(field: T, value: AuthCacheData[T]): void => {
         switch (field) {
             case AuthCacheKey.PolicyAgreement:
-                this.policyAgreement = value as boolean;
+                if (typeof value === 'boolean') {
+                    this.policyAgreement = value;
+                }
                 break;
             case AuthCacheKey.HelpUsImprove:
-                this.helpUsImprove = value as boolean;
+                if (typeof value === 'boolean') {
+                    this.helpUsImprove = value;
+                }
                 break;
             case AuthCacheKey.WebAuthFlowState:
-                this.webAuthFlowState = value as WebAuthState;
+                if (isWebAuthState(value)) {
+                    this.webAuthFlowState = value;
+                }
                 break;
             default:
                 break;
@@ -217,17 +223,44 @@ export class AuthStore {
 
     /**
      * Starts the web authentication flow.
+     *
+     * The state comes from the response, because the notifier message can arrive after it and a
+     * failure before the login page opens is visible only in the popup.
+     *
+     * @returns State the flow ended up in: `Loading` when the login page is opened, `Failed` or
+     * `FailedByUser` when the start failed, `Idle` when the user cancelled while it was starting.
      */
-    @action public startWebAuthFlow = async (): Promise<void> => {
+    @action public startWebAuthFlow = async (): Promise<WebAuthState> => {
         this.requestProcessState = RequestStatus.Pending;
-        await messenger.sendWebAuthAction(WebAuthAction.Start);
+
+        const webAuthState = await messenger.sendWebAuthAction(WebAuthAction.Start);
+        this.applyWebAuthFlowState(webAuthState);
+
+        return webAuthState;
     };
 
     /**
      * Reopens the web authentication flow.
+     *
+     * While the flow is `Loading` — the login tab is open — this only focuses that tab, otherwise
+     * it starts a new login page, which can fail like the first start.
+     *
+     * @returns State the flow ended up in after the action was applied.
      */
-    @action public reopenWebAuthFlow = async (): Promise<void> => {
-        await messenger.sendWebAuthAction(WebAuthAction.Reopen);
+    @action public reopenWebAuthFlow = async (): Promise<WebAuthState> => {
+        const webAuthState = await messenger.sendWebAuthAction(WebAuthAction.Reopen);
+        this.applyWebAuthFlowState(webAuthState);
+
+        return webAuthState;
+    };
+
+    /**
+     * Applies the state reported by the background for the last flow action.
+     *
+     * @param webAuthState State the flow ended up in.
+     */
+    @action private applyWebAuthFlowState = (webAuthState: WebAuthState): void => {
+        this.webAuthFlowState = webAuthState;
     };
 
     /**
@@ -312,7 +345,19 @@ export class AuthStore {
             && this.rootStore.settingsStore.isHostPermissionsGranted
             && !this.rootStore.settingsStore.isLimitedOfferActive
             && !this.rootStore.settingsStore.showNotificationModal
+            && !this.rootStore.uiStore.shouldShowDownloadAppDialog
             && !this.rootStore.vpnStore.tooManyDevicesConnected;
+    }
+
+    /**
+     * Whether a dialog owned by this store is open.
+     *
+     * Popup dialogs are not centralised, so every store that owns dialogs lists
+     * them here; the popup UI store aggregates these getters.
+     */
+    @computed
+    public get isModalOpen(): boolean {
+        return this.showRateModal || this.showConfirmRateModal;
     }
 
     @action public setShowHintPopup = (value: boolean): void => {

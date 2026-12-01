@@ -5,6 +5,7 @@ import { DEFAULT_PROFILE_ID } from '../../common/profiles';
 import { dns } from '../dns';
 import { exclusions } from '../exclusions';
 import { locationsService } from '../endpoints/locationsService';
+import { geoSpoofingContentScriptRegistrar } from '../geoSpoofing/contentScriptRegistrar';
 import { profileWebRtcService } from '../WebRtcService';
 
 import { SerializedQueue } from './serializedQueue';
@@ -46,7 +47,8 @@ export class ProfileManager {
 
     /**
      * Re-applies all profile-managed settings (DNS, exclusions, WebRTC,
-     * location) for the given profile.
+     * location) for the given profile. The geo-spoofing content scripts are
+     * synced by the caller once the active profile has been switched.
      *
      * Order matters: DNS and exclusions are applied before location,
      * because location may trigger a VPN reconnect that relies on the
@@ -99,6 +101,10 @@ export class ProfileManager {
         }
 
         await profilesService.setActiveProfile(targetId);
+        // Reads the persisted active profile, so it must follow setActiveProfile.
+        // Registers or removes the "Hide precise location" scripts for pages
+        // opened from now on.
+        await geoSpoofingContentScriptRegistrar.sync();
         ProfileManager.emitResultIfLast(targetId, reason);
     }
 
@@ -160,6 +166,7 @@ export class ProfileManager {
 
         await profilesService.deleteProfile(profileId);
         await profileStateService.clearProfileData(profileId);
+        exclusions.clearProfileData(profileId);
         log.info(`[vpn.ProfileManager.deleteProfile]: Profile "${profileId}" deleted`);
     }
 

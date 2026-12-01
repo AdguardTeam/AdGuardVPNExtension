@@ -23,6 +23,10 @@ export const chromeManifestDiff = {
         'offscreen',
         'browsingData',
     ],
+    // Requested from the "Hide precise location" toggle in the options page.
+    optional_permissions: [
+        'scripting',
+    ],
     host_permissions: [
         '<all_urls>',
     ],

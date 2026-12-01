@@ -16,6 +16,8 @@ import {
 
 const OFFSCREEN_PATH = path.resolve(__dirname, SRC_PATH, 'offscreen');
 const WORKER_SCRIPT = path.resolve(__dirname, SRC_PATH, 'worker/worker.ts');
+const GEO_SPOOFING_MAIN_SCRIPT = path.resolve(__dirname, SRC_PATH, 'content-scripts/geoSpoofing/chromiumMain.ts');
+const GEO_SPOOFING_BRIDGE_SCRIPT = path.resolve(__dirname, SRC_PATH, 'content-scripts/geoSpoofing/chromiumBridge.ts');
 
 const CHROMIUM_BROWSERS = [
     Browser.Chrome,
@@ -79,6 +81,8 @@ export const getChromiumRspackConfig = (
         entry: {
             offscreen: OFFSCREEN_PATH,
             worker: WORKER_SCRIPT,
+            'geo-spoofing-main': GEO_SPOOFING_MAIN_SCRIPT,
+            'geo-spoofing-bridge': GEO_SPOOFING_BRIDGE_SCRIPT,
         },
         output: {
             path: path.join(outputPath, outputFolder),

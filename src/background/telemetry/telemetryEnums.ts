@@ -24,6 +24,7 @@ export enum TelemetryScreenName {
     LocationsScreen = 'locations_screen',
     DeviceLimitScreen = 'device_limit_screen',
     DialogDesktopVersionPromo = 'dialog_desktop_version_promo',
+    SwitchToLinuxModal = 'switch_to_linux_modal',
     DialogAccessWebsitesPermission = 'dialog_access_websites_permission',
     DialogCantConnect = 'dialog_cant_connect',
     StatsScreen = 'stats_screen',
@@ -39,6 +40,7 @@ export enum TelemetryScreenName {
     DialogRateUs = 'dialog_rate_us',
     DialogHelpUsImprove = 'dialog_help_us_improve',
     DialogRateInStore = 'dialog_rate_in_store',
+    DownloadAppModal = 'download_app_modal',
 
     // Options screens
     GeneralSettingsScreen = 'general_settings_screen',
@@ -105,7 +107,7 @@ export enum TelemetryActionName {
     DeclineAndroidPromoClick = 'decline_android_promo_click',
     GotItAndroidPromoClick = 'got_it_android_promo_click',
     DontShowAndroidPromoClick = 'dont_show_android_promo_click',
-    MenuGetAndroidClick = 'menu_get_android_click',
+    EdgeGetAndroidExtClick = 'edge_get_android_ext_click',
     ClosePromoOfferClick = 'close_promo_offer_click',
     DisableAnotherExtensionClick = 'disable_another_extension_click',
     MenuClick = 'menu_click',
@@ -121,6 +123,15 @@ export enum TelemetryActionName {
     SearchLocationsClick = 'search_locations_click',
     GetDesktopClick = 'get_desktop_click',
     DeclineDesktopClick = 'decline_desktop_click',
+    DownloadAppClick = 'download_app_click',
+    WhyGetDesktopAppClick = 'why_get_desktop_app_click',
+    CloseDownloadAppClick = 'close_download_app_click',
+    CantConnectNoticeDisplayed = 'cant_connect_notice_displayed',
+    SwitchToDesktopNoticeDisplayed = 'switch_to_desktop_notice_displayed',
+    SwitchToLinuxNoticeDisplayed = 'switch_to_linux_notice_displayed',
+    SwitchToLinuxHowToInstallClick = 'switch_to_linux_how_to_install_click',
+    SwitchToLinuxLaterClick = 'switch_to_linux_later_click',
+    CloseSwitchToLinuxClick = 'close_switch_to_linux_click',
     NextOnboardingClick = 'next_onboarding_click',
     SkipOnboardingClick = 'skip_onboarding_click',
     ProtectPrivacyClick = 'protect_privacy_click',
@@ -166,8 +177,6 @@ export enum TelemetryActionName {
     SupportSettingsClick = 'support_settings_click',
     AboutSettingsClick = 'about_settings_click',
     FreeGbsSettingsClick = 'free_gbs_settings_click',
-    SettingsRateUsClick = 'settings_rate_us_click',
-    SettingsHideRateUsClick = 'settings_hide_rate_us_click',
     AddCustomDnsClick = 'add_custom_dns_click',
     AdguardDnsClick = 'adguard_dns_click',
     AdguardNonfilteringDnsClick = 'adguard_nonfiltering_dns_click',
@@ -224,6 +233,7 @@ export enum TelemetryActionName {
     AddNameProfilesClick = 'add_name_profiles_click',
     DisableWebRtcClick = 'disable_webrtc_click',
     EnableWebRtcClick = 'enable_webrtc_click',
+    EnableGeoSpoofingClick = 'enable_geo_spoofing_click',
     DnsServerClick = 'dns_server_click',
     SaveNewNameProfilesClick = 'save_new_name_profiles_click',
     SwitchProfileClick = 'switch_profile_click',
@@ -320,7 +330,7 @@ export interface TelemetryActionToScreenMap {
     [TelemetryActionName.DeclineAndroidPromoClick]: TelemetryScreenName.HomeScreen;
     [TelemetryActionName.GotItAndroidPromoClick]: TelemetryScreenName.HomeScreen;
     [TelemetryActionName.DontShowAndroidPromoClick]: TelemetryScreenName.HomeScreen;
-    [TelemetryActionName.MenuGetAndroidClick]: TelemetryScreenName.MenuScreen;
+    [TelemetryActionName.EdgeGetAndroidExtClick]: TelemetryScreenName.MenuScreen;
     [TelemetryActionName.SpeedReducedPurchaseClick]: TelemetryScreenName.SpeedReducedScreen;
     [TelemetryActionName.ClosePromoOfferClick]: TelemetryScreenName.PromoOfferScreen;
     [TelemetryActionName.DisableAnotherExtensionClick]: TelemetryScreenName.DisableAnotherVpnExtensionScreen;
@@ -337,6 +347,15 @@ export interface TelemetryActionToScreenMap {
     [TelemetryActionName.SearchLocationsClick]: TelemetryScreenName.LocationsScreen;
     [TelemetryActionName.GetDesktopClick]: TelemetryScreenName.DialogDesktopVersionPromo;
     [TelemetryActionName.DeclineDesktopClick]: TelemetryScreenName.DialogDesktopVersionPromo;
+    [TelemetryActionName.DownloadAppClick]: TelemetryScreenName.DownloadAppModal;
+    [TelemetryActionName.WhyGetDesktopAppClick]: TelemetryScreenName.DownloadAppModal;
+    [TelemetryActionName.CloseDownloadAppClick]: TelemetryScreenName.DownloadAppModal;
+    [TelemetryActionName.CantConnectNoticeDisplayed]: TelemetryScreenName.HomeScreen;
+    [TelemetryActionName.SwitchToDesktopNoticeDisplayed]: TelemetryScreenName.HomeScreen;
+    [TelemetryActionName.SwitchToLinuxNoticeDisplayed]: TelemetryScreenName.HomeScreen;
+    [TelemetryActionName.SwitchToLinuxHowToInstallClick]: TelemetryScreenName.SwitchToLinuxModal;
+    [TelemetryActionName.SwitchToLinuxLaterClick]: TelemetryScreenName.SwitchToLinuxModal;
+    [TelemetryActionName.CloseSwitchToLinuxClick]: TelemetryScreenName.SwitchToLinuxModal;
     [TelemetryActionName.NextOnboardingClick]: TelemetryScreenName.OnboardingScreen;
     [TelemetryActionName.SkipOnboardingClick]: TelemetryScreenName.OnboardingScreen;
     [TelemetryActionName.ProtectPrivacyClick]: TelemetryScreenName.ChoiceOnboardingScreen;
@@ -382,8 +401,6 @@ export interface TelemetryActionToScreenMap {
     [TelemetryActionName.SupportSettingsClick]: TelemetryScreenName.ContextBasedScreen;
     [TelemetryActionName.AboutSettingsClick]: TelemetryScreenName.ContextBasedScreen;
     [TelemetryActionName.FreeGbsSettingsClick]: TelemetryScreenName.ContextBasedScreen;
-    [TelemetryActionName.SettingsRateUsClick]: TelemetryScreenName.ContextBasedScreen;
-    [TelemetryActionName.SettingsHideRateUsClick]: TelemetryScreenName.ContextBasedScreen;
     [TelemetryActionName.AddCustomDnsClick]: TelemetryScreenName.SettingsDnsServersScreen;
     [TelemetryActionName.AdguardDnsClick]: TelemetryScreenName.SettingsDnsServersScreen;
     [TelemetryActionName.AdguardNonfilteringDnsClick]: TelemetryScreenName.SettingsDnsServersScreen;
@@ -450,6 +467,8 @@ export interface TelemetryActionToScreenMap {
     [TelemetryActionName.DisableWebRtcClick]: TelemetryScreenName.GeneralSettingsScreen
     | TelemetryScreenName.ProfileSettingsScreen;
     [TelemetryActionName.EnableWebRtcClick]: TelemetryScreenName.GeneralSettingsScreen
+    | TelemetryScreenName.ProfileSettingsScreen;
+    [TelemetryActionName.EnableGeoSpoofingClick]: TelemetryScreenName.GeneralSettingsScreen
     | TelemetryScreenName.ProfileSettingsScreen;
     [TelemetryActionName.DnsServerClick]: TelemetryScreenName.GeneralSettingsScreen
     | TelemetryScreenName.ProfileSettingsScreen;

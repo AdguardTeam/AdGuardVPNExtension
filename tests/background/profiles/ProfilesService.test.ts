@@ -86,6 +86,14 @@ describe('ProfilesService', () => {
             expect(profile.settings).toEqual(DEFAULT_PROFILE_SETTINGS);
         });
 
+        it('should create a profile with geo spoofing disabled by default', async () => {
+            const profileId = expectOk(await service.createProfile('Test'));
+
+            const { profiles } = await service.getProfilesData();
+            const created = profiles.find((p) => p.id === profileId)!;
+            expect(created.settings.geoSpoofingEnabled).toBe(false);
+        });
+
         it('should use the last used location strategy for a new profile', async () => {
             const mockLocation: LocationInterface = {
                 id: 'us-nyc',

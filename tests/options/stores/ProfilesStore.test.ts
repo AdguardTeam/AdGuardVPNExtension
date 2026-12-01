@@ -118,6 +118,37 @@ describe('ProfilesStore', () => {
 
             expect(store.webRtcCache['old-profile']).toBeUndefined();
         });
+
+        it('should fill geo spoofing cache from data map', () => {
+            store.setProfilesData({
+                ...MOCK_PROFILES_DATA,
+                profilesState: {
+                    ...PROFILES_STATE,
+                    profiles: [
+                        {
+                            ...DEFAULT_PROFILE,
+                            settings: createProfileSettings({ geoSpoofingEnabled: false }),
+                        },
+                        {
+                            ...CUSTOM_PROFILE,
+                            settings: createProfileSettings({ geoSpoofingEnabled: true }),
+                        },
+                    ],
+                },
+            });
+
+            expect(store.geoSpoofingCache[DEFAULT_PROFILE.id]).toBe(false);
+            expect(store.geoSpoofingCache[CUSTOM_PROFILE.id]).toBe(true);
+        });
+
+        it('should clear old geo spoofing cache entries on reload', () => {
+            store.updateGeoSpoofingCache('old-profile', true);
+            expect(store.geoSpoofingCache['old-profile']).toBe(true);
+
+            store.setProfilesData(MOCK_PROFILES_DATA);
+
+            expect(store.geoSpoofingCache['old-profile']).toBeUndefined();
+        });
     });
 
     describe('activeProfile', () => {

@@ -6,12 +6,19 @@ type OptionProps = {
     handler: () => void,
     text: string | ReactNode,
     addClassName: string | null,
+    hasIndicator?: boolean,
 };
 
-export const Option = ({ handler, text, addClassName }: OptionProps): ReactElement => {
+export const Option = ({
+    handler,
+    text,
+    addClassName,
+    hasIndicator = false,
+}: OptionProps): ReactElement => {
     const optionClasses = classnames(
         'button button--inline extra-options__item',
         { [`${addClassName}`]: !!addClassName },
+        { 'extra-options__item--with-indicator': hasIndicator },
     );
 
     return (
@@ -21,6 +28,7 @@ export const Option = ({ handler, text, addClassName }: OptionProps): ReactEleme
             onClick={handler}
         >
             {text}
+            {hasIndicator && <span className="extra-options__item-indicator" />}
         </button>
     );
 };

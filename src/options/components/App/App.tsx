@@ -96,14 +96,23 @@ export const App = observer(() => {
 
     useAppearanceTheme(settingsStore.appearanceTheme);
 
-    useCustomDnsFromQuery((data) => {
-        settingsStore.setShowDnsSettings(true);
-        dnsStore.openCustomDnsModal();
-        dnsStore.setDnsServerName(data.name);
-        dnsStore.setDnsServerAddress(data.address);
-    });
-
     const { status } = globalStore;
+
+    // The auth state is known only after the options data is loaded, and the dialog belongs to the
+    // signed-in settings UI, so a request that arrives while signed out is dropped instead of being
+    // replayed when the user signs in later in the same tab.
+    useCustomDnsFromQuery(status, (data) => {
+        if (!authStore.authenticated) {
+            return;
+        }
+
+        settingsStore.setShowDnsSettings(true);
+        dnsStore.openCustomDnsRequest({
+            host: data.source,
+            name: data.name,
+            address: data.address,
+        });
+    });
 
     const { isPremiumToken } = settingsStore;
 

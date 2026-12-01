@@ -21,4 +21,28 @@ module.exports = {
             ]
         }]
     },
+    overrides: [
+        {
+            files: ['content-scripts/geoSpoofing/**/*.ts'],
+            rules: {
+                'no-restricted-imports': ['error', {
+                    patterns: [
+                        {
+                            group: [
+                                '**/common/*',
+                                '!**/common/geoSpoofing',
+                                '**/common/geoSpoofing/*',
+                                '!**/common/geoSpoofing/types',
+                            ],
+                            message: 'Geo-spoofing scripts are injected into pages and must stay tiny: only imports from common/geoSpoofing/types are allowed.',
+                        },
+                        {
+                            group: ['**/background/**', '**/popup/**', '**/options/**'],
+                            message: 'Geo-spoofing scripts are injected into pages and must not pull extension-context code into the page bundle.',
+                        },
+                    ],
+                }],
+            },
+        },
+    ],
 };

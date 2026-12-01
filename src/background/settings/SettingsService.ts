@@ -22,7 +22,7 @@ import { type ProfilesState } from '../schema/profiles/profilesState';
 
 type VersionType = { [x: string]: any; VERSION: string; };
 
-const SCHEME_VERSION = '17';
+const SCHEME_VERSION = '18';
 const THROTTLE_TIMEOUT = 100;
 
 const OLD_DARK_THEME_NAME = 'DARK';
@@ -416,6 +416,7 @@ export class SettingsService {
             selectedLocation,
             quickConnect,
             handleWebRtcEnabled,
+            geoSpoofingEnabled: false,
             selectedDnsServer,
             customDnsServers,
             exclusions,
@@ -591,6 +592,55 @@ export class SettingsService {
     };
 
     /**
+     * Runs settings migration from schema v17 to v18.
+     *
+     * Adds the `geoSpoofingEnabled` flag ("Hide precise location",
+     * AG-60965) to every stored profile. Existing profiles get the same
+     * off-by-default value as fresh installs, because the schema is a
+     * strict object and a missing field would make every later
+     * profile-settings update throw a validation error.
+     *
+     * @param oldSettings Old settings.
+     *
+     * @returns Updated settings.
+     */
+    public migrateFrom17to18 = (oldSettings: Settings): VersionType => {
+        const profilesState = oldSettings[SETTINGS_IDS.PROFILES_STATE];
+
+        if (!profilesState || !Array.isArray(profilesState.profiles)) {
+            return {
+                ...oldSettings,
+                VERSION: '18',
+            };
+        }
+
+        const nextProfilesState = {
+            ...profilesState,
+            profiles: profilesState.profiles.map((profile: Profile) => {
+                const { settings } = profile;
+
+                if (!settings || typeof settings.geoSpoofingEnabled === 'boolean') {
+                    return profile;
+                }
+
+                return {
+                    ...profile,
+                    settings: {
+                        ...settings,
+                        geoSpoofingEnabled: false,
+                    },
+                };
+            }),
+        };
+
+        return {
+            ...oldSettings,
+            VERSION: '18',
+            [SETTINGS_IDS.PROFILES_STATE]: nextProfilesState,
+        };
+    };
+
+    /**
      * In order to add migration, create new function which modifies old settings into new
      * And add this migration under related old settings scheme version
      * For example if your migration function migrates your settings from scheme 4 to 5, then add
@@ -613,6 +663,7 @@ export class SettingsService {
         14: this.migrateFrom14to15,
         15: this.migrateFrom15to16,
         16: this.migrateFrom16to17,
+        17: this.migrateFrom17to18,
     };
 
     private async applyMigrations(oldVersion: number, newVersion: number, oldSettings: Settings): Promise<Settings> {

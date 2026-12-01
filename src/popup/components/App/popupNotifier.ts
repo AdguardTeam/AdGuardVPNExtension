@@ -16,6 +16,7 @@ import { type PopupAppEvent, PopupEvent } from './popupAppMachineEnums';
 export interface PopupNotifierDeps {
     vpnStore: RootStore['vpnStore'];
     settingsStore: RootStore['settingsStore'];
+    uiStore: RootStore['uiStore'];
     telemetryStore: RootStore['telemetryStore'];
     authStore: RootStore['authStore'];
     statsStore: RootStore['statsStore'];
@@ -46,6 +47,8 @@ export const POPUP_NOTIFIER_EVENTS = [
     notifier.types.SERVER_ERROR,
     notifier.types.SETTING_UPDATED,
     notifier.types.SHOW_RATE_MODAL,
+    notifier.types.DESKTOP_APP_PROMO_STATUS_UPDATED,
+    notifier.types.SHOW_DOWNLOAD_APP_MODAL,
     notifier.types.STATS_UPDATED,
     notifier.types.AUTH_CACHE_UPDATED,
     notifier.types.LANGUAGE_CHANGED,
@@ -74,6 +77,7 @@ export const handlePopupNotifierMessage = async (
     const {
         vpnStore,
         settingsStore,
+        uiStore,
         telemetryStore,
         authStore,
         statsStore,
@@ -133,6 +137,14 @@ export const handlePopupNotifierMessage = async (
         }
         case notifier.types.SHOW_RATE_MODAL: {
             authStore.setShouldShowRateModal(true);
+            break;
+        }
+        case notifier.types.DESKTOP_APP_PROMO_STATUS_UPDATED: {
+            settingsStore.setDesktopAppPromoStatus(message.data);
+            break;
+        }
+        case notifier.types.SHOW_DOWNLOAD_APP_MODAL: {
+            uiStore.openDownloadAppDialog();
             break;
         }
         case notifier.types.STATS_UPDATED: {

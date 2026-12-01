@@ -20,6 +20,18 @@ const POLICY_AGREEMENT_ID = 'policy_agreement';
 const HELP_US_IMPROVE_ID = 'help_us_improve';
 
 /**
+ * Checks whether the flow failed in a way only the popup can show.
+ *
+ * A start can fail before the login page opens; closing the popup then hides the error.
+ *
+ * @param webAuthState State the flow ended up in.
+ *
+ * @returns True when the popup has to stay open.
+ */
+const isWebAuthFlowFailed = (webAuthState: WebAuthState): boolean => webAuthState === WebAuthState.Failed
+    || webAuthState === WebAuthState.FailedByUser;
+
+/**
  * Authentication component.
  */
 export const Authentication = observer(() => {
@@ -73,13 +85,16 @@ export const Authentication = observer(() => {
 
     const handleContinueClick = async (): Promise<void> => {
         await onPolicyAgreementReceived();
-        await startWebAuthFlow();
-        closePopup();
+
+        if (!isWebAuthFlowFailed(await startWebAuthFlow())) {
+            closePopup();
+        }
     };
 
     const handleReopenClick = async (): Promise<void> => {
-        await reopenWebAuthFlow();
-        closePopup();
+        if (!isWebAuthFlowFailed(await reopenWebAuthFlow())) {
+            closePopup();
+        }
     };
 
     if (isWebAuthFlowStarted) {

@@ -11,6 +11,7 @@ import { configure, reaction, runInAction } from 'mobx';
 
 import { SettingsStore } from '../../../src/popup/stores/SettingsStore';
 import { type RootStore } from '../../../src/popup/stores/RootStore';
+import { type PromoNotificationData } from '../../../src/background/promoNotifications';
 import { animationService } from '../../../src/popup/components/Settings/BackgroundAnimation/animationStateMachine';
 import { AnimationEvent } from '../../../src/popup/constants';
 import { ConnectivityStateType } from '../../../src/common/connectivityState';
@@ -25,6 +26,8 @@ const {
     mockDisableVpnByUrl,
     mockTabsGetCurrent,
     mockEnableProxy,
+    mockRegisterDesktopAppPromoMenuOpened,
+    mockHideDesktopAppPromoIndicator,
 } = vi.hoisted(() => ({
     mockGetExclusionsInverted: vi.fn(),
     mockIsVpnEnabledByUrl: vi.fn(),
@@ -32,6 +35,8 @@ const {
     mockDisableVpnByUrl: vi.fn(),
     mockTabsGetCurrent: vi.fn(),
     mockEnableProxy: vi.fn(),
+    mockRegisterDesktopAppPromoMenuOpened: vi.fn(),
+    mockHideDesktopAppPromoIndicator: vi.fn(),
 }));
 
 vi.mock('../../../src/common/messenger', () => ({
@@ -41,6 +46,8 @@ vi.mock('../../../src/common/messenger', () => ({
         enableVpnByUrl: mockEnableVpnByUrl,
         disableVpnByUrl: mockDisableVpnByUrl,
         enableProxy: mockEnableProxy,
+        registerDesktopAppPromoMenuOpened: mockRegisterDesktopAppPromoMenuOpened,
+        hideDesktopAppPromoIndicator: mockHideDesktopAppPromoIndicator,
     },
 }));
 
@@ -56,10 +63,11 @@ vi.mock('../../../src/common/tabs', () => ({
  *
  * @returns Settings store instance and the mutable active profile id.
  */
-const makeStore = (): { store: SettingsStore; active: { id: string } } => {
+const makeStore = (isPremiumToken = false): { store: SettingsStore; active: { id: string } } => {
     const active = { id: 'default' };
     const rootStore = {
         vpnStore: {
+            isPremiumToken,
             get activeProfileId(): string {
                 return active.id;
             },
@@ -403,5 +411,138 @@ describe('SettingsStore proxy state', () => {
         await store.setProxyState(true, displayedLocation);
 
         expect(mockEnableProxy).toHaveBeenCalledWith(true, displayedLocation);
+    });
+});
+
+describe('SettingsStore isModalOpen', () => {
+    it('is closed when no dialog is open', () => {
+        const { store } = makeStore();
+
+        expect(store.isModalOpen).toBe(false);
+    });
+
+    it('is open while the server error popup is shown', () => {
+        const { store } = makeStore();
+
+        store.openServerErrorPopup();
+        expect(store.isModalOpen).toBe(true);
+
+        store.closeServerErrorPopup();
+        expect(store.isModalOpen).toBe(false);
+    });
+
+    it('is open while a promo notification is shown', () => {
+        const { store } = makeStore();
+
+        store.setPromoNotification({
+            url: 'https://example.org',
+            text: { title: 'title', btn: 'btn' },
+        } as PromoNotificationData);
+        expect(store.isModalOpen).toBe(true);
+
+        runInAction(() => {
+            store.promoNotification = null;
+        });
+        expect(store.isModalOpen).toBe(false);
+    });
+});
+
+/**
+ * Builds the status the background pushes to the popup.
+ *
+ * @param isIndicatorActive Whether the indicator is due by connection count.
+ *
+ * @returns Promo status.
+ */
+const makePromoStatus = (isIndicatorActive: boolean) => ({ isIndicatorActive });
+
+describe('SettingsStore desktop app promo', () => {
+    afterEach(() => {
+        vi.clearAllMocks();
+    });
+
+    it('shows the item for a free user whose OS has a desktop app', () => {
+        const { store } = makeStore();
+        store.hasDesktopAppForOs = true;
+
+        expect(store.isDesktopAppPromoItemVisible).toBe(true);
+    });
+
+    it('hides the item and the indicator when the OS has no desktop app', () => {
+        const { store } = makeStore();
+        store.hasDesktopAppForOs = false;
+        store.setDesktopAppPromoStatus(makePromoStatus(true));
+
+        expect(store.isDesktopAppPromoItemVisible).toBe(false);
+        expect(store.isDesktopAppPromoIndicatorVisible).toBe(false);
+    });
+
+    it('hides the item and the indicator for premium users', () => {
+        const { store } = makeStore(true);
+        store.hasDesktopAppForOs = true;
+        store.setDesktopAppPromoStatus(makePromoStatus(true));
+
+        expect(store.isDesktopAppPromoItemVisible).toBe(false);
+        expect(store.isDesktopAppPromoIndicatorVisible).toBe(false);
+    });
+
+    it('keeps the indicator hidden until the background reports the status', () => {
+        const { store } = makeStore();
+        store.hasDesktopAppForOs = true;
+
+        expect(store.isDesktopAppPromoIndicatorVisible).toBe(false);
+    });
+
+    it('shows the indicator once the background reports it active', () => {
+        const { store } = makeStore();
+        store.hasDesktopAppForOs = true;
+        store.setDesktopAppPromoStatus(makePromoStatus(true));
+
+        expect(store.isDesktopAppPromoIndicatorVisible).toBe(true);
+    });
+
+    it('hides the indicator when the background reports it inactive', () => {
+        const { store } = makeStore();
+        store.hasDesktopAppForOs = true;
+        store.setDesktopAppPromoStatus(makePromoStatus(false));
+
+        expect(store.isDesktopAppPromoIndicatorVisible).toBe(false);
+    });
+
+    it('sends the menu opening to the background', async () => {
+        const { store } = makeStore();
+
+        await store.registerDesktopAppPromoMenuOpened();
+
+        expect(mockRegisterDesktopAppPromoMenuOpened).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not throw when the background rejects the menu opening', async () => {
+        mockRegisterDesktopAppPromoMenuOpened.mockRejectedValueOnce(new Error('port closed'));
+        const { store } = makeStore();
+
+        await expect(store.registerDesktopAppPromoMenuOpened()).resolves.toBeUndefined();
+    });
+
+    it('hides the indicator in the store once the background accepted the click', async () => {
+        const { store } = makeStore();
+        store.hasDesktopAppForOs = true;
+        store.setDesktopAppPromoStatus(makePromoStatus(true));
+
+        await store.hideDesktopAppPromoIndicator();
+
+        expect(mockHideDesktopAppPromoIndicator).toHaveBeenCalledTimes(1);
+        expect(store.isDesktopAppPromoIndicatorVisible).toBe(false);
+    });
+
+    it('keeps the indicator when the background rejects the dismissal', async () => {
+        mockHideDesktopAppPromoIndicator.mockRejectedValueOnce(new Error('port closed'));
+        const { store } = makeStore();
+        store.hasDesktopAppForOs = true;
+        store.setDesktopAppPromoStatus(makePromoStatus(true));
+
+        await store.hideDesktopAppPromoIndicator();
+
+        expect(store.isDesktopAppPromoIndicatorVisible).toBe(true);
     });
 });

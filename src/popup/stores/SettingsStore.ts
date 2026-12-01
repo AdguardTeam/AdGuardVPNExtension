@@ -15,6 +15,7 @@ import { getHostname, getProtocol } from '../../common/utils/url';
 import { animationService } from '../components/Settings/BackgroundAnimation/animationStateMachine';
 import { type LimitedOfferData } from '../../background/limitedOfferService';
 import { type PromoNotificationData } from '../../background/promoNotifications';
+import { type DesktopAppPromoStatus } from '../../common/desktopAppPromo';
 import { Prefs } from '../../common/prefs';
 import { getThemeFromLocalStorage } from '../../common/useAppearanceTheme';
 import { AnimationEvent, type AnimationState } from '../constants';
@@ -83,6 +84,13 @@ export class SettingsStore {
     @observable private limitedOfferTimer?: ReturnType<typeof setInterval>;
 
     @observable public hasDesktopAppForOs: boolean = false;
+
+    /**
+     * Desktop app promotion status reported by the background.
+     */
+    @observable private desktopAppPromoStatus: DesktopAppPromoStatus = {
+        isIndicatorActive: false,
+    };
 
     @observable public isAndroidBrowser: boolean = false;
 
@@ -392,6 +400,57 @@ export class SettingsStore {
         });
     };
 
+    /**
+     * Whether the "Why the desktop app is better" item is shown in the popup menu:
+     * only free users whose OS has a desktop app see it.
+     */
+    @computed public get isDesktopAppPromoItemVisible(): boolean {
+        return this.hasDesktopAppForOs && !this.rootStore.vpnStore.isPremiumToken;
+    }
+
+    /**
+     * Whether the promo indicator is shown, both on the menu icon and on the menu
+     * item.
+     *
+     * The background owns the counters and the dismissal; the plan and OS
+     * conditions are added here, where the popup already holds them. Both render
+     * sites read this single value, so they cannot drift apart.
+     */
+    @computed public get isDesktopAppPromoIndicatorVisible(): boolean {
+        return this.isDesktopAppPromoItemVisible && this.desktopAppPromoStatus.isIndicatorActive;
+    }
+
+    @action public setDesktopAppPromoStatus = (status: DesktopAppPromoStatus): void => {
+        this.desktopAppPromoStatus = status;
+    };
+
+    /**
+     * Tells the background that the menu was opened while the indicator was
+     * visible — the fifth such opening without a click hides it.
+     */
+    @action public registerDesktopAppPromoMenuOpened = async (): Promise<void> => {
+        try {
+            await messenger.registerDesktopAppPromoMenuOpened();
+        } catch (e) {
+            log.error('[vpn.SettingsStore]: Unable to register the menu opening:', e?.message);
+        }
+    };
+
+    /**
+     * Hides the indicator for good; awaited before opening a tab because the popup
+     * may close and abort a pending message.
+     */
+    @action public hideDesktopAppPromoIndicator = async (): Promise<void> => {
+        try {
+            await messenger.hideDesktopAppPromoIndicator();
+            runInAction(() => {
+                this.desktopAppPromoStatus = { isIndicatorActive: false };
+            });
+        } catch (e) {
+            log.error('[vpn.SettingsStore]: Unable to hide the promo indicator:', e?.message);
+        }
+    };
+
     @action public hideMobileEdgePromoBanner = async (): Promise<void> => {
         await messenger.hideMobileEdgePromoBanner();
         runInAction(() => {
@@ -589,6 +648,17 @@ export class SettingsStore {
         return true;
     }
 
+    /**
+     * Whether a dialog owned by this store is open.
+     *
+     * Popup dialogs are not centralised, so every store that owns dialogs lists
+     * them here; the popup UI store aggregates these getters.
+     */
+    @computed
+    public get isModalOpen(): boolean {
+        return this.showNotificationModal || this.showServerErrorPopup;
+    }
+
     @action public setIsVpnBlocked = (value: boolean): void => {
         this.isVpnBlocked = value;
     };
@@ -641,10 +711,9 @@ export class SettingsStore {
      * Sets the result to {@link hasDesktopAppForOs}.
      */
     @action public async setHasDesktopAppForOs(): Promise<void> {
-        const isWindows = await Prefs.isWindows();
-        const isMacOS = await Prefs.isMacOS();
+        const hasDesktopAppForOs = await Prefs.hasDesktopAppForOs();
         runInAction(() => {
-            this.hasDesktopAppForOs = isWindows || isMacOS;
+            this.hasDesktopAppForOs = hasDesktopAppForOs;
         });
     }
 

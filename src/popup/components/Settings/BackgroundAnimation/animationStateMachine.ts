@@ -60,6 +60,7 @@ export const animationStateMachine = createMachine({
                 [AnimationEvent.VpnConnected]: AnimationState.VpnEnabled,
                 [AnimationEvent.VpnDisconnectedRetrying]: AnimationState.VpnDisabled,
                 [AnimationEvent.SiteExcluded]: AnimationState.VpnDisconnecting,
+                [AnimationEvent.AnimationEnded]: AnimationState.VpnEnabled,
             },
         },
     },

@@ -32,7 +32,7 @@ export enum WebAuthState {
 
     /**
      * FailedByUser state - web authentication flow is failed
-     * because user closed or moved away from the web authentication tab.
+     * because the user closed or replaced the web authentication tab.
      *
      * In this state web authentication screen will be shown **with error modal** but without support link.
      */
@@ -46,6 +46,20 @@ export enum WebAuthState {
      */
     Opened = 'opened',
 }
+
+/**
+ * Set of valid web authentication states.
+ */
+const webAuthStates = new Set<unknown>(Object.values(WebAuthState));
+
+/**
+ * Checks whether the value is a valid web authentication state.
+ *
+ * @param value Value to check.
+ *
+ * @returns True if the value is a valid web authentication state.
+ */
+export const isWebAuthState = (value: unknown): value is WebAuthState => webAuthStates.has(value);
 
 /**
  * Enum which represents web authentication actions.
@@ -77,7 +91,7 @@ export enum WebAuthAction {
     Fail = 'fail',
 
     /**
-     * Emitted when the web authentication tab is closed or moved away.
+     * Emitted when the web authentication tab is closed or replaced.
      */
     TabModified = 'tabModified',
 

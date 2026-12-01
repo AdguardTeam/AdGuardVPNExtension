@@ -6,13 +6,23 @@ import {
     beforeEach,
 } from 'vitest';
 
-const setFlag = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
-vi.mock('../../../src/common/messenger', () => ({ messenger: { setFlag } }));
+const { setFlag, sendWebAuthAction } = vi.hoisted(() => ({
+    setFlag: vi.fn().mockResolvedValue(undefined),
+    sendWebAuthAction: vi.fn(),
+}));
+vi.mock('../../../src/common/messenger', () => ({
+    messenger: {
+        setFlag,
+        sendWebAuthAction,
+    },
+}));
 
 // eslint-disable-next-line import/first
 import { AuthStore } from '../../../src/popup/stores/AuthStore';
 // eslint-disable-next-line import/first
 import { FLAGS_FIELDS } from '../../../src/common/constants';
+// eslint-disable-next-line import/first
+import { WebAuthAction, WebAuthState } from '../../../src/background/auth/webAuthEnums';
 // eslint-disable-next-line import/first
 import { type RootStore } from '../../../src/popup/stores/RootStore';
 
@@ -104,5 +114,122 @@ describe('AuthStore.setShowUpgradeScreen', () => {
         await store.setShowUpgradeScreen(false);
 
         expect(store.renderUpgradeScreen).toBe(false);
+    });
+});
+
+describe('AuthStore.startWebAuthFlow', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+    });
+
+    it('returns the loading state when the login page was opened', async () => {
+        sendWebAuthAction.mockResolvedValue(WebAuthState.Loading);
+        const store = makeStore();
+
+        const state = await store.startWebAuthFlow();
+
+        expect(sendWebAuthAction).toHaveBeenCalledWith(WebAuthAction.Start);
+        expect(state).toBe(WebAuthState.Loading);
+        expect(store.webAuthFlowState).toBe(WebAuthState.Loading);
+    });
+
+    it('returns the failure state when the start failed', async () => {
+        // The background can fail the start before the login page opens
+        sendWebAuthAction.mockResolvedValue(WebAuthState.Failed);
+        const store = makeStore();
+
+        const state = await store.startWebAuthFlow();
+
+        expect(state).toBe(WebAuthState.Failed);
+        expect(store.webAuthFlowState).toBe(WebAuthState.Failed);
+    });
+
+    it('returns the state after reopening as well', async () => {
+        // Reopening starts a new login page and can fail the same way as the first start
+        sendWebAuthAction.mockResolvedValue(WebAuthState.Failed);
+        const store = makeStore();
+
+        const state = await store.reopenWebAuthFlow();
+
+        expect(sendWebAuthAction).toHaveBeenCalledWith(WebAuthAction.Reopen);
+        expect(state).toBe(WebAuthState.Failed);
+        expect(store.webAuthFlowState).toBe(WebAuthState.Failed);
+    });
+
+    it('takes the state from the action response, not from the notifier message', async () => {
+        // The notifier message may arrive after the response, so the port value can be stale
+        sendWebAuthAction.mockResolvedValue(WebAuthState.Loading);
+        const store = makeStore();
+        store.applyAuthCache({
+            policyAgreement: true,
+            helpUsImprove: false,
+            webAuthFlowState: WebAuthState.Idle,
+        });
+
+        const state = await store.startWebAuthFlow();
+
+        expect(state).toBe(WebAuthState.Loading);
+        expect(store.webAuthFlowState).toBe(WebAuthState.Loading);
+    });
+});
+
+describe('AuthStore isModalOpen', () => {
+    it('is closed when no rating dialog is open', () => {
+        const store = makeStore();
+
+        expect(store.isModalOpen).toBe(false);
+    });
+
+    it('is open while the rate modal is shown', () => {
+        const store = makeStore();
+
+        store.setShouldShowRateModal(true);
+        expect(store.isModalOpen).toBe(true);
+
+        store.setShouldShowRateModal(false);
+        expect(store.isModalOpen).toBe(false);
+    });
+
+    it('is open while the confirm rate modal is shown', () => {
+        const store = makeStore();
+        store.setShouldShowRateModal(true);
+
+        store.openConfirmRateModal();
+        expect(store.isModalOpen).toBe(true);
+    });
+});
+
+describe('AuthStore shouldShowHintPopup', () => {
+    /**
+     * Creates a store whose root store reports no other open dialogs.
+     *
+     * @param shouldShowDownloadAppDialog Whether the download app dialog is pending.
+     */
+    const makeStoreWithRoot = (shouldShowDownloadAppDialog: boolean): AuthStore => {
+        const rootStore = {
+            settingsStore: {
+                showServerErrorPopup: false,
+                isVpnBlocked: false,
+                isHostPermissionsGranted: true,
+                isLimitedOfferActive: false,
+                showNotificationModal: false,
+            },
+            uiStore: { shouldShowDownloadAppDialog },
+            vpnStore: { tooManyDevicesConnected: false },
+        };
+
+        const store = new AuthStore(rootStore as unknown as RootStore);
+        store.setShowHintPopup(true);
+        store.setShouldShowRateModal(false);
+
+        return store;
+    };
+
+    it('is shown when no other dialog is open', () => {
+        expect(makeStoreWithRoot(false).shouldShowHintPopup).toBe(true);
+    });
+
+    it('is hidden while the download app dialog is pending', () => {
+        expect(makeStoreWithRoot(true).shouldShowHintPopup).toBe(false);
     });
 });

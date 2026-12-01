@@ -1,4 +1,3 @@
-import { isRuLocale } from '../../common/utils/promo';
 import { translator } from '../../common/translator';
 import { ONE_DAY_MS, ONE_HOUR_MS } from '../../common/constants';
 import { log } from '../../common/logger';
@@ -41,24 +40,14 @@ class LimitedOfferService {
     private browserApi: BrowserApi;
 
     /**
-     * Years of subscription in limited offer common for all users.
+     * Years of subscription in limited offer.
      */
     private LIMITED_OFFER_YEARS = 2;
 
     /**
-     * Years of subscription in limited offer only for russian users.
-     */
-    private LIMITED_OFFER_YEARS_RU = 1;
-
-    /**
-     * Discount in percents in limited offer common for all users.
+     * Discount in percents in limited offer.
      */
     private LIMITED_OFFER_DISCOUNT_PERCENT = 80;
-
-    /**
-     * Discount in percents in limited offer only for russian users.
-     */
-    private LIMITED_OFFER_DISCOUNT_RU_PERCENT = 75;
 
     private COUNTDOWN_DATA_KEY = 'limited.offer.countdown.data';
 
@@ -209,7 +198,7 @@ class LimitedOfferService {
     private async shouldShowNotification(username: string): Promise<boolean> {
         const countdownStartMs = await this.getCountdownStart(username);
         // if there no countdown yet, the notification should be shown
-        // as it should be shown only once
+        // as it is intended to be shown only once (concurrent calls may still duplicate it)
         return !countdownStartMs;
     }
 
@@ -245,19 +234,6 @@ class LimitedOfferService {
         // if countdown is over, do not show the limited offer
         if (!timeLeftMs) {
             return null;
-        }
-
-        if (isRuLocale) {
-            if (shouldShowNotification) {
-                await this.createNotification(this.LIMITED_OFFER_DISCOUNT_RU_PERCENT);
-            }
-
-            return {
-                timeLeftMs,
-                years: this.LIMITED_OFFER_YEARS_RU,
-                discount: this.LIMITED_OFFER_DISCOUNT_RU_PERCENT,
-                forwarderUrlQueryKey: ForwarderUrlQueryKey.LimitedOfferRu,
-            };
         }
 
         if (shouldShowNotification) {

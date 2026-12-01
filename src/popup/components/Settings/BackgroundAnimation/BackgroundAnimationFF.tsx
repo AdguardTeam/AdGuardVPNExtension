@@ -60,6 +60,7 @@ export const BackgroundAnimationFF = React.memo(observer(() => {
 
         return (): void => {
             animationService.off(listener);
+            settingsStore.handleAnimationEnd();
         };
     }, [settingsStore]);
 

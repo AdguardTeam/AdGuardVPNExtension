@@ -90,6 +90,15 @@ vi.mock('../../../src/background/mobileEdgePromoService', () => ({
     mobileEdgePromoService: { shouldShowBanner: vi.fn().mockResolvedValue(false) },
 }));
 
+vi.mock('../../../src/background/desktopAppPromo', () => ({
+    desktopAppPromoService: {
+        getStatus: vi.fn().mockResolvedValue({
+            isIndicatorActive: true,
+        }),
+        shouldShowDialog: vi.fn().mockResolvedValue(true),
+    },
+}));
+
 vi.mock('../../../src/background/vpnBlockedNotice', () => ({
     vpnBlockedNotice: { shouldShowRegionNotice: vi.fn().mockResolvedValue(false) },
 }));
@@ -137,5 +146,23 @@ describe('popup data', () => {
 
         expect(mockGetSelectedLocation).toHaveBeenCalledTimes(1);
         expect(mockGetSelectedLocation).toHaveBeenCalledWith({ persist: false });
+    });
+
+    it('should pass the desktop app promo state to the popup', async () => {
+        const popupData = createPopupData();
+
+        const data = await popupData.getPopupData('https://example.org');
+
+        expect(data.desktopAppPromoStatus).toEqual({
+            isIndicatorActive: true,
+        });
+    });
+
+    it('should pass the download app dialog flag to the popup', async () => {
+        const popupData = createPopupData();
+
+        const data = await popupData.getPopupData('https://example.org');
+
+        expect(data.shouldShowDownloadAppDialog).toBe(true);
     });
 });

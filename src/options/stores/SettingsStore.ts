@@ -24,7 +24,6 @@ export interface OptionsData {
     appVersion: string;
     username: string | null;
     forwarderDomain: string;
-    isRateVisible: boolean;
     isPremiumFeaturesShow: boolean;
     contextMenusEnabled: boolean;
     helpUsImprove: boolean;
@@ -41,8 +40,6 @@ export interface OptionsData {
 }
 
 export class SettingsStore {
-    @observable public isRateVisible = true;
-
     @observable public isPremiumToken: boolean;
 
     @observable public premiumFeatures = true;
@@ -130,13 +127,6 @@ export class SettingsStore {
         });
     }
 
-    @action public hideRate = async (): Promise<void> => {
-        await messenger.setSetting(SETTINGS_IDS.RATE_SHOW, false);
-        runInAction(() => {
-            this.isRateVisible = false;
-        });
-    };
-
     @action public hidePremiumFeatures = async (): Promise<void> => {
         await messenger.setSetting(SETTINGS_IDS.PREMIUM_FEATURES_SHOW, false);
         this.setPremiumFeatures(false);
@@ -181,7 +171,6 @@ export class SettingsStore {
         this.appVersion = data.appVersion;
         this.currentUsername = data.username;
         this.forwarderDomain = data.forwarderDomain;
-        this.isRateVisible = data.isRateVisible;
         this.premiumFeatures = data.isPremiumFeaturesShow;
         this.contextMenusEnabled = data.contextMenusEnabled;
         this.helpUsImprove = data.helpUsImprove;

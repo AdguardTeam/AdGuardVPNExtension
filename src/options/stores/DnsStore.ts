@@ -10,6 +10,26 @@ import { type ProfileDnsData } from '../../common/profiles';
 import { type ProfilesStore } from './ProfilesStore';
 
 /**
+ * Custom DNS server requested by a website.
+ */
+export interface CustomDnsRequest {
+    /**
+     * Hostname of the requesting website; empty when it cannot be determined.
+     */
+    host: string;
+
+    /**
+     * Name of the requested server, as it came with the link.
+     */
+    name: string;
+
+    /**
+     * Address of the requested server, as it came with the link.
+     */
+    address: string;
+}
+
+/**
  * Per-profile DNS settings store.
  */
 export class DnsStore {
@@ -41,6 +61,13 @@ export class DnsStore {
      */
     @observable public dnsServerAddress = '';
 
+    /**
+     * Custom DNS server requested by a website.
+     *
+     * `null` when the modal was opened by the user.
+     */
+    @observable public customDnsRequest: CustomDnsRequest | null = null;
+
     constructor(profilesStore: ProfilesStore) {
         this.profilesStore = profilesStore;
     }
@@ -64,6 +91,7 @@ export class DnsStore {
         this.dnsServerToEdit = null;
         this.dnsServerName = '';
         this.dnsServerAddress = '';
+        this.customDnsRequest = null;
     };
 
     /**
@@ -75,11 +103,19 @@ export class DnsStore {
     };
 
     /**
-     * Closes the custom DNS server modal.
+     * Opens the custom DNS server modal prefilled with a request of a website.
+     *
+     * The request and the prefilled fields are set together, so a website-opened dialog always carries
+     * the notice that says who asked for the server.
+     *
+     * @param request Request of the website.
      */
     @action
-    public closeCustomDnsModal = (): void => {
-        this.isCustomDnsModalOpen = false;
+    public openCustomDnsRequest = (request: CustomDnsRequest): void => {
+        this.customDnsRequest = request;
+        this.dnsServerName = request.name;
+        this.dnsServerAddress = request.address;
+        this.isCustomDnsModalOpen = true;
     };
 
     /**

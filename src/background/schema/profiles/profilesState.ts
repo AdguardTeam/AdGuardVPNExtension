@@ -16,6 +16,7 @@ export const DEFAULT_PROFILE_SETTINGS: ProfileSettings = {
     selectedLocation: null,
     quickConnect: QuickConnectSetting.LastUsedLocation,
     handleWebRtcEnabled: false,
+    geoSpoofingEnabled: false,
     selectedDnsServer: DEFAULT_DNS_SERVER.id,
     customDnsServers: [],
     exclusions: {

@@ -8,9 +8,10 @@ import { type TabsInterface } from '../../common/tabs';
 import { type UpdateServiceInterface } from '../updateService';
 import { getUrl } from '../browserApi/runtime';
 import { type EndpointsInterface } from '../endpoints/Endpoints';
+import { type ActionPopupInterface } from '../../common/actionPopup';
 
 /**
- * {@link AuthSideEffects}} interface.
+ * {@link AuthSideEffects} interface.
  */
 export interface AuthSideEffectsInterface {
     /**
@@ -56,7 +57,12 @@ export interface AuthSideEffectsParameters {
     /**
      * Endpoints service.
      */
-    endpoints: EndpointsInterface
+    endpoints: EndpointsInterface;
+
+    /**
+     * Browser action popup wrapper.
+     */
+    actionPopup: ActionPopupInterface;
 }
 
 /**
@@ -101,6 +107,11 @@ export class AuthSideEffects implements AuthSideEffectsInterface {
     private endpoints: EndpointsInterface;
 
     /**
+     * Browser action popup wrapper.
+     */
+    private actionPopup: ActionPopupInterface;
+
+    /**
      * Promise that resolves when the modules required by the auth side effects
      * are initialized.
      *
@@ -126,6 +137,7 @@ export class AuthSideEffects implements AuthSideEffectsInterface {
         forwarder,
         tabs,
         endpoints,
+        actionPopup,
     }: AuthSideEffectsParameters) {
         this.notifier = notifier;
         this.notifications = notifications;
@@ -133,6 +145,7 @@ export class AuthSideEffects implements AuthSideEffectsInterface {
         this.forwarder = forwarder;
         this.tabs = tabs;
         this.endpoints = endpoints;
+        this.actionPopup = actionPopup;
 
         this.dependenciesReady = new Promise((resolve) => {
             this.resolveDependenciesReady = resolve;
@@ -156,28 +169,34 @@ export class AuthSideEffects implements AuthSideEffectsInterface {
      * Handles web auth flow successful authentication by:
      * - If it's first run shows notification and opens compare page.
      * - If it's not first run opens success auth page.
+     * - The popup is opened last, so activating the page does not close it.
      */
     private async handleWebAuthFlowAuthenticated(): Promise<void> {
         // The event can arrive before the asynchronous init chain is finished,
         // e.g. when the service worker is woken by the web auth redirect
         await this.dependenciesReady;
 
-        if (this.updateService.isFirstRun) {
-            // Start finding locations so when user opens popup they are ready.
-            // We don't await it intentionally as it's here just to start the process of location finding.
-            this.endpoints.getLocationsFromServer();
-            // Notify user
-            await this.notifications.create({
-                message: translator.getMessage('authentication_successful_notification'),
-                notificationType: NotificationType.FirstAuth,
-            });
+        try {
+            if (this.updateService.isFirstRun) {
+                // Start finding locations so when user opens popup they are ready.
+                // We don't await it intentionally as it's here just to start the process of location finding.
+                this.endpoints.getLocationsFromServer();
+                // Notify user
+                await this.notifications.create({
+                    message: translator.getMessage('authentication_successful_notification'),
+                    notificationType: NotificationType.FirstAuth,
+                });
 
-            const forwarderDomain = await this.forwarder.updateAndGetDomain();
-            const comparePageUrl = getForwarderUrl(forwarderDomain, FORWARDER_URL_QUERIES.COMPARE_PAGE);
-            await this.tabs.openTab(comparePageUrl);
-        } else {
-            const successAuthUrl = getUrl(AuthSideEffects.SUCCESS_AUTH_PATH);
-            await this.tabs.openTab(successAuthUrl);
+                const forwarderDomain = await this.forwarder.updateAndGetDomain();
+                const comparePageUrl = getForwarderUrl(forwarderDomain, FORWARDER_URL_QUERIES.COMPARE_PAGE);
+                await this.tabs.openTab(comparePageUrl);
+            } else {
+                const successAuthUrl = getUrl(AuthSideEffects.SUCCESS_AUTH_PATH);
+                await this.tabs.openTab(successAuthUrl);
+            }
+        } finally {
+            // Stays the last step: activating the tab closes an opened popup
+            await this.actionPopup.open();
         }
     }
 }

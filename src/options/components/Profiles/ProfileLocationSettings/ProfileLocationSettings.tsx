@@ -135,7 +135,10 @@ export const ProfileLocationSettings = observer(() => {
 
         const strategyBeforeApply = profilesStore.quickConnectCache[profileId];
 
-        const isLocationApplied = await messenger.setCurrentLocation(profileId, value);
+        const isLocationApplied = await messenger.setCurrentLocation({
+            profileId,
+            locationId: value,
+        });
         const strategyChanged = profilesStore.quickConnectCache[profileId] !== strategyBeforeApply;
 
         // The strategy may have changed while the location was being applied:

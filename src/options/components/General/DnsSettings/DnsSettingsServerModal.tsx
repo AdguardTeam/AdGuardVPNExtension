@@ -75,10 +75,7 @@ export const DnsSettingsServerModal = observer(({
     const [dnsServerAddressError, setDnsServerAddressError] = useState<string | null>(null);
 
     const handleCloseModal = (): void => {
-        dnsStore.closeCustomDnsModal();
-        dnsStore.setDnsServerName('');
-        dnsStore.setDnsServerAddress('');
-        dnsStore.setDnsServerToEdit(null);
+        dnsStore.resetUiState();
         setDnsServerNameError(null);
         setDnsServerAddressError(null);
     };

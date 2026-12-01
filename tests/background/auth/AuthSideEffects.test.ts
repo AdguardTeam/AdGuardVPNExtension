@@ -51,6 +51,10 @@ const endpointsServiceMock = {
     getLocationsFromServer: vi.fn(),
 };
 
+const actionPopupMock = {
+    open: vi.fn(),
+};
+
 const translatorGetMessageSpy = vi.spyOn(translator, 'getMessage').mockReturnValue(MOCK_TRANSLATION_STRING);
 
 describe('AuthSideEffects', () => {
@@ -69,6 +73,7 @@ describe('AuthSideEffects', () => {
             tabs: tabsMock,
             // @ts-expect-error - partially implemented
             endpoints: endpointsServiceMock,
+            actionPopup: actionPopupMock,
         });
     });
 
@@ -151,6 +156,12 @@ describe('AuthSideEffects', () => {
             // Should open compare page
             expect(tabsMock.openTab).toHaveBeenCalledTimes(1);
             expect(tabsMock.openTab).toHaveBeenCalledWith(expect.stringContaining(MOCK_FORWARDER_DOMAIN));
+
+            expect(actionPopupMock.open).toHaveBeenCalledTimes(1);
+
+            // The popup has to be opened after the tab: activating a tab closes an opened popup
+            expect(actionPopupMock.open.mock.invocationCallOrder[0])
+                .toBeGreaterThan(tabsMock.openTab.mock.invocationCallOrder[0]);
         });
 
         it('should open success auth page on subsequent runs', async () => {
@@ -179,6 +190,94 @@ describe('AuthSideEffects', () => {
             // Should not open compare page
             expect(tabsMock.openTab).toHaveBeenCalledTimes(1);
             expect(tabsMock.openTab).toHaveBeenCalledWith('chrome-extension://test/success-auth.html');
+
+            expect(actionPopupMock.open).toHaveBeenCalledTimes(1);
+
+            // The popup has to be opened after the tab: activating a tab closes an opened popup
+            expect(actionPopupMock.open.mock.invocationCallOrder[0])
+                .toBeGreaterThan(tabsMock.openTab.mock.invocationCallOrder[0]);
+        });
+
+        it('should open the popup only after the compare page tab is opened', async () => {
+            updateServiceMock.isFirstRun = true;
+
+            let resolveOpenTab: () => void = () => {};
+            tabsMock.openTab.mockImplementationOnce(() => new Promise<void>((resolve) => {
+                resolveOpenTab = () => resolve();
+            }));
+
+            let savedCallback: () => Promise<void>;
+            notifierMock.addSpecifiedListener.mockImplementationOnce((_, callback) => {
+                savedCallback = callback;
+            });
+
+            authSideEffects.init();
+            authSideEffects.markDependenciesReady();
+
+            const handlingPromise = savedCallback!();
+
+            // Let the handler reach the pending tab opening
+            await new Promise((resolve) => { setTimeout(resolve, 0); });
+            expect(tabsMock.openTab).toHaveBeenCalledTimes(1);
+            // The pending tab has to be the compare page, otherwise this is the other branch
+            expect(tabsMock.openTab).toHaveBeenCalledWith(expect.stringContaining(MOCK_FORWARDER_DOMAIN));
+
+            // The popup must wait for the tab, otherwise activating the tab closes it again
+            expect(actionPopupMock.open).toHaveBeenCalledTimes(0);
+
+            resolveOpenTab();
+            await handlingPromise;
+
+            expect(actionPopupMock.open).toHaveBeenCalledTimes(1);
+        });
+
+        it('should open the popup only after the success page tab is opened', async () => {
+            updateServiceMock.isFirstRun = false;
+
+            // The tab is still being opened, so activation cannot have happened yet
+            let resolveOpenTab: () => void = () => {};
+            tabsMock.openTab.mockImplementationOnce(() => new Promise<void>((resolve) => {
+                resolveOpenTab = () => resolve();
+            }));
+
+            let savedCallback: () => Promise<void>;
+            notifierMock.addSpecifiedListener.mockImplementationOnce((_, callback) => {
+                savedCallback = callback;
+            });
+
+            authSideEffects.init();
+            authSideEffects.markDependenciesReady();
+
+            const handlingPromise = savedCallback!();
+
+            // Let the handler reach the pending tab opening
+            await new Promise((resolve) => { setTimeout(resolve, 0); });
+            expect(tabsMock.openTab).toHaveBeenCalledTimes(1);
+
+            // The popup must wait for the tab, otherwise activating the tab closes it again
+            expect(actionPopupMock.open).toHaveBeenCalledTimes(0);
+
+            resolveOpenTab();
+            await handlingPromise;
+
+            expect(actionPopupMock.open).toHaveBeenCalledTimes(1);
+        });
+
+        it('should open the popup even when the success page cannot be opened', async () => {
+            updateServiceMock.isFirstRun = false;
+            tabsMock.openTab.mockRejectedValueOnce(new Error('Cannot open tab'));
+
+            let savedCallback: () => Promise<void>;
+            notifierMock.addSpecifiedListener.mockImplementationOnce((_, callback) => {
+                savedCallback = callback;
+            });
+
+            authSideEffects.init();
+            authSideEffects.markDependenciesReady();
+
+            // The tab failure stays a failure, but it must not swallow the result surface
+            await expect(savedCallback!()).rejects.toThrow('Cannot open tab');
+            expect(actionPopupMock.open).toHaveBeenCalledTimes(1);
         });
     });
 });

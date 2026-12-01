@@ -271,6 +271,119 @@ describe('ExclusionsService', () => {
         await expect(exclusionsService.isVpnEnabledByUrl('https://example.com')).resolves.toBeTruthy();
     });
 
+    describe('isVpnEnabledByUrlWithoutServices', () => {
+        const excludedExample = {
+            id: 'example.org',
+            hostname: 'example.org',
+            state: ExclusionState.Enabled as const,
+        };
+
+        it('decides from the persisted settings without building the exclusions entry', async () => {
+            stubProfileSettings.exclusions = {
+                inverted: false,
+                regular: [excludedExample],
+                selective: [],
+            };
+            const exclusionsService = new ExclusionsService();
+            const getServicesSpy = vi.spyOn(servicesManager, 'getServices');
+
+            await expect(exclusionsService.isVpnEnabledByUrlWithoutServices('https://example.org')).resolves.toBe(false);
+            await expect(exclusionsService.isVpnEnabledByUrlWithoutServices('https://example.com')).resolves.toBe(true);
+            expect(getServicesSpy).not.toHaveBeenCalled();
+        });
+
+        it('does not wait for an entry that is still being built', async () => {
+            stubProfileSettings.exclusions = {
+                inverted: false,
+                regular: [excludedExample],
+                selective: [],
+            };
+            let releaseServices: () => void = () => {};
+            vi.spyOn(servicesManager, 'getServices').mockImplementationOnce(
+                () => new Promise((resolve) => {
+                    releaseServices = () => resolve({});
+                }),
+            );
+            const exclusionsService = new ExclusionsService();
+            const initPromise = exclusionsService.init();
+            await vi.waitFor(() => expect(servicesManager.getServices).toHaveBeenCalled());
+
+            await expect(exclusionsService.isVpnEnabledByUrlWithoutServices('https://example.org')).resolves.toBe(false);
+            await expect(exclusionsService.isVpnEnabledByUrlWithoutServices('https://example.com')).resolves.toBe(true);
+
+            releaseServices();
+            await initPromise;
+        });
+
+        it('does not record an entry for a profile deleted while it is being built', async () => {
+            stubProfileSettings.exclusions = {
+                inverted: false,
+                regular: [excludedExample],
+                selective: [],
+            };
+            let releaseServices: () => void = () => {};
+            vi.spyOn(servicesManager, 'getServices').mockImplementationOnce(
+                () => new Promise((resolve) => {
+                    releaseServices = () => resolve({});
+                }),
+            );
+            const exclusionsService = new ExclusionsService();
+            const initPromise = exclusionsService.init();
+            await vi.waitFor(() => expect(servicesManager.getServices).toHaveBeenCalled());
+
+            // The profile is deleted while the tree is still being built.
+            stubProfileSettings.exclusions = {
+                inverted: false,
+                regular: [],
+                selective: [],
+            };
+            await profileStateService.exclusionsCache.delete('default');
+
+            releaseServices();
+            await initPromise;
+
+            // The late write must not resurrect the deleted profile's entry:
+            // the decision comes from the persisted settings instead.
+            await expect(exclusionsService.isVpnEnabledByUrlWithoutServices('https://example.org')).resolves.toBe(true);
+        });
+
+        it('inverts the decision in selective mode', async () => {
+            stubProfileSettings.exclusions = {
+                inverted: true,
+                regular: [],
+                selective: [excludedExample],
+            };
+            const exclusionsService = new ExclusionsService();
+
+            await expect(exclusionsService.isVpnEnabledByUrlWithoutServices('https://example.org')).resolves.toBe(true);
+            await expect(exclusionsService.isVpnEnabledByUrlWithoutServices('https://example.com')).resolves.toBe(false);
+        });
+
+        it('drops the built entry of a deleted profile', async () => {
+            stubProfileSettings.exclusions = {
+                inverted: false,
+                regular: [excludedExample],
+                selective: [],
+            };
+            const exclusionsService = new ExclusionsService();
+            await exclusionsService.init();
+            await expect(exclusionsService.isVpnEnabledByUrlWithoutServices('https://example.org')).resolves.toBe(false);
+
+            // The profile is deleted: the live entry must not decide anymore.
+            stubProfileSettings.exclusions = { inverted: false, regular: [], selective: [] };
+            await profileStateService.exclusionsCache.delete('default');
+            exclusionsService.clearProfileData('default');
+
+            await expect(exclusionsService.isVpnEnabledByUrlWithoutServices('https://example.org')).resolves.toBe(true);
+        });
+
+        it('treats an empty url as enabled', async () => {
+            const exclusionsService = new ExclusionsService();
+
+            await expect(exclusionsService.isVpnEnabledByUrlWithoutServices(null)).resolves.toBe(true);
+        });
+    });
+
     it('should toggle exclusion group', async () => {
         const exclusionsService = new ExclusionsService();
         await exclusionsService.init();

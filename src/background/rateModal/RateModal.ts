@@ -1,10 +1,8 @@
 import { type Notifier } from '../../common/notifier';
 import { SETTINGS_IDS } from '../../common/constants';
-import { ConnectivityStateType } from '../../common/connectivityState';
 import { type SettingsInterface } from '../settings/settings';
 import { type StorageInterface } from '../browserApi/storage';
-import { ConnectivityEventType } from '../connectivity/connectivityService';
-import { type ConnectivityStateChangeEvent } from '../connectivity';
+import { ConnectionsCounter } from '../connectionsCounter/connectionsCounter';
 
 /**
  * Status of rate modal.
@@ -37,7 +35,7 @@ export enum RateModalStatus {
  */
 interface RateModalState {
     /**
-     * Number of success connections.
+     * Number of successful connections made by the user.
      */
     connections: number;
 
@@ -100,30 +98,28 @@ export interface RateModalParameters {
  * Rate modal service.
  * Handles rate modal display.
  *
+ * The rate modal keeps its own number of successful connections in its own
+ * storage record: the counting rules are shared, see {@link ConnectionsCounter}.
+ *
  * Flow of state:
- * 1) After installation state: status = Initial, connections = 0
- * 2) After 3rd successful connection: status = Initial, connections = 3
+ * 1) After installation state: status = Initial
+ * 2) After 3rd successful connection: status = Initial
  *    Notify listeners to show rate modal.
- * 3.1) If user closes rate modal without rating or rates with bad rating: status = Hidden, connections = 3
+ * 3.1) If user closes rate modal without rating or rates with bad rating: status = Hidden
  *      Goes to step 4.
- * 3.2) If user rates with good rating: status = Finished, connections = 3
+ * 3.2) If user rates with good rating: status = Finished
  *      After that, rate modal will not be shown anymore.
- * 4) After 30th successful connection: status = Hidden, connections = 30
+ * 4) After 30th successful connection: status = Hidden
  *    Notify listeners to show rate modal.
- * 5.1) If user closes rate modal without rating or rates with bad rating: status = Finished, connections = 30
+ * 5.1) If user closes rate modal without rating or rates with bad rating: status = Finished
  *      After that, rate modal will not be shown anymore.
- * 5.2) If user rates with good rating: status = Finished, connections = 30
+ * 5.2) If user rates with good rating: status = Finished
  *      After that, rate modal will not be shown anymore.
  *
  * Bad rating: 1-3 stars
  * Good rating: 4-5 stars
  */
-export class RateModal implements RateModalInterface {
-    /**
-     * Key for open rate modal state in browser local storage.
-     */
-    private static readonly OPEN_RATE_MODAL_STATE_KEY = 'open.rate.modal.state';
-
+export class RateModal extends ConnectionsCounter implements RateModalInterface {
     /**
      * Number of connections to show rate modal after installation.
      */
@@ -133,6 +129,11 @@ export class RateModal implements RateModalInterface {
      * Number of connections to show rate modal after closing without rating.
      */
     private static readonly CONNECTIONS_TO_SHOW_AFTER_HIDE = 30;
+
+    /**
+     * Key for the rate modal state in the browser local storage.
+     */
+    private static readonly OPEN_RATE_MODAL_STATE_KEY = 'open.rate.modal.state';
 
     /**
      * Default rate modal state.
@@ -153,11 +154,6 @@ export class RateModal implements RateModalInterface {
     private settings: SettingsInterface;
 
     /**
-     * Notifier service.
-     */
-    private notifier: Notifier;
-
-    /**
      * Current rate modal state.
      *
      * Initialized in {@link init} method.
@@ -165,27 +161,53 @@ export class RateModal implements RateModalInterface {
     private state: RateModalState = RateModal.DEFAULT_STATE;
 
     /**
-     * Listener ID for connectivity state change event.
-     */
-    private listenerId: string | null = null;
-
-    /**
-     * Flag to handle if we should count next "Connected" state change.
-     * This is used to identify if user pressed connect button.
-     */
-    private shouldCountNextConnection = false;
-
-    /**
      * Constructor.
+     *
+     * @param params Constructor parameters.
      */
     constructor({
         storage,
         settings,
         notifier,
     }: RateModalParameters) {
+        super({ notifier });
+
         this.storage = storage;
         this.settings = settings;
-        this.notifier = notifier;
+    }
+
+    /**
+     * Number of successful connections counted by the rate modal.
+     */
+    protected get connections(): number {
+        return this.state.connections;
+    }
+
+    /**
+     * Whether the connections should still be counted.
+     *
+     * The rate modal does not need them when the setting is disabled.
+     */
+    protected isCountingEnabled(): boolean {
+        return this.isShowRateSettingEnabled();
+    }
+
+    /**
+     * Saves the number of successful connections.
+     *
+     * @param connections Number of connections to save.
+     */
+    protected async saveConnections(connections: number): Promise<void> {
+        await this.updateState({ connections });
+    }
+
+    /**
+     * Handles the connection counted by the counter.
+     */
+    protected async handleCountedConnection(): Promise<void> {
+        if (this.shouldShowRateModal()) {
+            this.notifier.notifyListeners(this.notifier.types.SHOW_RATE_MODAL);
+        }
     }
 
     /**
@@ -210,24 +232,11 @@ export class RateModal implements RateModalInterface {
             await this.updateState(RateModal.DEFAULT_STATE);
         }
 
-        // Attach listener only if flow is not finished and setting enabled
+        // Start counting only if flow is not finished and setting enabled
         if (this.state.status !== RateModalStatus.Finished && this.isShowRateSettingEnabled()) {
-            this.listenerId = this.notifier.addSpecifiedListener(
-                this.notifier.types.CONNECTIVITY_STATE_CHANGED,
-                this.handleConnectivityStateChange.bind(this),
-            );
+            this.startCounting();
         }
     };
-
-    /**
-     * Removes event listener.
-     */
-    private removeListener(): void {
-        if (this.listenerId) {
-            this.notifier.removeListener(this.listenerId);
-            this.listenerId = null;
-        }
-    }
 
     /**
      * Updates rate modal state and saves it to browser storage.
@@ -237,43 +246,6 @@ export class RateModal implements RateModalInterface {
     private async updateState(state: Partial<RateModalState>): Promise<void> {
         this.state = { ...this.state, ...state };
         await this.storage.set(RateModal.OPEN_RATE_MODAL_STATE_KEY, this.state);
-    }
-
-    /**
-     * Handles connectivity state change.
-     *
-     * @param state New connectivity state.
-     */
-    private async handleConnectivityStateChange(state: ConnectivityStateChangeEvent): Promise<void> {
-        // If rate show setting is disabled do not handle change state and delete listener
-        if (!this.isShowRateSettingEnabled()) {
-            this.removeListener();
-            return;
-        }
-
-        const { value, event } = state;
-
-        // We should handle connecting idle state in order to identify if user
-        // pressed connect button and count next connected event if it is pressed
-        if (value === ConnectivityStateType.ConnectingIdle) {
-            this.shouldCountNextConnection = event === ConnectivityEventType.ConnectBtnPressed;
-            return;
-        }
-
-        // If connectivity state is not connected or if this connect is not cause by press connect button:
-        // reset shouldCountNextConnection and do not update state
-        if (value !== ConnectivityStateType.Connected || !this.shouldCountNextConnection) {
-            this.shouldCountNextConnection = false;
-            return;
-        }
-
-        await this.updateState({
-            connections: this.state.connections + 1,
-        });
-
-        if (this.shouldShowRateModal()) {
-            this.notifier.notifyListeners(this.notifier.types.SHOW_RATE_MODAL);
-        }
     }
 
     /**
@@ -293,8 +265,8 @@ export class RateModal implements RateModalInterface {
             // Step 5.1. If user closes rate modal without rating or rates with bad rating
             this.updateState({ status: RateModalStatus.Finished });
 
-            // Remove listener because rate modal will not be shown anymore
-            this.removeListener();
+            // Stop counting because rate modal will not be shown anymore
+            this.stopCounting();
         }
     };
 
@@ -311,8 +283,8 @@ export class RateModal implements RateModalInterface {
         // Step 3.2 / 5.2. We need to update only status to Finished
         await this.updateState({ status: RateModalStatus.Finished });
 
-        // Remove listener after rating
-        this.removeListener();
+        // Stop counting after rating
+        this.stopCounting();
     };
 
     /**

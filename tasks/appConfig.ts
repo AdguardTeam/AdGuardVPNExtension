@@ -98,7 +98,6 @@ const COMMON_URL_QUERIES = {
     SUBSCRIBE: 'action=subscribe&from=popup_connections_limit&app=vpn_extension',
     // Limited Offer
     LIMITED_OFFER: 'action=limited_offer&from=popup&app=vpn_extension',
-    LIMITED_OFFER_RU: 'action=limited_offer_ru&from=popup&app=vpn_extension',
     // Devices count details
     DEVICE_COUNT: 'action=devices_count&from=popup_connections_limit&app=vpn_extension',
     // Commercial
@@ -119,6 +118,9 @@ const COMMON_URL_QUERIES = {
     // AdGuard DNS Providers Knowledge Base
     ADGUARD_DNS_PROVIDERS_KB: 'action=adguard_dns_providers_kb&from=options_screen&app=vpn_extension',
     COMPARE_PAGE: 'action=compare&from=popup&app=vpn_extension',
+    // Download native app dialog
+    COMPARE_NATIVE_APP_PROMO: 'action=compare&from=popup_native_app_promo&app=vpn_extension',
+    DOWNLOAD_NATIVE_APP: 'action=download_native_app&from=popup_native_app_promo&app=vpn_extension',
     // GitHub
     GITHUB: 'action=github_options&from=options_screen&app=vpn_extension',
     // Changelog

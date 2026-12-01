@@ -2,7 +2,9 @@ import React, { useContext } from 'react';
 import { observer } from 'mobx-react';
 
 import { rootStore } from '../../../stores';
+import { type CustomDnsRequest } from '../../../stores/DnsStore';
 import { getForwarderUrl } from '../../../../common/helpers';
+import { reactTranslator } from '../../../../common/reactTranslator';
 import { translator } from '../../../../common/translator';
 import { useTelemetryPageViewEvent } from '../../../../common/telemetry/useTelemetryPageViewEvent';
 import { TelemetryActionName, TelemetryScreenName } from '../../../../background/telemetry/telemetryEnums';
@@ -17,6 +19,29 @@ import {
 } from './validate';
 
 /**
+ * Builds the sentence that tells the user which website asked for the server.
+ *
+ * The hostname is emitted in bold, as the message marks it with a `b` tag.
+ *
+ * @param request Request of the website, or `null` when the dialog was opened by the user.
+ * @returns Localized sentence, or `null` when there is no request to describe.
+ */
+const getRequestedByMessage = (request: CustomDnsRequest | null): React.ReactNode => {
+    if (!request) {
+        return null;
+    }
+
+    if (!request.host) {
+        return translator.getMessage('settings_dns_add_custom_server_requested_by_website');
+    }
+
+    return reactTranslator.getMessage(
+        'settings_dns_add_custom_server_requested_by_hostname',
+        { hostname: request.host },
+    );
+};
+
+/**
  * Add custom DNS server modal component.
  */
 export const DnsSettingsServerModalAdd = observer(() => {
@@ -26,7 +51,9 @@ export const DnsSettingsServerModalAdd = observer(() => {
         forwarderDomain,
     } = settingsStore;
 
-    const { dnsServerToEdit, customDnsServers } = dnsStore;
+    const {
+        dnsServerToEdit, customDnsServers, customDnsRequest,
+    } = dnsStore;
 
     const isOpen = dnsStore.isCustomDnsModalOpen && !dnsServerToEdit;
 
@@ -40,6 +67,8 @@ export const DnsSettingsServerModalAdd = observer(() => {
         forwarderDomain,
         FORWARDER_URL_QUERIES.ADGUARD_DNS_PROVIDERS_KB,
     );
+
+    const requestedByMessage = getRequestedByMessage(customDnsRequest);
 
     const handleSubmit = async (
         dnsServerName: string,
@@ -79,9 +108,25 @@ export const DnsSettingsServerModalAdd = observer(() => {
         <DnsSettingsServerModal
             title={translator.getMessage('settings_dns_add_custom_server')}
             description={(
-                <a href={adguardKnownDnsKbUrl} target="_blank" rel="noreferrer">
-                    {translator.getMessage('settings_dns_add_custom_server_info')}
-                </a>
+                <>
+                    {customDnsRequest && (
+                        <div className="dns-settings__website-request">
+                            <div>
+                                {requestedByMessage}
+                            </div>
+                            <br />
+                            <div>
+                                {reactTranslator.getMessage(
+                                    'settings_dns_add_custom_server_requested_address',
+                                    { address: customDnsRequest.address },
+                                )}
+                            </div>
+                        </div>
+                    )}
+                    <a href={adguardKnownDnsKbUrl} target="_blank" rel="noreferrer">
+                        {translator.getMessage('settings_dns_add_custom_server_info')}
+                    </a>
+                </>
             )}
             submitBtnTitle={translator.getMessage('settings_dns_add_custom_server_save_and_select')}
             isOpen={isOpen}

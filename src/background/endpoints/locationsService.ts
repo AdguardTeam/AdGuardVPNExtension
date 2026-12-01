@@ -24,7 +24,7 @@ import { settings } from '../settings';
 
 import { Location } from './Location';
 import { LocationWithPing } from './LocationWithPing';
-import { LocationsTab } from './locationsEnums';
+import { LocationsTab, TunnelAction } from './locationsEnums';
 
 /**
  * How long to wait for in-flight ping measurements when resolving
@@ -60,7 +60,7 @@ interface LocationsServiceInterface {
     setSelectedLocation(
         profileId: string,
         id: string,
-        options?: { reconnect?: boolean; persistToProfile?: boolean; isUserPick?: boolean },
+        options?: { tunnel?: TunnelAction; persistToProfile?: boolean; isUserPick?: boolean },
     ): Promise<boolean>;
     getSelectedLocation(): Promise<LocationInterface | null>;
     shouldResolveFastestLocation(): Promise<boolean>;
@@ -139,15 +139,30 @@ export class LocationsService implements LocationsServiceInterface {
     private displayedLocationAppliedAt = 0;
 
     /**
-     * Reconnects the VPN tunnel if it is currently active
-     * (not idle and not disconnected-idle).
+     * Applies a location change to the VPN tunnel.
+     *
+     * An active tunnel is restarted, so the new location takes effect.
+     * An idle tunnel is connected only when the caller asks for it: a location
+     * change on its own, e.g. a profile switch, is not a request to connect.
+     *
+     * @param options Options for the location change.
+     * @param options.tunnel What to do with the tunnel: {@link TunnelAction.Reconnect}
+     *   restarts an active tunnel, {@link TunnelAction.Connect} also connects an
+     *   idle one.
      */
-    private reconnectIfVpnActive = async (): Promise<void> => {
-        if (!connectivityService.isVPNDisconnectedIdle()
-            && !connectivityService.isVPNIdle()) {
-            await settings.disableProxy(true);
-            await settings.enableProxy(true);
+    private applyLocationChange = async (
+        { tunnel }: { tunnel: TunnelAction.Reconnect | TunnelAction.Connect },
+    ): Promise<void> => {
+        if (connectivityService.isVPNInactive()) {
+            if (tunnel === TunnelAction.Connect) {
+                await settings.enableProxy(true);
+            }
+
+            return;
         }
+
+        await settings.disableProxy(true);
+        await settings.enableProxy(true);
     };
 
     /**
@@ -687,13 +702,18 @@ export class LocationsService implements LocationsServiceInterface {
     /**
      * Updates the selected location in the session cache and optionally
      * persists it to the profile.
-     * If the profile is currently active and VPN is connected or connecting,
-     * triggers a reconnect to apply the new location.
+     * If the profile is currently active, applies the change to the tunnel:
+     * an active or connecting tunnel is reconnected, an idle one is connected
+     * only when asked to.
      *
      * @param profileId Profile ID.
      * @param id Location id.
      * @param options Options for the location change.
-     * @param options.reconnect Whether to reconnect VPN if the profile is active.
+     * @param options.tunnel What to do with the tunnel if the profile is
+     *   active: "keep" leaves it untouched, "reconnect" restarts an active or
+     *   connecting tunnel, "connect" also connects an idle one. Only the popup
+     *   location pick asks for "connect": changing a profile location is not a
+     *   request to connect.
      * @param options.persistToProfile Whether to save the location to the profile settings.
      *   "Last used location" profiles always save it, because their location
      *   follows the location the user connects to.
@@ -709,10 +729,14 @@ export class LocationsService implements LocationsServiceInterface {
         profileId: string,
         id: string,
         {
-            reconnect = false,
+            tunnel = TunnelAction.Keep,
             persistToProfile = true,
             isUserPick,
-        }: { reconnect?: boolean; persistToProfile?: boolean; isUserPick?: boolean } = {},
+        }: {
+            tunnel?: TunnelAction;
+            persistToProfile?: boolean;
+            isUserPick?: boolean;
+        } = {},
     ): Promise<boolean> => {
         const { locations } = await this.locationsState.get();
         const newSelectedLocation = locations.find((location) => location.id === id);
@@ -733,7 +757,10 @@ export class LocationsService implements LocationsServiceInterface {
                 profileId,
                 { selectedLocation: newSelectedLocation },
                 async (): Promise<void> => {
-                    await this.applySelectedLocation(newSelectedLocation, reconnect, isUserPick);
+                    await this.applySelectedLocation(newSelectedLocation, {
+                        tunnel,
+                        isUserPick,
+                    });
                 },
             );
 
@@ -743,7 +770,10 @@ export class LocationsService implements LocationsServiceInterface {
                 newSelectedLocation,
             );
         } else {
-            await this.applySelectedLocation(newSelectedLocation, reconnect, isUserPick);
+            await this.applySelectedLocation(newSelectedLocation, {
+                tunnel,
+                isUserPick,
+            });
         }
 
         notifier.notifyListeners(notifier.types.UPDATE_BROWSER_ACTION_ICON);
@@ -752,19 +782,26 @@ export class LocationsService implements LocationsServiceInterface {
     };
 
     /**
-     * Updates the session-cached selected location and optionally
-     * reconnects the VPN tunnel.
+     * Updates the session-cached selected location and, when requested,
+     * applies the change to the VPN tunnel.
      *
      * @param selectedLocation New selected location.
-     * @param reconnect Whether to reconnect VPN.
-     * @param isUserPick Whether the location is the user's explicit choice;
-     *   when omitted, the flag is kept for the same location (e.g. after an
-     *   endpoint rotation) and cleared for a different one.
+     * @param options Options for applying the location.
+     * @param options.tunnel What to do with the tunnel; {@link TunnelAction.Keep}
+     *   leaves it untouched.
+     * @param options.isUserPick Whether the location is the user's explicit
+     *   choice; when omitted, the flag is kept for the same location (e.g. after
+     *   an endpoint rotation) and cleared for a different one.
      */
     private applySelectedLocation = async (
         selectedLocation: LocationInterface | null,
-        reconnect: boolean,
-        isUserPick?: boolean,
+        {
+            tunnel = TunnelAction.Keep,
+            isUserPick,
+        }: {
+            tunnel?: TunnelAction;
+            isUserPick?: boolean;
+        } = {},
     ): Promise<void> => {
         const { selectedLocation: currentLocation, isSelectedLocationUserPicked } = await this.locationsState.get();
         const isSameLocation = !!currentLocation && currentLocation.id === selectedLocation?.id;
@@ -774,8 +811,8 @@ export class LocationsService implements LocationsServiceInterface {
             selectedLocation,
             isSelectedLocationUserPicked: nextIsUserPicked,
         });
-        if (reconnect) {
-            await this.reconnectIfVpnActive();
+        if (tunnel !== TunnelAction.Keep) {
+            await this.applyLocationChange({ tunnel });
         }
     };
 
@@ -1001,7 +1038,7 @@ export class LocationsService implements LocationsServiceInterface {
             const fallbackLocation = new Location(storedLocation);
 
             if (persist) {
-                await this.applySelectedLocation(fallbackLocation, false);
+                await this.applySelectedLocation(fallbackLocation);
             }
 
             return fallbackLocation;
@@ -1028,7 +1065,7 @@ export class LocationsService implements LocationsServiceInterface {
         }
 
         // While the tunnel is active, the header shows the connected location.
-        if (!connectivityService.isVPNIdle() && !connectivityService.isVPNDisconnectedIdle()) {
+        if (!connectivityService.isVPNInactive()) {
             return;
         }
 
@@ -1060,7 +1097,7 @@ export class LocationsService implements LocationsServiceInterface {
             return;
         }
 
-        await this.applySelectedLocation(fastestLocation, false);
+        await this.applySelectedLocation(fastestLocation);
         notifier.notifyListeners(notifier.types.CURRENT_LOCATION_UPDATED, fastestLocation);
     };
 
@@ -1101,7 +1138,7 @@ export class LocationsService implements LocationsServiceInterface {
         // A popup pick is session-only: it must not replace the location pinned
         // to the profile.
         const applied = await this.setSelectedLocation(profileId, locationId, {
-            reconnect: false,
+            tunnel: TunnelAction.Keep,
             persistToProfile: false,
         });
 
@@ -1138,8 +1175,11 @@ export class LocationsService implements LocationsServiceInterface {
 
     /**
      * Updates the session-cached selected location from the given
-     * profile and reconnects the VPN if it is currently connected and
-     * the location has changed.
+     * profile and reconnects the VPN if the location has changed.
+     *
+     * The tunnel is restarted whenever it is in a non-idle state — active or
+     * connecting, including a retry in progress. An idle tunnel is not
+     * connected: a profile switch is not a request to connect.
      *
      * The quick connect strategy decides the target location:
      * `LastUsedLocation` keeps the current session location and stores it in the profile,
@@ -1192,7 +1232,7 @@ export class LocationsService implements LocationsServiceInterface {
         const locationChanged = previousLocation?.id !== newSelectedLocation?.id;
 
         if (locationChanged) {
-            await this.reconnectIfVpnActive();
+            await this.applyLocationChange({ tunnel: TunnelAction.Reconnect });
 
             if (newSelectedLocation) {
                 notifier.notifyListeners(notifier.types.CURRENT_LOCATION_UPDATED, newSelectedLocation);

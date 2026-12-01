@@ -49,4 +49,12 @@ describe('genAppConfig purchase links', () => {
     it('should attribute the purchase link from the settings to the settings', () => {
         expect(appConfig.UPGRADE_LICENSE_SETTINGS).toBe('action=buy_license&from=settings&app=vpn_extension');
     });
+
+    it('should provide one limited offer link for all users', () => {
+        expect(appConfig.LIMITED_OFFER).toBe('action=limited_offer&from=popup&app=vpn_extension');
+    });
+
+    it('should not provide a separate limited offer link for the Russian UI', () => {
+        expect(appConfig.LIMITED_OFFER_RU).toBeUndefined();
+    });
 });

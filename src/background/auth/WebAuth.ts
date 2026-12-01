@@ -15,10 +15,11 @@ import { type AuthCacheInterface } from '../authentication/authCache';
 import { type NotifierInterface } from '../../common/notifier';
 import { type TabsInterface } from '../../common/tabs';
 import { type WindowsApiInterface } from '../../common/windowsApi';
+import { type ActionPopupInterface } from '../../common/actionPopup';
 
 import { type AuthInterface } from './auth';
 import { webAuthMachine } from './webAuthMachine';
-import { WebAuthAction, WebAuthState } from './webAuthEnums';
+import { isWebAuthState, WebAuthAction, WebAuthState } from './webAuthEnums';
 
 /**
  * Schema for web authentication flow data persisted in the session storage.
@@ -27,19 +28,6 @@ const webAuthFlowStorageDataSchema = v.object({
     authState: v.string(),
     tabId: v.number(),
 });
-
-/**
- * Set of valid web authentication states.
- */
-const webAuthStatesSet = new Set<unknown>(Object.values(WebAuthState));
-
-/**
- * Checks whether the value is a valid web authentication state.
- *
- * @param value Value to check.
- * @returns True if the value is a valid web authentication state.
- */
-const isWebAuthState = (value: unknown): value is WebAuthState => webAuthStatesSet.has(value);
 
 /**
  * Options for showing error state during web authentication flow.
@@ -64,6 +52,12 @@ interface ShowErrorStateOptions {
      * Optional error information.
      */
     error?: unknown;
+
+    /**
+     * Whether to open the popup. False for a failure detected on restore, where the wake-up
+     * may be unrelated to the login.
+     */
+    shouldOpenPopup?: boolean;
 }
 
 /**
@@ -75,8 +69,10 @@ export interface WebAuthInterface {
      *
      * @param appId Application ID.
      * @param action Action done by the user.
+     *
+     * @returns State the flow ended up in after the action was applied.
      */
-    handleAction(appId: string, action: WebAuthAction): Promise<void>;
+    handleAction(appId: string, action: WebAuthAction): Promise<WebAuthState>;
 
     /**
      * Resolves when the web authentication flow state has been restored
@@ -125,6 +121,11 @@ export interface WebAuthParameters {
      * Windows API.
      */
     windowsApi: WindowsApiInterface;
+
+    /**
+     * Browser action popup wrapper.
+     */
+    actionPopup: ActionPopupInterface;
 }
 
 /**
@@ -176,21 +177,28 @@ export interface WebAuthParameters {
  *   - If user logged in - call `flagsStorage.onAuthenticate()` to change appropriate flags,
  *   - If user registered - call `flagsStorage.onRegister()` to change appropriate flags.
  * 19. Clear {@link authCache} to reset flow state.
- * 20. Notify listeners that web auth flow finished and authenticated.
+ * 20. Notify listeners that web auth flow finished and authenticated. The listeners open the
+ *     result page and then the popup, so the user does not have to click the toolbar icon.
  *
  * The flow state is also persisted to the session storage when the flow starts and removed
  * when it finishes, so it can be restored after the service worker is woken up
  * (see {@link restoreWebAuthFlow}).
  *
  * We also track active authentication flow state (steps between 9-10):
- * - If user closes or moves away from web authentication tab to non-auth URLs:
+ * - If the user closes or replaces the web authentication tab:
  *    - {@link authState} is set to `null`.
  *    - {@link webAuthTabId} is set to `null`.
  *    - State of flow changed to `WebAuthState.FailedByUser`.
+ *   - Note: navigating the tab away does not fail the flow, only its removal or replacement does.
  * - If tab couldn't load URL due to network issues or other problems:
  *    - {@link authState} is set to `null`.
  *    - {@link webAuthTabId} is set to `null`.
  *    - State of flow changed to `WebAuthState.Failed`.
+ * - A flow that fails before the login page is opened (e.g. the auth API URL cannot be resolved)
+ *   also ends in `WebAuthState.Failed`.
+ * - The popup is opened on event-driven failures; a failure detected on restore only changes the
+ *   flow state, so a late wake-up does not show the login error. A consent-page flow keeps that
+ *   page's own error modal behind the popup.
  * - Also user has ability to:
  *   - Cancel currently active authentication flow, in which we reset all state and close tab if it was open.
  *   - Reopen web authentication tab, in which we focus on window in which authentication tab is located,
@@ -289,6 +297,11 @@ export class WebAuth implements WebAuthInterface {
     private windowsApi: WindowsApiInterface;
 
     /**
+     * Browser action popup wrapper.
+     */
+    private actionPopup: ActionPopupInterface;
+
+    /**
      * Web authentication state machine interpreter.
      */
     private interpreter = interpret(webAuthMachine);
@@ -352,6 +365,7 @@ export class WebAuth implements WebAuthInterface {
         notifier,
         tabs,
         windowsApi,
+        actionPopup,
     }: WebAuthParameters) {
         this.auth = auth;
         this.authCache = authCache;
@@ -360,6 +374,7 @@ export class WebAuth implements WebAuthInterface {
         this.notifier = notifier;
         this.tabs = tabs;
         this.windowsApi = windowsApi;
+        this.actionPopup = actionPopup;
 
         this.handleOnBeforeRequest = this.handleOnBeforeRequest.bind(this);
         this.handleOnErrorOccurred = this.handleOnErrorOccurred.bind(this);
@@ -531,21 +546,37 @@ export class WebAuth implements WebAuthInterface {
             // Check that the web authentication tab is still alive. We intentionally don't check
             // the tab URL: a valid login can be on an intermediate page (Google/Apple/Facebook)
             // or on the final redirect, none of which contain the OAuth path.
+            let isWebAuthTabAlive = true;
             try {
                 await browser.tabs.get(tabId);
             } catch {
-                // The tab was closed while the service worker was dead, so the stored flow is stale
-                log.debug(`[vpn.WebAuth.restoreWebAuthFlow]: Web authentication tab with tabId#${tabId} no longer exists, clearing flow.`);
-                await this.clearWebAuthFlowFromStorage();
-                return;
+                isWebAuthTabAlive = false;
             }
 
-            log.debug(`[vpn.WebAuth.restoreWebAuthFlow]: Restoring web authentication flow with tabId#${tabId}.`);
+            log.debug(`[vpn.WebAuth.restoreWebAuthFlow]: Restoring web authentication flow with tabId#${tabId}, tab is ${isWebAuthTabAlive ? 'alive' : 'gone'}.`);
 
             // Restore in-memory flow state
             this.authState = authState;
             this.flowId = authState;
             this.webAuthTabId = tabId;
+
+            // Restore web authentication flow state machine
+            this.interpreter.send(WebAuthAction.Start);
+
+            /**
+             * The tab was closed while the worker was dead — the usual case for a slow login.
+             * Failed here without a popup: this runs on every worker start, so the popup could
+             * appear over unrelated work. The tab id stays, so a delivered removal event still
+             * opens the popup right away.
+             */
+            if (!isWebAuthTabAlive) {
+                await this.showErrorState({
+                    shouldCloseWebAuthTab: false,
+                    isCausedByTabModification: true,
+                    shouldOpenPopup: false,
+                });
+                return;
+            }
 
             // Resolve the auth API URL outside initPromise so only the error handler waits for network work
             this.authApiUrlPromise = this.fallbackApi.getAuthApiUrl()
@@ -555,9 +586,6 @@ export class WebAuth implements WebAuthInterface {
                 .catch((error) => {
                     log.error('[vpn.WebAuth.restoreWebAuthFlow]: Failed to resolve auth API URL:', error);
                 });
-
-            // Restore web authentication flow state machine
-            this.interpreter.send(WebAuthAction.Start);
         } catch (error) {
             log.error('[vpn.WebAuth.restoreWebAuthFlow]: Failed to restore web authentication flow state:', error);
         }
@@ -576,6 +604,7 @@ export class WebAuth implements WebAuthInterface {
         isCausedByTabModification,
         flowId: failedFlowId,
         error,
+        shouldOpenPopup = true,
     }: ShowErrorStateOptions): Promise<void> {
         if (error) {
             log.error('[vpn.WebAuth.showErrorState]: Error occurred while ongoing web authentication flow: ', error);
@@ -611,6 +640,11 @@ export class WebAuth implements WebAuthInterface {
             ? WebAuthAction.TabModified
             : WebAuthAction.Fail;
         this.interpreter.send(action);
+
+        if (shouldOpenPopup) {
+            // Best effort: a no-op when the popup is still on screen or the window is not focused
+            await this.actionPopup.open();
+        }
     }
 
     /**
@@ -1044,7 +1078,7 @@ export class WebAuth implements WebAuthInterface {
     }
 
     /** @inheritdoc */
-    public async handleAction(appId: string, action: WebAuthAction): Promise<void> {
+    public async handleAction(appId: string, action: WebAuthAction): Promise<WebAuthState> {
         // Wait for the web authentication flow state to be restored
         await this.initPromise;
 
@@ -1081,5 +1115,14 @@ export class WebAuth implements WebAuthInterface {
             default:
                 throw new Error(`Unknown web authentication action: ${action}`);
         }
+
+        // Returned to the caller, which decides whether the popup may close
+        const { value } = this.interpreter.getSnapshot();
+        if (!isWebAuthState(value)) {
+            log.error(`[vpn.WebAuth.handleAction]: Unexpected WebAuth state: "${String(value)}".`);
+            return WebAuthState.Idle;
+        }
+
+        return value;
     }
 }

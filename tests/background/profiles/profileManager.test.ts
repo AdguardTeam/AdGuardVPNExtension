@@ -18,6 +18,7 @@ const {
     mockExclusions,
     mockLocationsService,
     mockProfileWebRtcService,
+    mockGeoSpoofingRegistrar,
     mockProfileStateService,
     mockLog,
     mockNotifier,
@@ -32,12 +33,16 @@ const {
     },
     mockExclusions: {
         applyProfile: vi.fn().mockResolvedValue(undefined),
+        clearProfileData: vi.fn(),
     },
     mockLocationsService: {
         applyProfileLocation: vi.fn().mockResolvedValue(undefined),
     },
     mockProfileWebRtcService: {
         init: vi.fn().mockResolvedValue(undefined),
+    },
+    mockGeoSpoofingRegistrar: {
+        sync: vi.fn().mockResolvedValue(undefined),
     },
     mockProfileStateService: {
         clearProfileData: vi.fn().mockResolvedValue(undefined),
@@ -75,6 +80,10 @@ vi.mock('../../../src/background/exclusions', () => ({
 
 vi.mock('../../../src/background/endpoints/locationsService', () => ({
     locationsService: mockLocationsService,
+}));
+
+vi.mock('../../../src/background/geoSpoofing/contentScriptRegistrar', () => ({
+    geoSpoofingContentScriptRegistrar: mockGeoSpoofingRegistrar,
 }));
 
 vi.mock('../../../src/background/WebRtcService', () => ({
@@ -125,6 +134,24 @@ describe('ProfileManager.switchProfile', () => {
         expect(mockExclusions.applyProfile).toHaveBeenCalledOnce();
         expect(mockProfileWebRtcService.init).toHaveBeenCalledOnce();
         expect(mockLocationsService.applyProfileLocation).toHaveBeenCalledOnce();
+    });
+
+    it('should sync the geo-spoofing scripts only after the active profile is persisted', async () => {
+        const callOrder: string[] = [];
+        mockProfilesService.setActiveProfile.mockImplementation(async () => { callOrder.push('setActive'); });
+        mockGeoSpoofingRegistrar.sync.mockImplementation(async () => { callOrder.push('sync'); });
+
+        await ProfileManager.switchProfile(CUSTOM_PROFILE_ID);
+
+        expect(callOrder).toEqual(['setActive', 'sync']);
+    });
+
+    it('should not touch the geo-spoofing scripts when the switch fails', async () => {
+        mockDns.applyProfile.mockRejectedValueOnce(new Error('DNS apply failed'));
+
+        await expect(ProfileManager.switchProfile(CUSTOM_PROFILE_ID)).rejects.toThrow();
+
+        expect(mockGeoSpoofingRegistrar.sync).not.toHaveBeenCalled();
     });
 
     it('should apply DNS and exclusions before location', async () => {
@@ -507,6 +534,12 @@ describe('ProfileManager.deleteProfile', () => {
             mockNotifier.types.ACTIVE_PROFILE_CHANGED,
             { profileId: DEFAULT_PROFILE_ID, success: true, reason: 'delete_fallback' },
         );
+    });
+
+    it('should drop the built exclusions entry after deleting', async () => {
+        await ProfileManager.deleteProfile(CUSTOM_PROFILE_ID);
+
+        expect(mockExclusions.clearProfileData).toHaveBeenCalledWith(CUSTOM_PROFILE_ID);
     });
 
     it('should clear profile state data after deleting', async () => {

@@ -2,7 +2,6 @@ import React, { useContext } from 'react';
 import { observer } from 'mobx-react';
 
 import classnames from 'classnames';
-import isNil from 'lodash/isNil';
 
 import { rootStore } from '../../stores';
 import { useTelemetryPageViewEvent } from '../../../common/telemetry/useTelemetryPageViewEvent';
@@ -20,35 +19,13 @@ export const Settings = observer(() => {
         vpnStore,
         uiStore,
         telemetryStore,
-        authStore,
     } = useContext(rootStore);
 
-    const { isConnected, showServerErrorPopup } = settingsStore;
+    const { isConnected } = settingsStore;
 
-    const {
-        isOpenOptionsModal,
-        shouldShowLimitedOfferDetails,
-        isShownVpnBlockedErrorDetails,
-    } = uiStore;
+    const { premiumPromoEnabled, isPremiumToken } = vpnStore;
 
-    const {
-        premiumPromoEnabled,
-        isPremiumToken,
-        tooManyDevicesConnected,
-        maxDevicesAllowed,
-    } = vpnStore;
-
-    const { showRateModal, showConfirmRateModal } = authStore;
-
-    const isDeviceLimitScreenRendered = tooManyDevicesConnected && !isNil(maxDevicesAllowed);
-
-    const canSendTelemetry = !isOpenOptionsModal // `MenuScreen` is rendered on top of this screen
-        && !shouldShowLimitedOfferDetails // `PromoOfferScreen` is rendered on top of this screen
-        && !isDeviceLimitScreenRendered // `DeviceLimitScreen` is rendered on top of this screen
-        && !isShownVpnBlockedErrorDetails // `DialogDesktopVersionPromo` is rendered on top of this screen
-        && !showServerErrorPopup // `DialogCantConnect` is rendered on top of this screen
-        && !showRateModal // `DialogRateUs` is rendered on top of this screen
-        && !showConfirmRateModal; // `DialogRateInStore` / `DialogHelpUsImprove` is rendered on top of this screen
+    const canSendTelemetry = !uiStore.isHomeScreenCovered;
 
     useTelemetryPageViewEvent(
         telemetryStore,

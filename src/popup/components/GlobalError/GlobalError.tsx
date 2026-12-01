@@ -75,7 +75,7 @@ export const GlobalError = observer(({ onRetry }: GlobalErrorProps) => {
 
     const canSendTelemetry = errorType === ERROR_TYPES.CONTROL
         && !isOpenOptionsModal // `MenuScreen` is rendered on top of this screen
-        && !isShownVpnBlockedErrorDetails // `DialogDesktopVersionPromo` is rendered on top of this screen
+        && !isShownVpnBlockedErrorDetails // the switch-to-desktop or switch-to-Linux dialog is on top
         && !showServerErrorPopup; // `DialogCantConnect` is rendered on top of this screen
 
     useTelemetryPageViewEvent(

@@ -26,7 +26,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
-[Unreleased]: https://github.com/AdguardTeam/AdGuardVPNExtension/compare/v2.12.0...HEAD
+## [2.13.0-beta.1] - 2026-12-01
+
+### Added
+
+- Download the desktop app dialog, shown once to free users on Windows and macOS after the second connection.
+- The "Hide precise location" setting for profiles: sites you allow to use geolocation see the connected VPN location instead of your real one. On Chromium browsers, enabling it asks for an additional optional permission, and it applies to pages opened after it is enabled.
+- Promo indicator on the popup menu icon and on the desktop app menu item, shown to free users on Windows and macOS after the fifth connection.
+
+### Changed
+
+- Popup menu items reordered: the desktop app item comes first for free users on Windows and macOS, followed by Stats; premium users no longer see that item.
+
+### Removed
+
+- Rate app block in the settings sidebar; reviews are still collected through the popup dialog.
+- "Feedback" item in the popup menu; after a rating the menu shows nothing in its place.
+
+### Security
+
+- Custom DNS links are handled for real user clicks only; a click that a page script dispatches itself is ignored. The add-DNS dialog now marks a website-originated request, names the site when it is known and shows the address the site asked for.
+
+[2.13.0-beta.1]: https://github.com/AdguardTeam/AdGuardVPNExtension/compare/v2.12.0...v2.13.0-beta.1
 
 ## [2.12.0] - 2026-10-28
 
@@ -359,3 +380,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#149]: https://github.com/AdguardTeam/AdGuardVPNExtension/issues/149
 
 [@adguard/logger]: https://github.com/AdguardTeam/tsurlfilter/blob/master/packages/logger/CHANGELOG.md
+
+[Unreleased]: https://github.com/AdguardTeam/AdGuardVPNExtension/compare/v2.13.0-beta.1...HEAD

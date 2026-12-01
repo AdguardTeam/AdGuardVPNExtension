@@ -66,6 +66,7 @@ vi.mock('../../../src/common/logger', () => ({
 const MOCK_APP_ID = 'test-app-id';
 const MOCK_AUTH_API_URL = 'auth.adguard.com';
 const MOCK_TAB_INFO = { id: 1, windowId: 1 } as Tabs.Tab;
+const MOCK_SECOND_TAB_ID = 999;
 const MOCK_ACCESS_TOKEN = 'test-access-token';
 const MOCK_EXPIRES_IN = 3600;
 const MOCK_INCORRECT_STATE = 'some-incorrect-state';
@@ -110,6 +111,10 @@ const tabsMock = {
 
 const windowsApiMock = {
     update: vi.fn(),
+};
+
+const actionPopupMock = {
+    open: vi.fn(),
 };
 
 const browserSpy = (() => {
@@ -177,6 +182,7 @@ describe('WebAuth', () => {
         tabs: tabsMock,
         // @ts-expect-error - partially implemented
         windowsApi: windowsApiMock,
+        actionPopup: actionPopupMock,
     });
 
     beforeEach(() => {
@@ -319,6 +325,10 @@ describe('WebAuth', () => {
 
             // Should show error state
             expect(authCacheMock.updateCache).toHaveBeenCalledWith(AuthCacheKey.WebAuthFlowState, WebAuthState.Failed);
+
+            // The page never opened, so this call is a no-op and the popup that sent Start keeps
+            // the error visible; the case where the popup is gone is covered by the test below
+            expect(actionPopupMock.open).toHaveBeenCalledTimes(1);
         });
 
         it('should not open a tab if the flow was cancelled while checking the auth status', async () => {
@@ -457,6 +467,40 @@ describe('WebAuth', () => {
         });
     });
 
+    describe('Returning the resulting state', () => {
+        it('should return the loading state after a successful start', async () => {
+            const state = await webAuth.handleAction(MOCK_APP_ID, WebAuthAction.Start);
+
+            expect(state).toBe(WebAuthState.Loading);
+        });
+
+        it('should return the failure state when the start fails', async () => {
+            // The UI relies on this response: the notifier message can arrive after it
+            tabsMock.openTab.mockRejectedValueOnce(new Error('Unexpected error'));
+
+            const state = await webAuth.handleAction(MOCK_APP_ID, WebAuthAction.Start);
+
+            expect(state).toBe(WebAuthState.Failed);
+        });
+
+        it('should return the idle state after cancel', async () => {
+            await webAuth.handleAction(MOCK_APP_ID, WebAuthAction.Start);
+
+            const state = await webAuth.handleAction(MOCK_APP_ID, WebAuthAction.Cancel);
+
+            expect(state).toBe(WebAuthState.Idle);
+        });
+
+        it('should return the opened state once the failure is dismissed', async () => {
+            await webAuth.handleAction(MOCK_APP_ID, WebAuthAction.Start);
+            await browserSpy.tabs.onRemoved.emitEvent(MOCK_TAB_INFO.id);
+
+            const state = await webAuth.handleAction(MOCK_APP_ID, WebAuthAction.DismissFailure);
+
+            expect(state).toBe(WebAuthState.Opened);
+        });
+    });
+
     describe('Reopening the flow', () => {
         it('should reopen properly after starting', async () => {
             await webAuth.handleAction(MOCK_APP_ID, WebAuthAction.Start);
@@ -501,6 +545,9 @@ describe('WebAuth', () => {
             expect(browserSpy.tabs.onReplaced.removeListener).toHaveBeenCalledTimes(0);
             // Should remove flow state from the session storage
             expect(storageSessionRemoveMock).toHaveBeenCalledWith(WEB_AUTH_FLOW_STORAGE_KEY);
+
+            // Cancelling is not a result to report, so no popup
+            expect(actionPopupMock.open).toHaveBeenCalledTimes(0);
         });
 
         it('should clear the stored flow before closing the tab on cancel', async () => {
@@ -628,6 +675,10 @@ describe('WebAuth', () => {
 
             // Should not set access token
             expect(authMock.setAccessToken).toHaveBeenCalledTimes(0);
+
+            // Should show the error in the popup the user can see without clicking the icon
+            expect(authCacheMock.updateCache).toHaveBeenCalledWith(AuthCacheKey.WebAuthFlowState, WebAuthState.Failed);
+            expect(actionPopupMock.open).toHaveBeenCalledTimes(1);
         });
 
         it('should handle unexpected errors gracefully', async () => {
@@ -979,11 +1030,41 @@ describe('WebAuth', () => {
 
             await browserSpy.tabs.onRemoved.emitEvent(MOCK_TAB_INFO.id);
 
-            // Should show error state
+            // Should show error state. The exact state matters: the popup shows a different message
+            // for `Failed` and for `FailedByUser`, so `Failed` must not pass as `FailedByUser`
             expect(authCacheMock.updateCache).toHaveBeenCalledWith(
                 AuthCacheKey.WebAuthFlowState,
                 WebAuthState.FailedByUser,
             );
+            expect(authCacheMock.updateCache).not.toHaveBeenCalledWith(
+                AuthCacheKey.WebAuthFlowState,
+                WebAuthState.Failed,
+            );
+
+            // The login page is gone, so the error has to come back in the popup
+            expect(actionPopupMock.open).toHaveBeenCalledTimes(1);
+
+            // The state has to be updated before the popup opens, otherwise the popup renders
+            // the loading screen instead of the error
+            expect(authCacheMock.updateCache).toHaveBeenLastCalledWith(
+                AuthCacheKey.WebAuthFlowState,
+                WebAuthState.FailedByUser,
+            );
+        });
+
+        it('should fail the flow before opening the popup', async () => {
+            await webAuth.handleAction(MOCK_APP_ID, WebAuthAction.Start);
+
+            let stateWhenPopupOpens: WebAuthState | undefined;
+            actionPopupMock.open.mockImplementationOnce(() => {
+                const [, value] = authCacheMock.updateCache.mock.calls.at(-1) ?? [];
+                stateWhenPopupOpens = value;
+                return Promise.resolve();
+            });
+
+            await browserSpy.tabs.onRemoved.emitEvent(MOCK_TAB_INFO.id);
+
+            expect(stateWhenPopupOpens).toBe(WebAuthState.FailedByUser);
         });
 
         it('should not try to close the tab if it was already removed', async () => {
@@ -1021,6 +1102,9 @@ describe('WebAuth', () => {
                 AuthCacheKey.WebAuthFlowState,
                 WebAuthState.FailedByUser,
             );
+
+            // The login page is gone, so the error has to be shown in the popup
+            expect(actionPopupMock.open).toHaveBeenCalledTimes(1);
         });
 
         it('should ignore if replaced tab is not auth tab', async () => {
@@ -1061,6 +1145,9 @@ describe('WebAuth', () => {
                 AuthCacheKey.WebAuthFlowState,
                 WebAuthState.Failed,
             );
+
+            // The login page was closed by the failure, so the error has to be shown in the popup
+            expect(actionPopupMock.open).toHaveBeenCalledTimes(1);
         });
 
         it('should not fail a new flow that starts while the previous flow is closing its tab', async () => {
@@ -1152,6 +1239,9 @@ describe('WebAuth', () => {
                 WebAuthState.Failed,
             );
             expect(tabsMock.closeTab).toHaveBeenCalledTimes(1);
+
+            // A stale failure is not a result of the active flow, so no popup
+            expect(actionPopupMock.open).toHaveBeenCalledTimes(0);
         });
 
         it('should not show error state when the auth host is not resolved', async () => {
@@ -1387,25 +1477,43 @@ describe('WebAuth', () => {
             expect(authMock.setAccessToken).toHaveBeenCalledTimes(1);
         });
 
-        it('should clear stale flow state if tab was closed while service worker was dead', async () => {
+        it('should fail the flow if tab was closed while service worker was dead', async () => {
             storageSessionGetMock.mockResolvedValueOnce({
                 webAuthFlowState: {
                     authState: 'stored-state',
-                    tabId: 999,
+                    tabId: MOCK_SECOND_TAB_ID,
                 },
             });
-            tabsGetMock.mockRejectedValueOnce(new Error('No tab with id: 999'));
+            tabsGetMock.mockRejectedValueOnce(new Error(`No tab with id: ${MOCK_SECOND_TAB_ID}`));
 
             const restoredWebAuth = createWebAuth();
-            await restoredWebAuth.handleAction(MOCK_APP_ID, WebAuthAction.Reopen);
+            await restoredWebAuth.waitForInit();
+
+            // The tab is gone, so the flow is failed without waiting for the removal event
+            expect(authCacheMock.updateCache).toHaveBeenCalledWith(
+                AuthCacheKey.WebAuthFlowState,
+                WebAuthState.FailedByUser,
+            );
+
+            // No popup here: the restore runs on every worker start, so it may fire on a wake-up
+            // unrelated to the login
+            expect(actionPopupMock.open).toHaveBeenCalledTimes(0);
 
             // Should remove stale flow state from the session storage
             expect(storageSessionRemoveMock).toHaveBeenCalledWith(WEB_AUTH_FLOW_STORAGE_KEY);
 
-            // Should not restore the flow state machine
-            expect(authCacheMock.updateCache).not.toHaveBeenCalledWith(
+            // The flow must not stay in progress, otherwise a new login is impossible
+            expect(authCacheMock.updateCache).not.toHaveBeenLastCalledWith(
                 AuthCacheKey.WebAuthFlowState,
                 WebAuthState.Loading,
+            );
+
+            // A delivered removal event opens the popup right away and keeps the failed state
+            await browserSpy.tabs.onRemoved.emitEvent(MOCK_SECOND_TAB_ID);
+            expect(actionPopupMock.open).toHaveBeenCalledTimes(1);
+            expect(authCacheMock.updateCache).toHaveBeenLastCalledWith(
+                AuthCacheKey.WebAuthFlowState,
+                WebAuthState.FailedByUser,
             );
         });
     });

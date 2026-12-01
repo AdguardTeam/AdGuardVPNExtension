@@ -14,6 +14,7 @@ import { exclusions } from '../exclusions';
 import { forwarder } from '../forwarder';
 import { rateModal } from '../rateModal';
 import { mobileEdgePromoService } from '../mobileEdgePromoService';
+import { desktopAppPromoService } from '../desktopAppPromo';
 import { type EndpointsInterface } from '../endpoints/Endpoints';
 import { type PermissionsCheckerInterface } from '../permissionsChecker/PermissionsChecker';
 import { type PermissionsErrorInterface } from '../permissionsChecker/permissionsError';
@@ -121,6 +122,8 @@ export class PopupData {
         const username = await this.credentials.getUsername();
         const shouldShowHintPopup = await hintPopup.shouldShowHintPopup();
         const shouldShowMobileEdgePromoBanner = await mobileEdgePromoService.shouldShowBanner();
+        const desktopAppPromoStatus = await desktopAppPromoService.getStatus();
+        const shouldShowDownloadAppDialog = await desktopAppPromoService.shouldShowDialog(isPremiumToken);
         const shouldShowRegionNotice = await vpnBlockedNotice.shouldShowRegionNotice();
         const marketingConsent = await this.credentials.getMarketingConsent();
         // Keep the same assignment snapshot semantics as GET_STARTUP_DATA.
@@ -161,6 +164,8 @@ export class PopupData {
             isVpnEnabledByUrl,
             shouldShowRateModal,
             shouldShowMobileEdgePromoBanner,
+            desktopAppPromoStatus,
+            shouldShowDownloadAppDialog,
             shouldShowRegionNotice,
             username,
             shouldShowHintPopup,

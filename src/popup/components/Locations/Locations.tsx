@@ -55,14 +55,14 @@ export const Locations = observer(() => {
     } = vpnStore;
 
     const handleLocationSelect = async (id: string): Promise<void> => {
-        await vpnStore.selectLocation(id);
-        uiStore.closeLocationsScreen();
+        const isLocationApplied = await vpnStore.selectLocation(id);
 
-        if (!settingsStore.isConnected
-            && !settingsStore.isConnectingRetrying
-            && !settingsStore.isConnectingIdle) {
-            await settingsStore.setProxyState(true);
+        // Keep the screen open when the background rejected the pick.
+        if (!isLocationApplied) {
+            return;
         }
+
+        uiStore.closeLocationsScreen();
     };
 
     const handleLocationSave = async (id: string): Promise<void> => {

@@ -7,8 +7,14 @@ import {
 } from 'vitest';
 
 import { messenger } from '../../../src/common/messenger';
-import { SETTINGS_IDS } from '../../../src/common/constants';
-import { SettingsStore } from '../../../src/options/stores/SettingsStore';
+import {
+    AppearanceTheme,
+    QuickConnectSetting,
+    SETTINGS_IDS,
+    SubscriptionType,
+} from '../../../src/common/constants';
+import { DEFAULT_PROFILE_ID } from '../../../src/common/profiles';
+import { SettingsStore, type OptionsData } from '../../../src/options/stores/SettingsStore';
 import { type RootStore } from '../../../src/options/stores/RootStore';
 
 vi.mock('../../../src/common/messenger', () => ({
@@ -78,5 +84,69 @@ describe('SettingsStore premium promo visibility', () => {
 
         expect(settingsStore.premiumFeatures).toBe(false);
         expect(messenger.setSetting).not.toHaveBeenCalled();
+    });
+});
+
+describe('SettingsStore options data', () => {
+    it('should apply the options data fields owned by the store', () => {
+        const locations = [{
+            id: 'location-1',
+            countryName: 'Germany',
+            cityName: 'Berlin',
+            countryCode: 'DE',
+            pingBonus: 0,
+            premiumOnly: false,
+            virtual: false,
+        }];
+
+        const optionsData: OptionsData = {
+            appVersion: '9.9.9',
+            username: 'user',
+            forwarderDomain: 'forwarder.example',
+            isPremiumFeaturesShow: false,
+            contextMenusEnabled: true,
+            helpUsImprove: true,
+            appearanceTheme: AppearanceTheme.Dark,
+            isPremiumToken: true,
+            isAuthenticated: true,
+            pageId: 'page-id',
+            subscriptionType: SubscriptionType.Yearly,
+            subscriptionTimeExpiresIso: '2027-01-01T00:00:00.000Z',
+            selectedLanguage: 'de',
+            locations,
+            profilesData: {
+                profilesState: {
+                    activeProfileId: DEFAULT_PROFILE_ID,
+                    profiles: [{
+                        id: DEFAULT_PROFILE_ID,
+                        name: '',
+                        settings: {
+                            selectedLocation: null,
+                            quickConnect: QuickConnectSetting.LastUsedLocation,
+                            handleWebRtcEnabled: false,
+                            selectedDnsServer: 'default',
+                            customDnsServers: [],
+                            geoSpoofingEnabled: false,
+                        },
+                    }],
+                },
+                profileExclusionsData: {},
+                switchingProfileId: null,
+            },
+        };
+
+        settingsStore.setOptionsData(optionsData);
+
+        expect(settingsStore.appVersion).toBe('9.9.9');
+        expect(settingsStore.currentUsername).toBe('user');
+        expect(settingsStore.forwarderDomain).toBe('forwarder.example');
+        expect(settingsStore.premiumFeatures).toBe(false);
+        expect(settingsStore.contextMenusEnabled).toBe(true);
+        expect(settingsStore.helpUsImprove).toBe(true);
+        expect(settingsStore.appearanceTheme).toBe(AppearanceTheme.Dark);
+        expect(settingsStore.subscriptionType).toBe(SubscriptionType.Yearly);
+        expect(settingsStore.subscriptionTimeExpiresIso).toBe('2027-01-01T00:00:00.000Z');
+        expect(settingsStore.selectedLanguage).toBe('de');
+        expect(settingsStore.locations).toEqual(locations);
     });
 });

@@ -19,9 +19,10 @@ import {
     type TelemetryScreenName,
 } from '../background/telemetry/telemetryEnums';
 import { type StatisticsByRange, type StatisticsRange } from '../background/statistics/statisticsTypes';
-import type { WebAuthAction } from '../background/auth/webAuthEnums';
+import type { WebAuthAction, WebAuthState } from '../background/auth/webAuthEnums';
 import { type FlagsStorageData } from '../background/flagsStorageData';
 
+import { GET_GEO_SPOOFING_POSITION_MESSAGE_TYPE, type GeoSpoofingResponse } from './geoSpoofing/types';
 import { type AvailableLocale, type LocalePreference } from './locale';
 import {
     type ExclusionsMap,
@@ -30,6 +31,7 @@ import {
     type ToggleServicesResult,
 } from './exclusionsConstants';
 import { type ProfileOperationResponse } from './profiles';
+import { type DownloadAppDialogAction } from './desktopAppPromo';
 import type { NotifierType } from './notifier';
 import { type NotifyListenersData } from './notifierEvents';
 
@@ -176,6 +178,9 @@ export enum MessageType {
     HIDE_RATE_MODAL_AFTER_RATE = 'hide.rate.modal.after.rate',
     HIDE_RATE_MODAL_AFTER_CANCEL = 'hide.rate.modal.after.cancel',
     HIDE_MOBILE_EDGE_PROMO_BANNER = 'hide.mobile.edge.promo.banner',
+    MARK_DOWNLOAD_APP_DIALOG_AS_DISMISSED = 'mark.download.app.dialog.as.dismissed',
+    DESKTOP_APP_PROMO_MENU_OPENED = 'desktop.app.promo.menu.opened',
+    DESKTOP_APP_PROMO_INDICATOR_HIDE = 'desktop.app.promo.indicator.hide',
     HANDLE_CUSTOM_DNS_LINK = 'handle.custom.dns.link',
     SET_DNS_SERVER = 'set.dns.server',
     ADD_CUSTOM_DNS_SERVER = 'add.custom.dns.server',
@@ -216,7 +221,9 @@ export enum MessageType {
     DELETE_PROFILE = 'delete.profile',
     SWITCH_PROFILE = 'switch.profile',
     SET_PROFILE_WEBRTC = 'set.profile.webrtc',
+    SET_PROFILE_GEO_SPOOFING = 'set.profile.geo.spoofing',
     SET_PROFILE_QUICK_CONNECT = 'set.profile.quick.connect',
+    GET_GEO_SPOOFING_POSITION = GET_GEO_SPOOFING_POSITION_MESSAGE_TYPE,
 }
 
 export const FLAGS_FIELDS = {
@@ -268,6 +275,24 @@ export enum SubscriptionType {
 }
 
 export const CUSTOM_DNS_ANCHOR_NAME = 'custom-dns';
+
+/**
+ * Query parameter names of a custom DNS request in the options page URL.
+ *
+ * The background writes them and the options page reads them, so they must not be duplicated as
+ * string literals on either side.
+ */
+export const CUSTOM_DNS_NAME_PARAMETER = 'name';
+
+/**
+ * Query parameter with the address of the requested DNS server.
+ */
+export const CUSTOM_DNS_ADDRESS_PARAMETER = 'address';
+
+/**
+ * Query parameter with the hostname of the website that requested the DNS server.
+ */
+export const CUSTOM_DNS_SOURCE_PARAMETER = 'source';
 
 export const ONE_SECOND_MS = 1000;
 export const ONE_MINUTE_MS = ONE_SECOND_MS * 60;
@@ -367,6 +392,13 @@ export type SetSelectedLocationMessage = {
         profileId: string;
         locationId: string;
         persistToProfile: boolean;
+
+        /**
+         * Whether an idle VPN should be connected after the location is applied.
+         * Set by the popup location pick only: a profile settings change must
+         * not start a stopped tunnel.
+         */
+        connectIfIdle: boolean;
     };
 };
 
@@ -564,6 +596,16 @@ export type SetProfileWebRtcMessage = {
     };
 };
 
+export type SetProfileGeoSpoofingMessage = {
+    type: MessageType.SET_PROFILE_GEO_SPOOFING;
+    data: {
+        profileId: string;
+        enabled: boolean;
+    };
+};
+
+export type GetGeoSpoofingPositionMessage = DefaultMessage<MessageType.GET_GEO_SPOOFING_POSITION>;
+
 export type CreateProfileMessage = {
     type: MessageType.CREATE_PROFILE;
     data: {
@@ -638,6 +680,21 @@ export type OpenForwarderUrlWithEmailMessage = {
     };
 };
 
+/**
+ * Message payload for telling the background that the user acted on the Download
+ * app dialog.
+ *
+ * The action is part of the payload because two outcomes of the same click are read
+ * differently: the dialog is dismissed by any action, while the menu promo indicator is
+ * suppressed only by the Download action.
+ */
+export type MarkDownloadAppDialogAsDismissedMessage = {
+    type: MessageType.MARK_DOWNLOAD_APP_DIALOG_AS_DISMISSED;
+    data: {
+        action: DownloadAppDialogAction;
+    };
+};
+
 export type SetFlagMessage = {
     type: MessageType.SET_FLAG;
     data: {
@@ -680,6 +737,13 @@ export type HandleCustomDnsLinkMessage = {
     data: {
         name: string | null;
         address: string | null;
+
+        /**
+         * Hostname of the page that requested adding the DNS server.
+         *
+         * Empty when the host cannot be determined.
+         */
+        source: string;
     };
 };
 
@@ -1010,6 +1074,18 @@ export interface MessageMap {
         message: DefaultMessage<MessageType.HIDE_MOBILE_EDGE_PROMO_BANNER>;
         response: void;
     };
+    [MessageType.MARK_DOWNLOAD_APP_DIALOG_AS_DISMISSED]: {
+        message: MarkDownloadAppDialogAsDismissedMessage;
+        response: void;
+    };
+    [MessageType.DESKTOP_APP_PROMO_MENU_OPENED]: {
+        message: DefaultMessage<MessageType.DESKTOP_APP_PROMO_MENU_OPENED>;
+        response: void;
+    };
+    [MessageType.DESKTOP_APP_PROMO_INDICATOR_HIDE]: {
+        message: DefaultMessage<MessageType.DESKTOP_APP_PROMO_INDICATOR_HIDE>;
+        response: void;
+    };
     [MessageType.GET_GENERAL_EXCLUSIONS]: {
         message: GetGeneralExclusionsMessage;
         response: string;
@@ -1092,7 +1168,7 @@ export interface MessageMap {
     };
     [MessageType.SEND_WEB_AUTH_ACTION]: {
         message: SendWebAuthActionMessage;
-        response: void;
+        response: WebAuthState;
     };
     [MessageType.NOTIFY_LISTENERS]: {
         message: NotifyListenersMessage;
@@ -1142,9 +1218,17 @@ export interface MessageMap {
         message: SetProfileWebRtcMessage;
         response: void;
     };
+    [MessageType.SET_PROFILE_GEO_SPOOFING]: {
+        message: SetProfileGeoSpoofingMessage;
+        response: void;
+    };
     [MessageType.SET_PROFILE_QUICK_CONNECT]: {
         message: SetProfileQuickConnectMessage;
         response: void;
+    };
+    [MessageType.GET_GEO_SPOOFING_POSITION]: {
+        message: GetGeoSpoofingPositionMessage;
+        response: GeoSpoofingResponse;
     };
 }
 

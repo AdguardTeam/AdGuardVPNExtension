@@ -87,4 +87,17 @@ describe('buildQueryString', () => {
         const result = buildQueryString(params);
         expect(result).toBe('?key1=value1&key2=value2#testAnchor');
     });
+
+    it('should keep an empty parameter value, which marks a custom DNS request as website-originated', () => {
+        const params = {
+            anchorName: 'custom-dns',
+            queryParams: {
+                name: 'AdGuard',
+                address: 'tls://dns.adguard.com',
+                source: '',
+            },
+        };
+        const result = buildQueryString(params);
+        expect(result).toBe('?name=AdGuard&address=tls%3A%2F%2Fdns.adguard.com&source=#custom-dns');
+    });
 });

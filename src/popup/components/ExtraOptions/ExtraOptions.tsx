@@ -27,16 +27,17 @@ export const ExtraOptions = observer(() => {
     );
 
     const {
-        isRateVisible,
-        hasDesktopAppForOs,
+        isDesktopAppPromoItemVisible,
+        isDesktopAppPromoIndicatorVisible,
         forwarderDomain,
         isAndroidBrowser,
+        hideDesktopAppPromoIndicator,
     } = settingsStore;
 
     /**
      * Whether to display the mobile Edge promo menu item — for desktop Edge only.
      */
-    const shouldShouldMobileEdgePromoMenuItem = !isAndroidBrowser
+    const shouldShowMobileEdgePromoMenuItem = !isAndroidBrowser
         && Prefs.isEdge();
 
     const openSettings = async (): Promise<void> => {
@@ -48,10 +49,6 @@ export const ExtraOptions = observer(() => {
         window.close();
     };
 
-    const handleFeedback = async (): Promise<void> => {
-        await navActions.openTab(getForwarderUrl(forwarderDomain, FORWARDER_URL_QUERIES.POPUP_FEEDBACK));
-    };
-
     /**
      * Handles the click on the mobile Edge promo menu item —
      * opens the mobile Edge promo modal
@@ -59,7 +56,7 @@ export const ExtraOptions = observer(() => {
      */
     const handleMobileEdgePromoClick = (): void => {
         telemetryStore.sendCustomEvent(
-            TelemetryActionName.MenuGetAndroidClick,
+            TelemetryActionName.EdgeGetAndroidExtClick,
             TelemetryScreenName.MenuScreen,
         );
         uiStore.openMobileEdgePromoModal();
@@ -74,20 +71,37 @@ export const ExtraOptions = observer(() => {
         await navActions.openTab(getForwarderUrl(forwarderDomain, FORWARDER_URL_QUERIES.OTHER_PRODUCTS));
     };
 
-    const openComparePage = (): void => {
+    /**
+     * Handles the click on the desktop app promo item.
+     *
+     * The indicator is dismissed before the tab is opened: opening a tab may close the
+     * popup and abort a message that is still in flight.
+     */
+    const openComparePage = async (): Promise<void> => {
         telemetryStore.sendCustomEvent(
             TelemetryActionName.WhyDesktopClick,
             TelemetryScreenName.MenuScreen,
         );
+
+        if (isDesktopAppPromoIndicatorVisible) {
+            await hideDesktopAppPromoIndicator();
+        }
+
         navActions.openTab(getForwarderUrl(forwarderDomain, FORWARDER_URL_QUERIES.COMPARE_PAGE));
     };
 
-    const renderOption = (key: string, handler: () => void, className: string | null = null): ReactElement => {
+    const renderOption = (
+        key: string,
+        handler: () => void,
+        className: string | null = null,
+        hasIndicator = false,
+    ): ReactElement => {
         return (
             <Option
                 text={reactTranslator.getMessage(key)}
                 handler={handler}
                 addClassName={className}
+                hasIndicator={hasIndicator}
             />
         );
     };
@@ -100,25 +114,28 @@ export const ExtraOptions = observer(() => {
             className="extra-options"
             overlayClassName="modal__overlay extra-options__overlay"
         >
-            {shouldShouldMobileEdgePromoMenuItem
-                && renderOption('popup_mobile_edge_promo_text', handleMobileEdgePromoClick)}
-
-            {renderOption('popup_settings_open_settings', openSettings)}
-
-            {renderOption('popup_settings_other_products', handleOtherProductsClick)}
-
-            {hasDesktopAppForOs
-                && renderOption(
-                    'popup_compare_button',
-                    openComparePage,
-                    'extra-options__item--compare extra-options__item--divided',
-                )}
+            {isDesktopAppPromoItemVisible && (
+                <>
+                    {renderOption(
+                        'popup_compare_button',
+                        openComparePage,
+                        'extra-options__item--compare',
+                        isDesktopAppPromoIndicatorVisible,
+                    )}
+                    <div className="extra-options__divider" />
+                </>
+            )}
 
             <StatsMenuItem />
 
-            {isRateVisible
-                ? <RatePopup />
-                : renderOption('popup_settings_feedback', handleFeedback, 'extra-options__item--divided')}
+            {renderOption('popup_settings_open_settings', openSettings)}
+
+            {shouldShowMobileEdgePromoMenuItem
+                && renderOption('popup_mobile_edge_promo_text', handleMobileEdgePromoClick)}
+
+            {renderOption('popup_settings_other_products', handleOtherProductsClick)}
+
+            <RatePopup />
         </Modal>
     );
 });

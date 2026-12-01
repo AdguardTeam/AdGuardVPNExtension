@@ -13,7 +13,7 @@ import { SETTINGS_IDS, QuickConnectSetting } from '../../../src/common/constants
 import { ExclusionsMode, ExclusionState } from '../../../src/common/exclusionsConstants';
 import { sleep } from '../../../src/common/helpers';
 
-const SCHEME_VERSION = '17';
+const SCHEME_VERSION = '18';
 
 vi.mock('../../../src/background/exclusions/services/ServicesManager', () => ({
     servicesManager: {
@@ -875,6 +875,72 @@ describe('SettingsService', () => {
             const newSettings = settingsService.migrateFrom16to17({ VERSION: '16' });
 
             expect(newSettings.VERSION).toBe('17');
+        });
+    });
+
+    describe('migrateFrom17to18', () => {
+        beforeEach(() => {
+            settingsService = new SettingsService(storage, defaults);
+        });
+
+        afterEach(async () => {
+            await settingsService.clearSettings();
+        });
+
+        it('adds geoSpoofingEnabled=false to every profile and bumps version', async () => {
+            const oldSettings = {
+                VERSION: '17',
+                [SETTINGS_IDS.PROFILES_STATE]: {
+                    activeProfileId: 'p1',
+                    profiles: [
+                        {
+                            id: 'p1',
+                            name: 'Default',
+                            settings: { handleWebRtcEnabled: true },
+                        },
+                        {
+                            id: 'p2',
+                            name: 'Work',
+                            settings: {},
+                        },
+                    ],
+                },
+            };
+
+            const newSettings = settingsService.migrateFrom17to18(oldSettings);
+
+            expect(newSettings.VERSION).toBe('18');
+            const { profiles } = newSettings[SETTINGS_IDS.PROFILES_STATE];
+            expect(profiles[0].settings.geoSpoofingEnabled).toBe(false);
+            expect(profiles[0].settings.handleWebRtcEnabled).toBe(true);
+            expect(profiles[1].settings.geoSpoofingEnabled).toBe(false);
+        });
+
+        it('keeps an existing boolean value (idempotent)', async () => {
+            const oldSettings = {
+                VERSION: '17',
+                [SETTINGS_IDS.PROFILES_STATE]: {
+                    activeProfileId: 'p1',
+                    profiles: [
+                        {
+                            id: 'p1',
+                            name: 'Default',
+                            settings: { geoSpoofingEnabled: true },
+                        },
+                    ],
+                },
+            };
+
+            const newSettings = settingsService.migrateFrom17to18(oldSettings);
+
+            expect(newSettings.VERSION).toBe('18');
+            expect(newSettings[SETTINGS_IDS.PROFILES_STATE].profiles[0].settings.geoSpoofingEnabled).toBe(true);
+        });
+
+        it('bumps VERSION to 18 when profilesState is missing', async () => {
+            const newSettings = settingsService.migrateFrom17to18({ VERSION: '17' });
+
+            expect(newSettings.VERSION).toBe('18');
         });
     });
 });

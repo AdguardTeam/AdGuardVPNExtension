@@ -21,6 +21,7 @@ import { PopupEvent } from '../../src/popup/components/App/popupAppMachineEnums'
 const makeStores = (overrides: {
     vpnStore?: Record<string, ReturnType<typeof vi.fn>>;
     settingsStore?: Record<string, ReturnType<typeof vi.fn>>;
+    uiStore?: Record<string, ReturnType<typeof vi.fn>>;
     telemetryStore?: Record<string, ReturnType<typeof vi.fn>>;
     authStore?: Record<string, ReturnType<typeof vi.fn>>;
     statsStore?: Record<string, ReturnType<typeof vi.fn>>;
@@ -43,6 +44,10 @@ const makeStores = (overrides: {
         setConnectivityState: vi.fn(),
         openServerErrorPopup: vi.fn(),
         refreshExclusionsState: vi.fn().mockResolvedValue(undefined),
+        setDesktopAppPromoStatus: vi.fn(),
+    },
+    uiStore: {
+        openDownloadAppDialog: vi.fn(),
     },
     telemetryStore: {
         setIsHelpUsImproveEnabled: vi.fn(),
@@ -218,6 +223,14 @@ describe('handlePopupNotifierMessage', () => {
         expect(profileChangeOrder).toBeLessThan(refreshOrder);
     });
 
+    it('opens the download app dialog on SHOW_DOWNLOAD_APP_MODAL', async () => {
+        const stores = makeStores();
+
+        await handlePopupNotifierMessage(message(notifier.types.SHOW_DOWNLOAD_APP_MODAL), stores, makeSend());
+
+        expect(stores.uiStore.openDownloadAppDialog).toHaveBeenCalledTimes(1);
+    });
+
     it('refreshes the exclusions state for the rollback profile on a failed switch', async () => {
         const stores = makeStores();
         const payload = { profileId: 'default', success: false };
@@ -230,5 +243,20 @@ describe('handlePopupNotifierMessage', () => {
 
         expect(stores.vpnStore.handleProfileChanged).toHaveBeenCalledWith(payload);
         expect(stores.settingsStore.refreshExclusionsState).toHaveBeenCalledWith('default');
+    });
+
+    it('routes DESKTOP_APP_PROMO_STATUS_UPDATED to the settings store', async () => {
+        const stores = makeStores();
+        const data = {
+            isIndicatorActive: true,
+        };
+
+        await handlePopupNotifierMessage(
+            message(notifier.types.DESKTOP_APP_PROMO_STATUS_UPDATED, data),
+            stores,
+            makeSend(),
+        );
+
+        expect(stores.settingsStore.setDesktopAppPromoStatus).toHaveBeenCalledWith(data);
     });
 });

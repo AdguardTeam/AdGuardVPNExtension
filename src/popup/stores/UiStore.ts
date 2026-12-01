@@ -1,4 +1,5 @@
 import { action, computed, observable } from 'mobx';
+import isNil from 'lodash/isNil';
 
 import { type ExperimentSlotValues } from '../../background/abTestManager/ABTestManager';
 import { messenger } from '../../common/messenger';
@@ -70,6 +71,13 @@ export class UiStore {
     @observable public isStreamingModalOpen: boolean = false;
 
     /**
+     * Flag for the download app dialog display. AG-60996.
+     *
+     * Init value is `false`.
+     */
+    @observable public shouldShowDownloadAppDialog: boolean = false;
+
+    /**
      * Cached A/B experiment variant assignments.
      */
     @observable private experimentVariants: ExperimentSlotValues = {};
@@ -126,6 +134,33 @@ export class UiStore {
     @action public setShouldShowRegionNotice = (value: boolean): void => {
         this.shouldShowRegionNotice = value;
     };
+
+    /**
+     * Whether another screen or dialog is rendered on top of the home screen.
+     *
+     * Reads what the popup renders above it: the menu, the promo offer dialog,
+     * the device limit screen, the switch-to-desktop dialog, the connection
+     * error dialog, the rate dialogs and the download app dialog.
+     */
+    @computed public get isHomeScreenCovered(): boolean {
+        const {
+            settingsStore,
+            vpnStore,
+            authStore,
+        } = this.rootStore;
+
+        const isDeviceLimitScreenRendered = vpnStore.tooManyDevicesConnected
+            && !isNil(vpnStore.maxDevicesAllowed);
+
+        return this.isOpenOptionsModal
+            || this.shouldShowLimitedOfferDetails
+            || isDeviceLimitScreenRendered
+            || this.isShownVpnBlockedErrorDetails
+            || settingsStore.showServerErrorPopup
+            || authStore.showRateModal
+            || authStore.showConfirmRateModal
+            || this.isDownloadAppDialogVisible;
+    }
 
     @action public openVpnBlockedErrorNotice = (): void => {
         this.isShownVpnBlockedErrorNotice = true;
@@ -197,6 +232,20 @@ export class UiStore {
     };
 
     /**
+     * Opens the download app dialog.
+     */
+    @action public openDownloadAppDialog = (): void => {
+        this.shouldShowDownloadAppDialog = true;
+    };
+
+    /**
+     * Closes the download app dialog.
+     */
+    @action public closeDownloadAppDialog = (): void => {
+        this.shouldShowDownloadAppDialog = false;
+    };
+
+    /**
      * Opens the streaming modal with the given platforms.
      *
      * @param platforms Array of streaming platform names.
@@ -243,6 +292,46 @@ export class UiStore {
     @action public setOnboardingGoalFromFlags(flagsStorageData: { [key: string]: boolean }): void {
         const matchedGoal = ONBOARDING_GOALS.find((goal) => flagsStorageData[ONBOARDING_GOAL_FLAG[goal]]);
         this.onboardingGoal = matchedGoal ?? null;
+    }
+
+    /**
+     * Whether a dialog owned by this store is open.
+     *
+     * Popup dialogs are not centralised, so every store that owns dialogs lists
+     * them here; {@link isAnyModalOpen} aggregates these getters.
+     */
+    @computed public get isModalOpen(): boolean {
+        return this.isOpenOptionsModal
+            || this.isShownVpnBlockedErrorDetails
+            || this.shouldShowLimitedOfferDetails
+            || this.shouldShowMobileEdgePromoModal
+            || this.isStreamingModalOpen;
+    }
+
+    /**
+     * Whether any popup dialog is open.
+     *
+     * Dialogs are owned by different stores, so each store exposes its own
+     * `isModalOpen` getter and this one only aggregates them: a new dialog is
+     * registered in the store that owns it, not here.
+     */
+    @computed public get isAnyModalOpen(): boolean {
+        const { settingsStore, authStore, vpnStore } = this.rootStore;
+
+        return this.isModalOpen
+            || settingsStore.isModalOpen
+            || authStore.isModalOpen
+            || vpnStore.isModalOpen;
+    }
+
+    /**
+     * Whether the download app dialog should be rendered right now.
+     *
+     * The dialog is never shown on top of another popup dialog: while any
+     * other dialog is open, the download app dialog waits.
+     */
+    @computed public get isDownloadAppDialogVisible(): boolean {
+        return this.shouldShowDownloadAppDialog && !this.isAnyModalOpen;
     }
 
     /**
