@@ -280,7 +280,7 @@ COPY --from=firefox-beta-build /out/artifacts/ /
 # never land in an image layer).
 # Uses adguard/extension-builder image which has go-webext pre-installed.
 # ============================================================================
-FROM adguard/extension-builder:22.22--0.4.1--0 AS firefox-beta-sign
+FROM adguard/extension-builder:22.23--0.4.1--0 AS firefox-beta-sign
 
 WORKDIR /sign
 
