@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `publish-release.yml`: workflow artifacts are named after the
   distribution path and the channel, for example `chrome-<channel>` and
   `chrome-standalone-<channel>`.
+- Changed the minimum required Node.js version to 22.23.5, up from 22.0.0, to
+  include the fix for the Brotli out-of-bounds write vulnerability
+  (CVE-2026-111497). `pnpm install` now fails with
+  `ERR_PNPM_UNSUPPORTED_ENGINE` outside `>=22.23.5 <24.0.0`.
 
 ### Deprecated
 

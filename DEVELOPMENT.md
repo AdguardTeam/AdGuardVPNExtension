@@ -10,13 +10,13 @@ Extension.
 
 | Tool | Version | Notes |
 |------|---------|-------|
-| [Node.js](https://nodejs.org/) | 22.x | Use [nvm](https://github.com/nvm-sh/nvm) to manage versions |
+| [Node.js](https://nodejs.org/) | 22.23.5 | Use [nvm](https://github.com/nvm-sh/nvm) to manage versions |
 | [pnpm](https://pnpm.io/) | 10.x | Package manager |
 | [Git](https://git-scm.com/) | Latest | Version control |
 
 > **Warning**: Node.js 24 is not supported. Node 24 introduced breaking changes
 > that affect test dependencies (`util.isRegExp` removal, `AbortSignal` changes).
-> Use Node 22.x until upstream dependencies are updated.
+> Use Node 22.23.5 until upstream dependencies are updated.
 
 > **Note**: Development is tested on macOS and Linux. Windows users should use
 > WSL or a virtual machine.
@@ -289,10 +289,10 @@ Test files are located in `tests/` and mirror the `src/` structure.
 
 **Problem**: Tests fail with errors about `util.isRegExp` or `AbortSignal`.
 
-**Solution**: Use Node.js 22.x. Check your version:
+**Solution**: Use Node.js 22.23.5. Check your version:
 
 ```bash
-node --version  # Should be v22.x.x
+node --version  # Should be v22.23.5
 ```
 
 If using nvm:

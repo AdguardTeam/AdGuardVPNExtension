@@ -11,7 +11,7 @@ AdGuard's VPN infrastructure.
 
 ## Technical Context
 
-- **Language**: TypeScript ~5.9, Node.js >=22.0.0 <24.0.0
+- **Language**: TypeScript ~5.9, Node.js >=22.23.5 <24.0.0
 - **Framework**: React 18 with MobX 5 for state management
 - **Bundler**: Rspack (Rust-based webpack alternative)
 - **Testing**: Vitest with jsdom environment

@@ -26,6 +26,7 @@ const EXCLUDED_PATHS = [
     '.github',
     '.husky',
     '.lintstagedrc.mjs',
+    '.npmrc',
     '.nvmrc',
     '.sdd',
     '.twosky.json',
