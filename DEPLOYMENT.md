@@ -3,8 +3,8 @@
 AdGuard VPN browser extension is deployed via GitHub Actions. There is no
 server infrastructure — deployment means publishing build artifacts
 (signed CRX/XPI/ZIP files) to static file servers, submitting to browser
-stores, and creating a GitHub Release draft on the public
-`AdguardTeam/AdGuardVPNExtension` mirror.
+stores, creating the private GitHub Release of record, and creating a
+GitHub Release draft on the public `AdguardTeam/AdGuardVPNExtension` mirror.
 
 > **Channel model:** Tags containing `-beta.N` (e.g. `v2.11.2-beta.1`) go
 > through the **beta** pipeline. Tags without a pre-release suffix
@@ -41,7 +41,8 @@ stores, and creating a GitHub Release draft on the public
 | **Chrome Web Store** | `chrome.zip` | beta, release |
 | **Firefox AMO** (listed) | `firefox.zip` + `source.zip` | release only |
 | **Edge Add-ons** | `edge.zip` | release only |
-| **GitHub Release** (`AdguardTeam/AdGuardVPNExtension`) | Channel build assets (draft) | beta, release |
+| **GitHub Release** (this repository) | Channel build assets, published automatically once the build succeeds (not gated by an approval) | beta, release |
+| **GitHub Release draft** (`AdguardTeam/AdGuardVPNExtension`) | Channel build assets (draft) | beta, release |
 | **Opera add-ons** | `opera.zip` from the `opera-<channel>` workflow artifact; manual upload (no store API) | release |
 
 Static uploads use the internal **deployer** service. Modules:
@@ -101,9 +102,11 @@ the build mounts CRX/AMO secrets).
    fetches the channel CRX certificate from Vault, builds
    `{beta|release}-build-output`.
 4. **Release approval** — the `approve-release` job waits in the
-   `release-approval` environment and deploys nothing. Steps 5–9 and the
-   static deploy of step 11 start only after it; see
-   [Release approvals](#release-approvals).
+   `release-approval` environment and starts no deploy. The release jobs start
+   from the same build and are not gated by this approval, so the private
+   release (step 10a) and the public draft (step 10) may already exist or still
+   be running. Steps 5–9 and the static deploy of step 11 start only after the
+   approval; see [Release approvals](#release-approvals).
 5. **Static Chrome** — `deploy-to-static.yml` →
    `vpn-webext-chrome-{beta|release}`.
 6. **Chrome Web Store** — `deploy-to-chrome-web-store.yml` (beta or
@@ -117,10 +120,19 @@ the build mounts CRX/AMO secrets).
 10. **GitHub Release draft** — `create-gh-release.yml` on
     `AdguardTeam/AdGuardVPNExtension` (Octopass). The draft waits for no
     approval.
+10a. **Private GitHub Release** — `create-gh-release.yml` in this
+    repository, the release of record, published automatically as soon as
+    the build succeeds (not a draft). It is deliberately not gated by
+    `approve-release` and does not wait for the store/static jobs; releases
+    are forward-only, so older versions are not backfilled. Rollback must
+    account for it (a published release cannot be un-published by the
+    reusable workflow).
 11. **Beta Firefox (isolated)** — Docker `firefox-beta-sign-output`
-    signs via `go-webext`, then static deploy
-    `vpn-webext-firefox-beta`, then attaches assets to the GitHub
-    Release draft.
+    signs via `go-webext`. The signed assets are attached to the private
+    release and the public GitHub Release draft (`gh-release-firefox`,
+    `create-release-firefox`) in parallel with the static deploy
+    `vpn-webext-firefox-beta`; only the static deploy waits for the
+    approval.
 12. **Slack** — `#adguard-extension-vcs`.
 13. **Publish the draft** — after the workflow completes, review the
     notes and assets in the `AdguardTeam/AdGuardVPNExtension` GitHub
@@ -136,8 +148,9 @@ approval rules:
 
 1. QA approves the built release in the `release-approval` environment.
    For an urgent hotfix the team lead approves instead of QA. The person
-   who started the run cannot approve it. Nothing is deployed at this
-   point.
+   who started the run cannot approve it. The release jobs are not gated by
+   this approval and may already exist or still be running; only the
+   store/static deploys are gated.
 2. The release manager approves the deploy environments. Each approval
    starts the deploy to that target, so the release manager chooses when
    to deploy and to which targets.
@@ -160,8 +173,8 @@ Names carry the distribution and the channel:
 | `firefox-standalone-<channel>` | Static deploy, module `vpn-webext-firefox-<channel>` |
 | `edge-release` | Edge Add-ons (`publish-edge`) |
 | `opera-<channel>` | A person, by manual download |
-| `release-assets-<channel>` | GitHub Release draft (`create-release`) |
-| `release-assets-firefox-beta` | GitHub Release draft (`create-release-firefox`) |
+| `release-assets-<channel>` | Private release (`gh-release`) and public draft (`create-release`) |
+| `release-assets-firefox-beta` | Private release (`gh-release-firefox`) and public draft (`create-release-firefox`) |
 | `tests-reports` | No automated consumer; a person reads the JUnit results in the Actions UI |
 
 The name describes the way of distribution, not the manifest version.
@@ -186,10 +199,14 @@ The name describes the way of distribution, not the manifest version.
   (job cap 180 minutes). A run that waits for an approval holds the next
   publish too.
 - A rejected `release-approval` fails the run before any deploy. The tag
-  already exists by then, and the GitHub Release draft may exist too.
+  already exists by then, and the private release may exist too: `gh-release`
+  runs after the build and is not gated by the approval.
 - The green “published” Slack message waits for the Firefox beta static
-  deploy + GitHub Release assets on beta tags; on release tags those
-  jobs are skipped.
+  deploy and the Firefox beta assets attached to the private release
+  (`gh-release-firefox`) and the public draft (`create-release-firefox`) on
+  beta tags; on release tags those beta-only jobs are skipped. The private
+  release (`gh-release`) and the public draft (`create-release`) gate the
+  message on both channels.
 
 ### Mirror
 
@@ -221,7 +238,8 @@ Release PR merged to master
         ├─ checks (lint, unit tests, locales, bundle size)
         ├─ build (Chrome CRX/ZIP + Edge/Opera [+ Firefox zip + source on release])
         ├─ create-gh-release.yml (draft, no approval)
-        ├─ approve-release (QA approves the build, nothing is deployed)
+        ├─ gh-release (private release of record, no approval)
+        ├─ approve-release (QA approves the build; release jobs are not gated)
         │     └─ then one release manager approval per target:
         │           ├─ static chrome (+ static firefox on release)
         │           ├─ Chrome Web Store
@@ -310,8 +328,8 @@ Used via the shared reusable workflows (see the `publish-*` jobs in
 release AMO), `edge-addons-deployer`, and the Chrome Web Store deployer.
 
 The public GitHub Release uses Octopass (`id-token: write`) against
-`AdguardTeam/AdGuardVPNExtension`, not `GITHUB_TOKEN` on this private
-repo.
+`AdguardTeam/AdGuardVPNExtension`, not `GITHUB_TOKEN` on this private repo.
+The private release uses `GITHUB_TOKEN` with `contents: write`.
 
 ### Repository variables (API endpoints)
 

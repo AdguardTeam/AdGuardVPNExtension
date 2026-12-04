@@ -4,11 +4,11 @@ name: Publish release
 # CRX/ZIP + Edge/Opera zips + update.xml; release adds the Firefox zip and
 # the AMO source archive. Deploys static builds to static.adtidy.net,
 # submits store listings (Chrome Web Store on both channels; AMO + Edge
-# Add-ons on release), and creates a GitHub Release draft on the
-# public mirror.
+# Add-ons on release), creates the private GitHub Release of record, and
+# creates a GitHub Release draft on the public mirror.
 # Deploys wait for two approvals: QA approves the built release, then the
-# release manager starts each deploy. The GitHub Release draft waits for
-# neither.
+# release manager starts each deploy. The private release and the GitHub
+# Release draft wait for neither.
 # Firefox beta is signed via AMO (go-webext) in a separate job that may take
 # a long time; Chrome/CWS/GitHub Release are never blocked by it.
 # Beta tags (e.g. v1.2.0-beta.1) deploy to the beta channel. Tags stay
@@ -685,6 +685,23 @@ jobs:
       contents: read
       id-token: write
 
+  gh-release:
+    # Creates the GitHub Release in this private repository (the release of
+    # record) with the same tag, changelog, and channel assets as the public
+    # mirror draft. Published (not a draft) and not gated: the draft keeps the
+    # review flow. Forward-only: enabled from the next release on.
+    needs: [tag, build]
+    uses: AdGuardSoftwareLimited/actions/.github/workflows/create-gh-release.yml@master
+    with:
+      team: extensions
+      tag_name: ${{ needs.tag.outputs.tag }}
+      body: ${{ needs.tag.outputs.changelog }}
+      artifact_name: release-assets-${{ needs.build.outputs.channel }}
+      prerelease: ${{ needs.build.outputs.channel == 'beta' }}
+    # `contents: write` — create the release (and download the run artifact)
+    permissions:
+      contents: write
+
   create-release:
     # GitHub Release draft on the public mirror (Octopass), not this private
     # repo. It waits for neither approval: a draft is not public, and
@@ -722,11 +739,26 @@ jobs:
       contents: write
       id-token: write
 
+  gh-release-firefox:
+    # Attaches the signed Firefox beta assets to the private release (same
+    # tag), mirroring create-release-firefox for the public draft.
+    needs: [tag, gh-release, build-firefox-beta]
+    uses: AdGuardSoftwareLimited/actions/.github/workflows/create-gh-release.yml@master
+    with:
+      team: extensions
+      tag_name: ${{ needs.tag.outputs.tag }}
+      body: ${{ needs.tag.outputs.changelog }}
+      artifact_name: release-assets-firefox-beta
+      prerelease: true
+    permissions:
+      contents: write
+
   notify-success:
     name: Notify (success)
     needs:
       - tag
       - build
+      - gh-release
       - create-release
       - publish-chrome-webstore
       - deploy-static-chrome
@@ -736,10 +768,12 @@ jobs:
       - build-firefox-beta
       - deploy-static-firefox-beta
       - create-release-firefox
+      - gh-release-firefox
     if: >-
       always() &&
       needs.tag.result == 'success' &&
       needs.build.result == 'success' &&
+      needs.gh-release.result == 'success' &&
       needs.create-release.result == 'success' &&
       needs.publish-chrome-webstore.result == 'success' &&
       needs.deploy-static-chrome.result == 'success' &&
@@ -754,7 +788,9 @@ jobs:
       (needs.deploy-static-firefox-beta.result == 'success' ||
        needs.deploy-static-firefox-beta.result == 'skipped') &&
       (needs.create-release-firefox.result == 'success' ||
-       needs.create-release-firefox.result == 'skipped')
+       needs.create-release-firefox.result == 'skipped') &&
+      (needs.gh-release-firefox.result == 'success' ||
+       needs.gh-release-firefox.result == 'skipped')
     runs-on: team-extensions
     timeout-minutes: 5
     # Least privilege — this job only posts a Slack message.
@@ -780,6 +816,7 @@ jobs:
       - tag
       - build
       - approve-release
+      - gh-release
       - create-release
       - publish-chrome-webstore
       - deploy-static-chrome
@@ -791,6 +828,7 @@ jobs:
     if: >-
       always() && needs.tag.result == 'success' && (
         needs.build.result != 'success' ||
+        needs.gh-release.result != 'success' ||
         needs.create-release.result != 'success' ||
         needs.publish-chrome-webstore.result != 'success' ||
         needs.deploy-static-chrome.result != 'success' ||
@@ -820,6 +858,7 @@ jobs:
             static-firefox: ${{ needs.deploy-static-firefox-release.result }},
             amo: ${{ needs.publish-amo.result }},
             edge: ${{ needs.publish-edge.result }},
+            private release: ${{ needs.gh-release.result }},
             release: ${{ needs.create-release.result }}) —
             <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|run>
           color: danger
@@ -856,12 +895,13 @@ jobs:
 
   notify-firefox-beta-success:
     name: Notify Firefox beta (success)
-    needs: [tag, build-firefox-beta, deploy-static-firefox-beta, create-release-firefox]
+    needs: [tag, build-firefox-beta, deploy-static-firefox-beta, create-release-firefox, gh-release-firefox]
     if: >-
       always() && needs.tag.result == 'success' &&
       needs.build-firefox-beta.result == 'success' &&
       needs.deploy-static-firefox-beta.result == 'success' &&
-      needs.create-release-firefox.result == 'success'
+      needs.create-release-firefox.result == 'success' &&
+      needs.gh-release-firefox.result == 'success'
     runs-on: team-extensions
     timeout-minutes: 5
     # Least privilege — this job only posts a Slack message.
@@ -880,7 +920,7 @@ jobs:
 
   notify-firefox-beta-failure:
     name: Notify Firefox beta (failure)
-    needs: [tag, build-firefox-beta, approve-release, deploy-static-firefox-beta, create-release-firefox]
+    needs: [tag, build-firefox-beta, approve-release, deploy-static-firefox-beta, create-release-firefox, gh-release-firefox]
     # `tag` must succeed so we have a version to report; on release tags the
     # Firefox beta chain is skipped legitimately. Without the release
     # approval the static deploy is skipped on purpose: notify-failure
@@ -890,6 +930,7 @@ jobs:
       needs.build-firefox-beta.result != 'skipped' && (
         needs.build-firefox-beta.result != 'success' ||
         needs.create-release-firefox.result != 'success' ||
+        needs.gh-release-firefox.result != 'success' ||
         (needs.approve-release.result == 'success' &&
          needs.deploy-static-firefox-beta.result != 'success')
       )
@@ -908,7 +949,8 @@ jobs:
             Firefox beta signing incomplete
             (build-ff: ${{ needs.build-firefox-beta.result }},
             deploy-ff: ${{ needs.deploy-static-firefox-beta.result }},
-            gh-release-ff: ${{ needs.create-release-firefox.result }}).
+            private release ff: ${{ needs.gh-release-firefox.result }},
+            public draft ff: ${{ needs.create-release-firefox.result }}).
             AMO may still be processing. Re-run failed jobs later —
             <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|run>
           color: warning
