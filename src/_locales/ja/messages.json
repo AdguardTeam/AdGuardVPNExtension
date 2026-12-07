@@ -643,14 +643,8 @@
     "settings_profiles_delete_modal_title": {
         "message": "プロファイル「%profile_name% 」を削除しますか？"
     },
-    "settings_profiles_delete_modal_description": {
-        "message": "このプロファイルの設定（ロケーション、WebRTC、DNSサーバー、ウェブサイト除外リスト）は削除されます。"
-    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN は「デフォルト」プロファイルに切り替わります。"
-    },
-    "settings_profiles_delete_modal_description_active": {
-        "message": "「%profile_name%」プロファイルの設定（ロケーション、WebRTC、DNSサーバー、ウェブサイト除外リスト）は削除されます。"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "削除する"
@@ -1343,6 +1337,9 @@
     },
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "今後、この通知を表示しない"
+    },
+    "popup_download_app_modal_download_btn": {
+        "message": "ダウンロード"
     },
     "popup_stats": {
         "message": "統計"

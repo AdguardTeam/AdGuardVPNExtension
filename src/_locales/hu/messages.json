@@ -643,14 +643,8 @@
     "settings_profiles_delete_modal_title": {
         "message": "%profile_name% profil törlése?"
     },
-    "settings_profiles_delete_modal_description": {
-        "message": "A profil beállításai a helyhez, WebRTC, DNS szerverhez és weboldal kizárásokhoz törlésre kerülnek"
-    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "Az AdGuard VPN a Alapértelmezett profilra vált"
-    },
-    "settings_profiles_delete_modal_description_active": {
-        "message": "A(z) %profile_name% profil beállításai a helyhez, WebRTC, DNS szerverhez és weboldal kizárásokhoz törlésre kerülnek"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Törlés"
@@ -1343,6 +1337,9 @@
     },
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Ne jelenjen meg többé"
+    },
+    "popup_download_app_modal_download_btn": {
+        "message": "Letöltés"
     },
     "popup_stats": {
         "message": "Statisztika"

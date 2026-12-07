@@ -177,7 +177,7 @@
         "description": "Do not remove or translate %count% — it is replaced with a number at runtime. Provide all plural forms divided by |"
     },
     "settings_unlimited_promo_upgrade_button": {
-        "message": "Aktualizovat"
+        "message": "Upgradovat"
     },
     "referral_get_free_traffic": {
         "message": "Získejte GB zdarma!"
@@ -643,14 +643,8 @@
     "settings_profiles_delete_modal_title": {
         "message": "Smazat profil %profile_name%?"
     },
-    "settings_profiles_delete_modal_description": {
-        "message": "Nastavení profilu pro umístění, WebRTC, DNS server a výjimky webových stránek bude smazáno"
-    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN se přepne na výchozí profil"
-    },
-    "settings_profiles_delete_modal_description_active": {
-        "message": "Nastavení profilu %profile_name% pro umístění, WebRTC, DNS server a výjimky webových stránek bude smazáno"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Vymazat"
@@ -837,7 +831,7 @@
         "message": "Dosáhli jste volného datového limitu a AdGuard VPN pracuje pomalu"
     },
     "popup_traffic_limit_exceeded_cta_btn": {
-        "message": "Aktualizovat"
+        "message": "Upgradovat"
     },
     "popup_paywall_b_title": {
         "message": "Dosažen datový limit — obsah se načítá déle"
@@ -884,7 +878,7 @@
         "description": "Table row. Keep the text short or it won't fit the container. Wrapping is fine."
     },
     "popup_paywall_b_btn_upgrade": {
-        "message": "Aktualizovat"
+        "message": "Upgradovat"
     },
     "popup_paywall_b_btn_maybe_later": {
         "message": "Možná později"
@@ -1194,7 +1188,7 @@
         "message": "Připojte všechna svá zařízení k AdGuard VPN najednou — nebo chraňte celou rodinu!"
     },
     "popup_upgrade_screen_upgrade_button": {
-        "message": "Aktualizovat"
+        "message": "Upgradovat"
     },
     "popup_upgrade_screen_continue_free": {
         "message": "Pokračovat bezplatně"
@@ -1321,7 +1315,7 @@
         "message": "Chcete-li používat VPN na tomto zařízení, odpojte jiné zařízení"
     },
     "popup_connections_limit_description_cta_button_free": {
-        "message": "Aktualizovat"
+        "message": "Upgradovat"
     },
     "popup_connections_limit_description_cta_button_premium": {
         "message": "Zjistit více"
@@ -1343,6 +1337,9 @@
     },
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Znovu nezobrazovat"
+    },
+    "popup_download_app_modal_download_btn": {
+        "message": "Stáhnout"
     },
     "popup_stats": {
         "message": "Statistiky"

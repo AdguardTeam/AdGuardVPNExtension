@@ -643,14 +643,8 @@
     "settings_profiles_delete_modal_title": {
         "message": "Slette %profile_name%-profilen?"
     },
-    "settings_profiles_delete_modal_description": {
-        "message": "Profilinnstillingene for lokasjon, WebRTC, DNS server og ekskluderinger for nettsteder vil bli slettet"
-    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN vil bytte til Default profilen"
-    },
-    "settings_profiles_delete_modal_description_active": {
-        "message": "%profile_name%-profilinnstillingene for lokasjon, WebRTC, DNS server og ekskluderinger for nettsteder vil bli slettet"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Slett"
@@ -1343,6 +1337,9 @@
     },
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Ikke vis dette igjen"
+    },
+    "popup_download_app_modal_download_btn": {
+        "message": "Last ned"
     },
     "popup_stats": {
         "message": "Statistikk"

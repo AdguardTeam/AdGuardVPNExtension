@@ -177,7 +177,7 @@
         "description": "Do not remove or translate %count% — it is replaced with a number at runtime. Provide all plural forms divided by |"
     },
     "settings_unlimited_promo_upgrade_button": {
-        "message": "Mise à niveau "
+        "message": "Mise à niveau"
     },
     "referral_get_free_traffic": {
         "message": "Obtenez des Go gratuits !"
@@ -281,6 +281,12 @@
     "settings_webrtc_warning": {
         "message": "Certaines applications de messagerie, plateformes de streaming ou jeux pourraient ne plus fonctionner correctement"
     },
+    "settings_geo_spoofing_label": {
+        "message": "Masquer l’emplacement précis"
+    },
+    "settings_geo_spoofing_desc": {
+        "message": "Lorsque vous autorisez un site web à accéder à votre position, il obtient celle du serveur VPN au lieu de votre position réelle. Rechargez les onglets ouverts pour que la modification soit prise en compte"
+    },
     "settings_context_menus_title": {
         "message": "Afficher AdGuard VPN dans le menu contextuel du navigateur"
     },
@@ -357,6 +363,15 @@
     },
     "settings_dns_add_custom_server_info": {
         "message": "Fournisseurs DNS connus"
+    },
+    "settings_dns_add_custom_server_requested_by_hostname": {
+        "message": "<b>%hostname%</b> souhaite ajouter ce serveur DNS. Son enregistrement remplacera votre serveur DNS actuel. Continuez uniquement si vous faites confiance au site web"
+    },
+    "settings_dns_add_custom_server_requested_by_website": {
+        "message": "Un site web a demandé d’ajouter ce serveur DNS. Ne l’ajoutez que si vous faites confiance au site d’où vous venez."
+    },
+    "settings_dns_add_custom_server_requested_address": {
+        "message": "<b>Adresse demandée :</b> %address%"
     },
     "settings_dns_add_custom_server_name": {
         "message": "Nom du serveur"
@@ -643,14 +658,14 @@
     "settings_profiles_delete_modal_title": {
         "message": "Supprimer le profil %profile_name% ?"
     },
-    "settings_profiles_delete_modal_description": {
-        "message": "Les paramètres de profil pour l’emplacement, WebRTC, le serveur DNS et les exclusions de sites Web seront supprimés"
+    "settings_profiles_delete_modal_description_settings": {
+        "message": "Les paramètres de profil pour l’emplacement, cacher votre emplacement précis, WebRTC, le serveur DNS et les exclusions de sites Web seront supprimés"
     },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN passera au profil par défaut"
     },
-    "settings_profiles_delete_modal_description_active": {
-        "message": "Les paramètres du profil %profile_name% concernant les emplacements, WebRTC, les serveurs DNS et les exclusions de sites Web seront supprimés"
+    "settings_profiles_delete_modal_description_settings_active": {
+        "message": "Les paramètres du profil %profile_name% concernant les emplacements, cacher votre emplacement précis, WebRTC, les serveurs DNS et les exclusions de sites Web seront supprimés"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Supprimer"
@@ -837,7 +852,7 @@
         "message": "Vous avez dépassé la limite des données gratuites et AdGuard VPN fonctionne lentement"
     },
     "popup_traffic_limit_exceeded_cta_btn": {
-        "message": "Mise à niveau "
+        "message": "Mise à niveau"
     },
     "popup_paywall_b_title": {
         "message": "Limite de données atteinte — le contenu se charge plus longtemps"
@@ -884,7 +899,7 @@
         "description": "Table row. Keep the text short or it won't fit the container. Wrapping is fine."
     },
     "popup_paywall_b_btn_upgrade": {
-        "message": "Mise à niveau "
+        "message": "Mise à niveau"
     },
     "popup_paywall_b_btn_maybe_later": {
         "message": "Peut-être plus tard"
@@ -1194,7 +1209,7 @@
         "message": "Connectez tous vos dispositifs à AdGuard VPN en même temps — ou protégez toute la famille !"
     },
     "popup_upgrade_screen_upgrade_button": {
-        "message": "Mise à niveau "
+        "message": "Mise à niveau"
     },
     "popup_upgrade_screen_continue_free": {
         "message": "Continuer gratuitement"
@@ -1321,7 +1336,7 @@
         "message": "Pour utiliser le VPN sur celui-ci, déconnectez un autre appareil"
     },
     "popup_connections_limit_description_cta_button_free": {
-        "message": "Mise à niveau "
+        "message": "Mise à niveau"
     },
     "popup_connections_limit_description_cta_button_premium": {
         "message": "En savoir plus"
@@ -1343,6 +1358,18 @@
     },
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Ne plus afficher à nouveau"
+    },
+    "popup_download_app_modal_title": {
+        "message": "Obtenez AdGuard VPN pour votre ordinateur"
+    },
+    "popup_download_app_modal_description": {
+        "message": "Il protège le trafic Internet dans toutes les applications, pas seulement dans ce navigateur"
+    },
+    "popup_download_app_modal_download_btn": {
+        "message": "Téléchargement"
+    },
+    "popup_download_app_modal_why_desktop_app_link": {
+        "message": "Pourquoi acheter l’application de bureau ?"
     },
     "popup_stats": {
         "message": "Statistiques"

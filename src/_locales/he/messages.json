@@ -643,14 +643,8 @@
     "settings_profiles_delete_modal_title": {
         "message": "למחוק את הפרופיל %profile_name%?"
     },
-    "settings_profiles_delete_modal_description": {
-        "message": "הגדרות הפרופיל של מיקום, WebRTC, שרת DNS ואתרי אינטרנט יימחקו"
-    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "ה-AdGuard VPN יעבור לפרופיל ברירת המחדל"
-    },
-    "settings_profiles_delete_modal_description_active": {
-        "message": "הגדרות הפרופיל של %profile_name% הנוגעות למיקום, WebRTC, שרת DNS והחרגות אתרים יימחקו"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "מחק"
@@ -1343,6 +1337,9 @@
     },
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "אל תראה את זה שוב"
+    },
+    "popup_download_app_modal_download_btn": {
+        "message": "הורד"
     },
     "popup_stats": {
         "message": "סטטיסטיקות"

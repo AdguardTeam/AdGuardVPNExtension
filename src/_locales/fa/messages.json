@@ -643,14 +643,8 @@
     "settings_profiles_delete_modal_title": {
         "message": "حذف نمایه %profile_name%؟"
     },
-    "settings_profiles_delete_modal_description": {
-        "message": "تنظیمات پروفایل برای موقعیت مکانی، WebRTC، سرور DNS و استثناهای وب سایت حذف خواهد شد"
-    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN به نمایه پیش‌فرض تغییر خواهد کرد"
-    },
-    "settings_profiles_delete_modal_description_active": {
-        "message": "این %profile_name% تنظیمات پروفایل برای موقعیت مکانی، WebRTC، سرور DNS و استثناهای وب سایت حذف خواهد شد"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "حذف"
@@ -1343,6 +1337,9 @@
     },
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "اینو دیگه نشون نده"
+    },
+    "popup_download_app_modal_download_btn": {
+        "message": "دانلود"
     },
     "popup_stats": {
         "message": "آمار"

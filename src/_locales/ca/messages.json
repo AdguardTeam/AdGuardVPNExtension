@@ -643,14 +643,8 @@
     "settings_profiles_delete_modal_title": {
         "message": "Eliminar el perfil %profile_name%?"
     },
-    "settings_profiles_delete_modal_description": {
-        "message": "La configuració del perfil per a la ubicació, WebRTC, el servidor DNS i les exclusions de llocs web s'eliminarà"
-    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN canviarà al perfil per defecte"
-    },
-    "settings_profiles_delete_modal_description_active": {
-        "message": "La configuració del perfil %profile_name% per a la ubicació, WebRTC, el servidor DNS i les exclusions de llocs web s'eliminarà"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Esborra"

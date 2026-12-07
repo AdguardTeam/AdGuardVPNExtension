@@ -643,14 +643,8 @@
     "settings_profiles_delete_modal_title": {
         "message": "¿Eliminar el perfil %profile_name%?"
     },
-    "settings_profiles_delete_modal_description": {
-        "message": "La configuración del perfil para la ubicación, WebRTC, el servidor DNS y las exclusiones de sitios web se eliminará"
-    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN cambiará al perfil predeterminado"
-    },
-    "settings_profiles_delete_modal_description_active": {
-        "message": "La configuración del perfil %profile_name% para ubicación, WebRTC, servidor DNS y exclusiones de sitios web se eliminará"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Eliminar"
@@ -1343,6 +1337,9 @@
     },
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "No vuelvas a mostrarlo"
+    },
+    "popup_download_app_modal_download_btn": {
+        "message": "Descargar"
     },
     "popup_stats": {
         "message": "Estadísticas"

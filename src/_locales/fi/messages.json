@@ -643,14 +643,8 @@
     "settings_profiles_delete_modal_title": {
         "message": "Poista %profile_name% profiili?"
     },
-    "settings_profiles_delete_modal_description": {
-        "message": "Profiiliasetukset sijainnille, WebRTC:lle, DNS-palvelimelle ja verkkosivustojen poissulkemisille poistetaan"
-    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN vaihtaa oletusprofiiliin"
-    },
-    "settings_profiles_delete_modal_description_active": {
-        "message": "Profiiliasetukset %profile_name% sijainnille, WebRTC:lle, DNS-palvelimelle ja verkkosivustojen poissulkemisille poistetaan"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Poista"
@@ -1343,6 +1337,9 @@
     },
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Älä näytä uudelleen"
+    },
+    "popup_download_app_modal_download_btn": {
+        "message": "Lataa"
     },
     "popup_stats": {
         "message": "Tilastot"

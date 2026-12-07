@@ -177,7 +177,7 @@
         "description": "Do not remove or translate %count% — it is replaced with a number at runtime. Provide all plural forms divided by |"
     },
     "settings_unlimited_promo_upgrade_button": {
-        "message": "Покращити"
+        "message": "Придбати"
     },
     "referral_get_free_traffic": {
         "message": "Отримайте безплатний VPN-трафік!"
@@ -643,14 +643,8 @@
     "settings_profiles_delete_modal_title": {
         "message": "Видалити профіль %profile_name%?"
     },
-    "settings_profiles_delete_modal_description": {
-        "message": "Налаштування профілю для локації, WebRTC, DNS-сервера та виключень вебсайтів буде видалено"
-    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN перейде на профіль за замовчуванням"
-    },
-    "settings_profiles_delete_modal_description_active": {
-        "message": "Налаштування профілю %profile_name% для місцезнаходження, WebRTC, DNS-сервера та винятків вебсайтів буде видалено"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Видалити"
@@ -837,7 +831,7 @@
         "message": "Ви досягли обмеження безплатного обсягу даних, тому AdGuard VPN працює повільніше"
     },
     "popup_traffic_limit_exceeded_cta_btn": {
-        "message": "Покращити"
+        "message": "Придбати"
     },
     "popup_paywall_b_title": {
         "message": "Досягнуто ліміту даних — вміст завантажується довше"
@@ -884,7 +878,7 @@
         "description": "Table row. Keep the text short or it won't fit the container. Wrapping is fine."
     },
     "popup_paywall_b_btn_upgrade": {
-        "message": "Покращити"
+        "message": "Придбати"
     },
     "popup_paywall_b_btn_maybe_later": {
         "message": "Можливо, пізніше"
@@ -1050,7 +1044,7 @@
         "message": "Щоб обійти цензуру"
     },
     "popup_onboarding_choice_other": {
-        "message": "Інші"
+        "message": "Інше"
     },
     "popup_onboarding_privacy_1_title": {
         "message": "AdGuard VPN шифрує ваш трафік"
@@ -1194,7 +1188,7 @@
         "message": "Підʼєднайте усі свої пристрої до AdGuard VPN одночасно — захистіть всю родину!"
     },
     "popup_upgrade_screen_upgrade_button": {
-        "message": "Покращити"
+        "message": "Придбати"
     },
     "popup_upgrade_screen_continue_free": {
         "message": "Продовжити безплатно"
@@ -1321,7 +1315,7 @@
         "message": "Щоб використовувати VPN на цьому своєму пристрої, відʼєднайте інший"
     },
     "popup_connections_limit_description_cta_button_free": {
-        "message": "Покращити"
+        "message": "Придбати"
     },
     "popup_connections_limit_description_cta_button_premium": {
         "message": "Докладніше"
@@ -1343,6 +1337,9 @@
     },
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Не показувати знову"
+    },
+    "popup_download_app_modal_download_btn": {
+        "message": "Завантажити"
     },
     "popup_stats": {
         "message": "Статистика"

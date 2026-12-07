@@ -643,14 +643,8 @@
     "settings_profiles_delete_modal_title": {
         "message": "Ջնջե՞լ %profile_name% պրոֆիլը:"
     },
-    "settings_profiles_delete_modal_description": {
-        "message": "Պրոֆիլի տեղադրվածները տեղանքի, WebRTC, DNS սերվերի և կայքերի բացառումների համար կջնջվեն"
-    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN-ը կանցնի Լռելյայն պրոֆիլին"
-    },
-    "settings_profiles_delete_modal_description_active": {
-        "message": "%profile_name% պրոֆիլի տեղադրվածները տեղանքի, WebRTC, DNS սերվերի և կայքերի բացառումների համար կջնջվեն"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Ջնջել"

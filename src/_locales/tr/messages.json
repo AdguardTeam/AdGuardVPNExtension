@@ -281,6 +281,12 @@
     "settings_webrtc_warning": {
         "message": "Bazı mesajlaşma uygulamaları, canlı yayın akışı platformları veya oyunlar düzgün çalışmayabilir"
     },
+    "settings_geo_spoofing_label": {
+        "message": "Tam konumu gizle"
+    },
+    "settings_geo_spoofing_desc": {
+        "message": "Bir sitenin konumunuza erişmesine izin verdiğinizde, gerçek konumunuz yerine VPN sunucusunun konumunu alır. Değişikliğin etkili olması için açık sekmeleri yeniden yükleyin"
+    },
     "settings_context_menus_title": {
         "message": "Tarayıcının sağ tık menüsünde AdGuard VPN'i göster"
     },
@@ -357,6 +363,12 @@
     },
     "settings_dns_add_custom_server_info": {
         "message": "Bilinen DNS sağlayıcıları"
+    },
+    "settings_dns_add_custom_server_requested_by_website": {
+        "message": "Bir site bu DNS sunucusunu eklemenizi istedi. Yalnızca geldiğiniz siteye güveniyorsanız ekleyin."
+    },
+    "settings_dns_add_custom_server_requested_address": {
+        "message": "<b>İstenen adres:</b> %address%"
     },
     "settings_dns_add_custom_server_name": {
         "message": "Sunucu adı"
@@ -643,14 +655,11 @@
     "settings_profiles_delete_modal_title": {
         "message": "%profile_name% profil silinsin mi?"
     },
-    "settings_profiles_delete_modal_description": {
-        "message": "Konum, WebRTC, DNS sunucusu ve site istisnaları için profil ayarları silinecektir"
+    "settings_profiles_delete_modal_description_settings": {
+        "message": "Konum, tam konumunuzu gizleme, WebRTC, DNS sunucusu ve site istisnaları için profil ayarları silinecektir"
     },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN, Varsayılan profile geçecektir"
-    },
-    "settings_profiles_delete_modal_description_active": {
-        "message": "%profile_name% profiline ait konum, WebRTC, DNS sunucusu ve site istisna ayarları silinecektir"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Sil"
@@ -1343,6 +1352,18 @@
     },
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Bunu tekrar gösterme"
+    },
+    "popup_download_app_modal_title": {
+        "message": "Bilgisayarın için AdGuard VPN'i edin"
+    },
+    "popup_download_app_modal_description": {
+        "message": "Sadece bu tarayıcıda değil, tüm uygulamalardaki internet trafiğini korur"
+    },
+    "popup_download_app_modal_download_btn": {
+        "message": "İndir"
+    },
+    "popup_download_app_modal_why_desktop_app_link": {
+        "message": "Masaüstü uygulamasını neden edinmelisiniz?"
     },
     "popup_stats": {
         "message": "İstatistikler"

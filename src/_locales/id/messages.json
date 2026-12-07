@@ -643,14 +643,8 @@
     "settings_profiles_delete_modal_title": {
         "message": "Hapus profil %profile_name%?"
     },
-    "settings_profiles_delete_modal_description": {
-        "message": "Pengaturan profil untuk lokasi, WebRTC, server DNS, dan pengecualian situs web akan dihapus"
-    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN akan beralih ke profil Default"
-    },
-    "settings_profiles_delete_modal_description_active": {
-        "message": "Pengaturan profil %profile_name% untuk lokasi, WebRTC, server DNS, dan pengecualian situs web akan dihapus"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Hapus"
@@ -1343,6 +1337,9 @@
     },
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Jangan tampilkan ini lagi"
+    },
+    "popup_download_app_modal_download_btn": {
+        "message": "Unduh"
     },
     "popup_stats": {
         "message": "Statistik"

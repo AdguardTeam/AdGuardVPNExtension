@@ -281,6 +281,12 @@
     "settings_webrtc_warning": {
         "message": "Sommige berichtenapps, streamingplatforms of spellen werken mogelijk niet meer goed"
     },
+    "settings_geo_spoofing_label": {
+        "message": "Precieze locatie verbergen"
+    },
+    "settings_geo_spoofing_desc": {
+        "message": "Wanneer je een website toegang geeft tot je locatie, krijgt deze de locatie van de VPN-server in plaats van je echte locatie. Herlaad open tabbladen om de wijziging van kracht te laten worden"
+    },
     "settings_context_menus_title": {
         "message": "AdGuard VPN weergeven in het contextmenu van de browser"
     },
@@ -357,6 +363,15 @@
     },
     "settings_dns_add_custom_server_info": {
         "message": "Bekende DNS-providers"
+    },
+    "settings_dns_add_custom_server_requested_by_hostname": {
+        "message": "<b>%hostname%</b> wil deze DNS-server toevoegen. Als je dit opslaat, wordt je huidige DNS-server vervangen. Ga alleen door als je de website vertrouwt"
+    },
+    "settings_dns_add_custom_server_requested_by_website": {
+        "message": "Een website heeft gevraagd om deze DNS-server toe te voegen. Voeg deze alleen toe als je de website waar je vandaan komt vertrouwt."
+    },
+    "settings_dns_add_custom_server_requested_address": {
+        "message": "<b>Aangevraagd adres:</b> %address%"
     },
     "settings_dns_add_custom_server_name": {
         "message": "Servernaam"
@@ -530,7 +545,7 @@
         "message": "Standaardwaarden herstellen"
     },
     "settings_exclusion_reset_button": {
-        "message": "Herstellen"
+        "message": "Opnieuw instellen"
     },
     "settings_exclusions_undo": {
         "message": "Ongedaan maken"
@@ -643,14 +658,14 @@
     "settings_profiles_delete_modal_title": {
         "message": "Profiel %profile_name% verwijderen?"
     },
-    "settings_profiles_delete_modal_description": {
-        "message": "De profielinstellingen voor locatie, WebRTC, DNS-server en website-uitsluitingen worden verwijderd"
+    "settings_profiles_delete_modal_description_settings": {
+        "message": "De profielinstellingen voor locatie, het verbergen van je exacte locatie, WebRTC, DNS-server en uitsluitingen van websites worden verwijderd"
     },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN zal overschakelen naar het Standaardprofiel"
     },
-    "settings_profiles_delete_modal_description_active": {
-        "message": "De instellingen van profiel %profile_name% voor locatie, WebRTC, DNS-server en website-uitsluitingen worden verwijderd"
+    "settings_profiles_delete_modal_description_settings_active": {
+        "message": "De profielinstellingen van %profile_name% voor locatie, het verbergen van je exacte locatie, WebRTC, DNS-server en uitgesloten websites worden verwijderd"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Verwijderen"
@@ -1343,6 +1358,18 @@
     },
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Dit niet opnieuw weergeven"
+    },
+    "popup_download_app_modal_title": {
+        "message": "AdGuard VPN voor je computer downloaden"
+    },
+    "popup_download_app_modal_description": {
+        "message": "Het beschermt het internetverkeer in alle apps, niet alleen in deze browser"
+    },
+    "popup_download_app_modal_download_btn": {
+        "message": "Downloaden"
+    },
+    "popup_download_app_modal_why_desktop_app_link": {
+        "message": "Waarom de bureaublad-app downloaden?"
     },
     "popup_stats": {
         "message": "Statistieken"

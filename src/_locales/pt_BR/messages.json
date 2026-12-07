@@ -177,7 +177,7 @@
         "description": "Do not remove or translate %count% — it is replaced with a number at runtime. Provide all plural forms divided by |"
     },
     "settings_unlimited_promo_upgrade_button": {
-        "message": "Atualização"
+        "message": "Atualizar"
     },
     "referral_get_free_traffic": {
         "message": "Obtenha GBs grátis!"
@@ -643,14 +643,8 @@
     "settings_profiles_delete_modal_title": {
         "message": "Excluir o perfil %profile_name%?"
     },
-    "settings_profiles_delete_modal_description": {
-        "message": "As configurações do perfil de localização, WebRTC, servidor DNS e exclusões de sites serão excluídas"
-    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "O AdGuard VPN mudará para o perfil padrão"
-    },
-    "settings_profiles_delete_modal_description_active": {
-        "message": "As configurações do perfil %profile_name% para localização, WebRTC, servidor DNS e exclusões de sites serão excluídas"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Excluir"
@@ -837,7 +831,7 @@
         "message": "Você atingiu o limite de dados gratuitos, o AdGuard VPN está funcionando mais lentamente"
     },
     "popup_traffic_limit_exceeded_cta_btn": {
-        "message": "Atualização"
+        "message": "Atualizar"
     },
     "popup_paywall_b_title": {
         "message": "Limite de dados atingido; o conteúdo demorará mais para carregar"
@@ -884,7 +878,7 @@
         "description": "Table row. Keep the text short or it won't fit the container. Wrapping is fine."
     },
     "popup_paywall_b_btn_upgrade": {
-        "message": "Atualização"
+        "message": "Atualizar"
     },
     "popup_paywall_b_btn_maybe_later": {
         "message": "Talvez mais tarde"
@@ -1194,7 +1188,7 @@
         "message": "Conecte todos os seus gadgets ao AdGuard VPN ao mesmo tempo, ou proteja a família toda!"
     },
     "popup_upgrade_screen_upgrade_button": {
-        "message": "Atualização"
+        "message": "Atualizar"
     },
     "popup_upgrade_screen_continue_free": {
         "message": "Continue de graça"
@@ -1321,7 +1315,7 @@
         "message": "Para usar a VPN aqui, desconecte outro dispositivo"
     },
     "popup_connections_limit_description_cta_button_free": {
-        "message": "Atualização"
+        "message": "Atualizar"
     },
     "popup_connections_limit_description_cta_button_premium": {
         "message": "Saiba mais"
@@ -1343,6 +1337,9 @@
     },
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Não mostrar isto novamente"
+    },
+    "popup_download_app_modal_download_btn": {
+        "message": "Baixar"
     },
     "popup_stats": {
         "message": "Estatísticas"

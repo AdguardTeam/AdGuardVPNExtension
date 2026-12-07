@@ -177,7 +177,7 @@
         "description": "Do not remove or translate %count% — it is replaced with a number at runtime. Provide all plural forms divided by |"
     },
     "settings_unlimited_promo_upgrade_button": {
-        "message": "Aktualizácia"
+        "message": "Upgradovať"
     },
     "referral_get_free_traffic": {
         "message": "Získajte bezplatné GB!"
@@ -281,6 +281,12 @@
     "settings_webrtc_warning": {
         "message": "Niektoré messengery, streamovacie platformy alebo hry môžu prestať správne fungovať"
     },
+    "settings_geo_spoofing_label": {
+        "message": "Skryť presnú polohu"
+    },
+    "settings_geo_spoofing_desc": {
+        "message": "Keď webovej stránke povolíte prístup k Vašej polohe, namiesto Vašej skutočnej polohy získa polohu VPN servera. Zmena sa prejaví znova načítaním otvorených kariet"
+    },
     "settings_context_menus_title": {
         "message": "Zobrazenie AdGuard VPN v kontextovej ponuke prehliadača"
     },
@@ -357,6 +363,15 @@
     },
     "settings_dns_add_custom_server_info": {
         "message": "Známi poskytovatelia DNS"
+    },
+    "settings_dns_add_custom_server_requested_by_hostname": {
+        "message": "<b>%hostname%</b> chce pridať tento DNS server. Jeho uložením sa nahradí Váš aktuálny DNS server. Pokračujte iba v prípade, že webovej stránke dôverujete"
+    },
+    "settings_dns_add_custom_server_requested_by_website": {
+        "message": "Webová stránka požiadala o pridanie tohto DNS servera. Pridajte ho iba v prípade, že dôverujete webovej stránke, z ktorej ste prišli."
+    },
+    "settings_dns_add_custom_server_requested_address": {
+        "message": "<b>Požadovaná adresa:</b> %address%"
     },
     "settings_dns_add_custom_server_name": {
         "message": "Meno servera"
@@ -643,14 +658,14 @@
     "settings_profiles_delete_modal_title": {
         "message": "Odstrániť profil %profile_name%?"
     },
-    "settings_profiles_delete_modal_description": {
-        "message": "Nastavenia profilu pre lokalitu, WebRTC, DNS server a výnimky webových stránok budú odstránené"
+    "settings_profiles_delete_modal_description_settings": {
+        "message": "Nastavenia profilu pre polohu, skrytie Vašej presnej polohy, WebRTC, DNS server a výnimky webových stránok budú odstránené"
     },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN sa prepne na predvolený profil"
     },
-    "settings_profiles_delete_modal_description_active": {
-        "message": "Nastavenia profilu %profile_name% pre lokalitu, WebRTC, DNS server a výnimky webových stránok budú odstránené."
+    "settings_profiles_delete_modal_description_settings_active": {
+        "message": "Nastavenia profilu %profile_name% pre polohu, skrytie Vašej presnej polohy, WebRTC, DNS server a výnimky webových stránok budú odstránené"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Vymazať"
@@ -884,7 +899,7 @@
         "description": "Table row. Keep the text short or it won't fit the container. Wrapping is fine."
     },
     "popup_paywall_b_btn_upgrade": {
-        "message": "Aktualizácia"
+        "message": "Upgradovať"
     },
     "popup_paywall_b_btn_maybe_later": {
         "message": "Možno neskôr"
@@ -1194,7 +1209,7 @@
         "message": "Pripojte všetky svoje zariadenia k AdGuard VPN súčasne - alebo chráňte celú rodinu!"
     },
     "popup_upgrade_screen_upgrade_button": {
-        "message": "Aktualizácia"
+        "message": "Upgradovať"
     },
     "popup_upgrade_screen_continue_free": {
         "message": "Pokračovať bezplatne"
@@ -1343,6 +1358,18 @@
     },
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Už viac nezobrazovať"
+    },
+    "popup_download_app_modal_title": {
+        "message": "Získajte AdGuard VPN pre svoj počítač"
+    },
+    "popup_download_app_modal_description": {
+        "message": "Chráni internetovú komunikáciu vo všetkých aplikáciách, nielen v tomto prehliadači"
+    },
+    "popup_download_app_modal_download_btn": {
+        "message": "Sťahovanie"
+    },
+    "popup_download_app_modal_why_desktop_app_link": {
+        "message": "Prečo si zaobstarať desktopovú aplikáciu?"
     },
     "popup_stats": {
         "message": "Štatistiky"

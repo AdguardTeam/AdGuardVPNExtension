@@ -643,14 +643,8 @@
     "settings_profiles_delete_modal_title": {
         "message": "Выдаліць профіль %profile_name%?"
     },
-    "settings_profiles_delete_modal_description": {
-        "message": "Налады профілю для месцазнаходжання, WebRTC, DNS-сервера і выключэнняў вэб-сайтаў будуць выдалены"
-    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN пераключыцца на профіль Прадвызначана"
-    },
-    "settings_profiles_delete_modal_description_active": {
-        "message": "Налады профілю %profile_name% для месцазнаходжання, WebRTC, DNS-сервера і выключэнняў вэб-сайтаў будуць выдалены"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Выдаліць"
@@ -1050,7 +1044,7 @@
         "message": "Каб абыйсці цэнзуру"
     },
     "popup_onboarding_choice_other": {
-        "message": "Іншыя"
+        "message": "Іншае"
     },
     "popup_onboarding_privacy_1_title": {
         "message": "AdGuard VPN шыфруе ваш трафік"
@@ -1343,6 +1337,9 @@
     },
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Больш не паказваць"
+    },
+    "popup_download_app_modal_download_btn": {
+        "message": "Спампаваць"
     },
     "popup_stats": {
         "message": "Статыстыка"

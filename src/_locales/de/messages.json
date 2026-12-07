@@ -177,7 +177,7 @@
         "description": "Do not remove or translate %count% — it is replaced with a number at runtime. Provide all plural forms divided by |"
     },
     "settings_unlimited_promo_upgrade_button": {
-        "message": "Upgrade"
+        "message": "Erweitern"
     },
     "referral_get_free_traffic": {
         "message": "Hol dir kostenloses Datenvolumen!"
@@ -273,13 +273,19 @@
         "message": "Bewerte uns"
     },
     "settings_webrtc_label": {
-        "message": "WebRTC sperren"
+        "message": "WebRTC blockieren"
     },
     "settings_webrtc_desc": {
         "message": "Blockiert WebRTC, das deine echte IP-Adresse preisgeben kann, selbst wenn du einen Proxy oder ein VPN verwendest"
     },
     "settings_webrtc_warning": {
         "message": "Einige Messenger, Streaming-Plattformen oder Spiele funktionieren möglicherweise nicht mehr richtig"
+    },
+    "settings_geo_spoofing_label": {
+        "message": "Genauen Standort verbergen"
+    },
+    "settings_geo_spoofing_desc": {
+        "message": "Wenn du einer Website den Zugriff auf deinen Standort erlaubst, erhält sie statt deines echten Standorts den Standort des VPN-Servers. Damit die Änderung greift, kannst du geöffnete Tabs einfach neu laden"
     },
     "settings_context_menus_title": {
         "message": "AdGuard VPN im Kontextmenü des Browsers anzeigen"
@@ -357,6 +363,15 @@
     },
     "settings_dns_add_custom_server_info": {
         "message": "Bekannte DNS-Anbieter"
+    },
+    "settings_dns_add_custom_server_requested_by_hostname": {
+        "message": "<b>%hostname%</b> möchte diesen DNS-Server hinzufügen. Durch das Speichern wird dein aktueller DNS-Server ersetzt. Fahre nur fort, wenn du der Website vertraust"
+    },
+    "settings_dns_add_custom_server_requested_by_website": {
+        "message": "Eine Website möchte diesen DNS-Server hinzufügen. Füge ihn nur hinzu, wenn du der ursprünglichen Website vertraust."
+    },
+    "settings_dns_add_custom_server_requested_address": {
+        "message": "<b>Angeforderte Adresse:</b> %address%"
     },
     "settings_dns_add_custom_server_name": {
         "message": "Name des Servers"
@@ -515,7 +530,7 @@
         "message": "Manuell hinzufügen"
     },
     "settings_exclusions_add_invalid_domain": {
-        "message": "„%url%“ ist keine gültige Domain. Möchtest du sie trotzdem zur Liste hinzufügen?"
+        "message": "„%url%“ ist keine gültige Domain. Trotzdem zur Liste hinzufügen?"
     },
     "settings_exclusion_modal_cancel": {
         "message": "Abbrechen"
@@ -643,14 +658,14 @@
     "settings_profiles_delete_modal_title": {
         "message": "Profil %profile_name% löschen?"
     },
-    "settings_profiles_delete_modal_description": {
-        "message": "Die Profileinstellungen für Standort, WebRTC, DNS-Server und Website-Ausschlüsse werden gelöscht"
+    "settings_profiles_delete_modal_description_settings": {
+        "message": "Die Profileinstellungen für Standort, Verbergen des genauen Standorts, WebRTC, DNS-Server und Website-Ausschlüsse werden gelöscht"
     },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN wechselt zum Standardprofil"
     },
-    "settings_profiles_delete_modal_description_active": {
-        "message": "Die Profileinstellungen von %profile_name% für Standort, WebRTC, DNS-Server und Website-Ausschlüsse werden gelöscht"
+    "settings_profiles_delete_modal_description_settings_active": {
+        "message": "Die Einstellungen des Profils „%profile_name%“ für Standort, Verbergen des genauen Standorts, WebRTC, DNS-Server und  Website-Ausschlüsse werden gelöscht"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Löschen"
@@ -884,7 +899,7 @@
         "description": "Table row. Keep the text short or it won't fit the container. Wrapping is fine."
     },
     "popup_paywall_b_btn_upgrade": {
-        "message": "Upgrade"
+        "message": "Erweitern"
     },
     "popup_paywall_b_btn_maybe_later": {
         "message": "Später"
@@ -1274,7 +1289,7 @@
         "message": "Schnappen"
     },
     "options_exclusions_import_select_title": {
-        "message": "Wie kann diese Liste der Ausschlüsse verwendet werden?"
+        "message": "Wie nutzt man diese Liste der Ausschlüsse?"
     },
     "options_exclusions_import_select_subtitle": {
         "message": "Die Websites aus der importierten Liste werden zu den bestehenden Ausschlüssen hinzugefügt"
@@ -1343,6 +1358,18 @@
     },
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Nicht mehr anzeigen"
+    },
+    "popup_download_app_modal_title": {
+        "message": "AdGuard VPN für deinen Computer"
+    },
+    "popup_download_app_modal_description": {
+        "message": "Schützt den Internetverkehr in allen Apps, nicht nur in diesem Browser"
+    },
+    "popup_download_app_modal_download_btn": {
+        "message": "Herunterladen"
+    },
+    "popup_download_app_modal_why_desktop_app_link": {
+        "message": "Wozu die Desktop-App?"
     },
     "popup_stats": {
         "message": "Statistiken"

@@ -643,14 +643,8 @@
     "settings_profiles_delete_modal_title": {
         "message": "%profile_name% 프로필을 삭제하시겠습니까?"
     },
-    "settings_profiles_delete_modal_description": {
-        "message": "위치, WebRTC, DNS 서버 및 웹사이트 예외 목록에 대한 프로필 설정이 삭제됩니다."
-    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN이 기본 프로필로 전환됩니다."
-    },
-    "settings_profiles_delete_modal_description_active": {
-        "message": "위치, WebRTC, DNS 서버 및 웹사이트 예외 목록에 대한 %profile_name% 프로필 설정이 삭제됩니다."
     },
     "settings_profiles_delete_modal_submit": {
         "message": "삭제"
@@ -1343,6 +1337,9 @@
     },
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "다시 표시 안 함"
+    },
+    "popup_download_app_modal_download_btn": {
+        "message": "다운로드"
     },
     "popup_stats": {
         "message": "통계"

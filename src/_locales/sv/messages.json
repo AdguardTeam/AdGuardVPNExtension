@@ -643,14 +643,8 @@
     "settings_profiles_delete_modal_title": {
         "message": "Ta bort %profile_name% profil?"
     },
-    "settings_profiles_delete_modal_description": {
-        "message": "Profilinställningarna för plats, WebRTC, DNS server och undantag för webbplatser kommer att tas bort"
-    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN kommer att växla till Standard profil"
-    },
-    "settings_profiles_delete_modal_description_active": {
-        "message": "Profilinställningarna för %profile_name% profil för plats, WebRTC, DNS server och undantag för webbplatser kommer att tas bort"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Radera"
@@ -1343,6 +1337,9 @@
     },
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Visa inte igen"
+    },
+    "popup_download_app_modal_download_btn": {
+        "message": "Ladda ner"
     },
     "popup_stats": {
         "message": "Statistik"

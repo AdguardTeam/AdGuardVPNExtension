@@ -643,14 +643,8 @@
     "settings_profiles_delete_modal_title": {
         "message": "Διαγραφή προφίλ %profile_name%;"
     },
-    "settings_profiles_delete_modal_description": {
-        "message": "Οι ρυθμίσεις προφίλ για τοποθεσία, WebRTC, διακομιστή DNS και εξαιρέσεις ιστοσελίδων θα διαγραφούν"
-    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "Το AdGuard VPN θα αλλάξει στο προφίλ Προεπιλογή"
-    },
-    "settings_profiles_delete_modal_description_active": {
-        "message": "Οι ρυθμίσεις προφίλ %profile_name% για τοποθεσία, WebRTC, διακομιστή DNS και εξαιρέσεις ιστοσελίδων θα διαγραφούν"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Διαγραφή"
@@ -1343,6 +1337,9 @@
     },
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Να μην εμφανιστεί ξανά"
+    },
+    "popup_download_app_modal_download_btn": {
+        "message": "Λήψη"
     },
     "popup_stats": {
         "message": "Στατιστικά"

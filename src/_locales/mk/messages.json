@@ -643,14 +643,8 @@
     "settings_profiles_delete_modal_title": {
         "message": "Избриши профил %profile_name%?"
     },
-    "settings_profiles_delete_modal_description": {
-        "message": "Поставките на профилот за локација, WebRTC, DNS сервер и исклучоци на веб-страници ќе бидат избришани"
-    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN ќе се префрли на стандардниот профил"
-    },
-    "settings_profiles_delete_modal_description_active": {
-        "message": "Поставките на профилот %profile_name% за исклучоците од локацијата, WebRTC, DNS серверот и веб-страницата ќе бидат избришани"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Избриши"
@@ -1343,6 +1337,9 @@
     },
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Не го покажувај ова повторно"
+    },
+    "popup_download_app_modal_download_btn": {
+        "message": "Преземи"
     },
     "popup_stats": {
         "message": "Статистика"

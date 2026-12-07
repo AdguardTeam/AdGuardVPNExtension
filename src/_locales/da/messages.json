@@ -281,6 +281,12 @@
     "settings_webrtc_warning": {
         "message": "Nogle messengers, streamingplatforme eller spil kan muligvis ophøre med at fungere korrekt"
     },
+    "settings_geo_spoofing_label": {
+        "message": "Skjul præcis placering"
+    },
+    "settings_geo_spoofing_desc": {
+        "message": "Når et websted tillades adgangsplacering, får det VPN-serverens placering i stedet for den rigtige. Genindlæs åbne faner for at effektuere ændringen"
+    },
     "settings_context_menus_title": {
         "message": "Vis AdGuard VPN i webbrowserens kontekstmenu"
     },
@@ -357,6 +363,15 @@
     },
     "settings_dns_add_custom_server_info": {
         "message": "Kendte DNS-udbydere"
+    },
+    "settings_dns_add_custom_server_requested_by_hostname": {
+        "message": "<b>%hostname%</b> ønsker at tilføje denne DNS-server. Gemmes den, erstattes den aktuelle DNS-server. Fortsæt kun, hvis der er tillid til webstedet"
+    },
+    "settings_dns_add_custom_server_requested_by_website": {
+        "message": "Et websted anmodede om at tilføje denne DNS-server. Tilføj den kun, hvis der er tillid til webstedet, man kom fra."
+    },
+    "settings_dns_add_custom_server_requested_address": {
+        "message": "<b>Forespurgt adresse:</b> %address%"
     },
     "settings_dns_add_custom_server_name": {
         "message": "Servernavn"
@@ -643,14 +658,14 @@
     "settings_profiles_delete_modal_title": {
         "message": "Slet %profile_name%-profilen?"
     },
-    "settings_profiles_delete_modal_description": {
-        "message": "Profilindstillingerne for lokation, WebRTC, DNS-server og webstedsundtagelser slettes"
+    "settings_profiles_delete_modal_description_settings": {
+        "message": "Profilindstillingerne for placering, skjulning af den præcise placering, WebRTC, DNS-server og webstedsundtagelser slettes"
     },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN skifter til Standardprofil"
     },
-    "settings_profiles_delete_modal_description_active": {
-        "message": "%profile_name%-profilens indstillinger for lokation, WebRTC, DNS-server og webstedsundtagelser slettes"
+    "settings_profiles_delete_modal_description_settings_active": {
+        "message": "%profile_name%-profilens indstillinger for placering, skjulning af af den præcise placering, WebRTC, DNS-server og webstedsundtagelser slettes"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Slet"
@@ -1343,6 +1358,18 @@
     },
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Vis ikke dette igen"
+    },
+    "popup_download_app_modal_title": {
+        "message": "Få AdGuard VPN til computeren"
+    },
+    "popup_download_app_modal_description": {
+        "message": "Den beskytter internettrafik i alle apps, ikke kun i denne webbrowser"
+    },
+    "popup_download_app_modal_download_btn": {
+        "message": "Downloade"
+    },
+    "popup_download_app_modal_why_desktop_app_link": {
+        "message": "Hvorfor hente computer-appen?"
     },
     "popup_stats": {
         "message": "Statistik"

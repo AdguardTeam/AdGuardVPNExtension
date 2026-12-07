@@ -643,14 +643,8 @@
     "settings_profiles_delete_modal_title": {
         "message": "删除个人档案「%profile_name%」？"
     },
-    "settings_profiles_delete_modal_description": {
-        "message": "该个人档案中的地点、WebRTC、DNS 服务器和网站排除设置将被删除。"
-    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN 将切换到默认个人档案"
-    },
-    "settings_profiles_delete_modal_description_active": {
-        "message": "个人档案「%profile_name%」中的地点、WebRTC、DNS 服务器和网站排除设置将被删除。"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "删除"
@@ -1343,6 +1337,9 @@
     },
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "不再显示此提示"
+    },
+    "popup_download_app_modal_download_btn": {
+        "message": "下载"
     },
     "popup_stats": {
         "message": "统计"

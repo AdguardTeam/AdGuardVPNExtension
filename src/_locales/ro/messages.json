@@ -643,14 +643,8 @@
     "settings_profiles_delete_modal_title": {
         "message": "Ștergeți profilul %profile_name%?"
     },
-    "settings_profiles_delete_modal_description": {
-        "message": "Setările profilului pentru locație, WebRTC, DNS server și excluderile site-urilor web vor fi șterse"
-    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN va comuta la profilul Implicit"
-    },
-    "settings_profiles_delete_modal_description_active": {
-        "message": "Setările profilului %profile_name% pentru locație, WebRTC, DNS server și excluderile site-urilor web vor fi șterse"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Ștergere"
@@ -1343,6 +1337,9 @@
     },
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Nu mai arăta asta"
+    },
+    "popup_download_app_modal_download_btn": {
+        "message": "Descarcă"
     },
     "popup_stats": {
         "message": "Statistici"

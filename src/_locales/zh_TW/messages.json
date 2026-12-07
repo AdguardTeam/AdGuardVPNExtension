@@ -643,14 +643,8 @@
     "settings_profiles_delete_modal_title": {
         "message": "刪除個人檔案「%profile_name%」？"
     },
-    "settings_profiles_delete_modal_description": {
-        "message": "該個人檔案中的位置、WebRTC、DNS 伺服器和網站排除設定將被刪除。"
-    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN 將切換到預設個人檔案"
-    },
-    "settings_profiles_delete_modal_description_active": {
-        "message": "個人檔案「%profile_name%」中的位置、WebRTC、DNS 伺服器和網站例外設定將被刪除。"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "刪除"
@@ -1343,6 +1337,9 @@
     },
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "不再顯示"
+    },
+    "popup_download_app_modal_download_btn": {
+        "message": "下載"
     },
     "popup_stats": {
         "message": "統計資訊"

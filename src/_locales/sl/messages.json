@@ -643,14 +643,8 @@
     "settings_profiles_delete_modal_title": {
         "message": "Izbriši profil %profile_name%?"
     },
-    "settings_profiles_delete_modal_description": {
-        "message": "Nastavitve profila za lokacijo, WebRTC, DNS strežnik in izjeme za spletne strani bodo izbrisane"
-    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN bo preklopil na profil Privzeto"
-    },
-    "settings_profiles_delete_modal_description_active": {
-        "message": "Nastavitve profila %profile_name% za lokacijo, WebRTC, DNS strežnik in izjeme za spletne strani bodo izbrisane"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Izbriši"
@@ -1343,6 +1337,9 @@
     },
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Ne prikaži več tega"
+    },
+    "popup_download_app_modal_download_btn": {
+        "message": "Prenos"
     },
     "popup_stats": {
         "message": "Statistika"
