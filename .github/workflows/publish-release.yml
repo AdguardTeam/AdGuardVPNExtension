@@ -799,6 +799,7 @@ jobs:
     # Least privilege — this job only posts a Slack message.
     permissions:
       contents: read
+      id-token: write
     steps:
       - name: Send Slack notification
         uses: AdGuardSoftwareLimited/actions/actions/slack@master
@@ -847,6 +848,7 @@ jobs:
     # Least privilege — this job only posts a Slack message.
     permissions:
       contents: read
+      id-token: write
     steps:
       - name: Send Slack notification
         uses: AdGuardSoftwareLimited/actions/actions/slack@master
@@ -884,6 +886,7 @@ jobs:
     # Least privilege — this job only posts a Slack message.
     permissions:
       contents: read
+      id-token: write
     steps:
       - name: Send Slack notification
         uses: AdGuardSoftwareLimited/actions/actions/slack@master
@@ -910,6 +913,7 @@ jobs:
     # Least privilege — this job only posts a Slack message.
     permissions:
       contents: read
+      id-token: write
     steps:
       - name: Send Slack notification
         uses: AdGuardSoftwareLimited/actions/actions/slack@master
@@ -942,6 +946,7 @@ jobs:
     # Least privilege — this job only posts a Slack message + sets the summary.
     permissions:
       contents: read
+      id-token: write
     steps:
       - name: Send Slack notification
         uses: AdGuardSoftwareLimited/actions/actions/slack@master
