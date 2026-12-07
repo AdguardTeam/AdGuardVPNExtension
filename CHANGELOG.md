@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [2.13.0-beta.2] - 2026-12-07
+
+### Added
+
 - `opera-<channel>` workflow artifact, so the Opera build can be downloaded
   from the release run.
 
@@ -21,14 +35,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   include the fix for the Brotli out-of-bounds write vulnerability
   (CVE-2026-111497). `pnpm install` now fails with
   `ERR_PNPM_UNSUPPORTED_ENGINE` outside `>=22.23.5 <24.0.0`.
-
-### Deprecated
-
-### Removed
-
-### Fixed
-
-### Security
 
 ## [2.13.0-beta.1] - 2026-12-01
 
@@ -385,4 +391,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 [@adguard/logger]: https://github.com/AdguardTeam/tsurlfilter/blob/master/packages/logger/CHANGELOG.md
 
-[Unreleased]: https://github.com/AdguardTeam/AdGuardVPNExtension/compare/v2.13.0-beta.1...HEAD
+[Unreleased]: https://github.com/AdguardTeam/AdGuardVPNExtension/compare/v2.13.0-beta.2...HEAD
+[2.13.0-beta.2]: https://github.com/AdguardTeam/AdGuardVPNExtension/compare/v2.13.0-beta.1...v2.13.0-beta.2
