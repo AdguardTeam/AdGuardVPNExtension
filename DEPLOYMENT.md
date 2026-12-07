@@ -329,7 +329,8 @@ release AMO), `edge-addons-deployer`, and the Chrome Web Store deployer.
 
 The public GitHub Release uses Octopass (`id-token: write`) against
 `AdguardTeam/AdGuardVPNExtension`, not `GITHUB_TOKEN` on this private repo.
-The private release uses `GITHUB_TOKEN` with `contents: write`.
+The private release uses `GITHUB_TOKEN` with `contents: write`; its job also
+grants `id-token: write`, which `create-gh-release.yml` declares.
 
 ### Repository variables (API endpoints)
 
