@@ -24,6 +24,7 @@ GitHub Release draft on the public `AdguardTeam/AdGuardVPNExtension` mirror.
     - [Workflow artifacts](#workflow-artifacts)
   - [Failure recovery](#failure-recovery)
   - [Mirror](#mirror)
+  - [Merged Branch Cleanup](#merged-branch-cleanup)
 - [Pipeline Flow](#pipeline-flow)
 - [Docker Image](#docker-image)
 - [Build Artifacts](#build-artifacts)
@@ -222,6 +223,19 @@ The public tag materializes through the GitHub Release draft created by
 This also means a force-retag after a failed publish does not re-mirror;
 the release assets go to whichever commit the public tag points at, and
 compare links in the release notes can 404 until the tag is recreated.
+
+### Merged Branch Cleanup
+
+**File:** `.github/workflows/cleanup-merged-branch.yml`
+
+Triggered when a pull request is closed. Calls the reusable
+`delete-merged-branch.yml` workflow from
+`AdGuardSoftwareLimited/ext-shared-actions`. A same-repository branch that
+still points at the merged head commit is deleted unless it matches the
+keep-list (`release*`, `hotfix*`, `master`); a closed-unmerged pull request,
+a fork head, and a branch that moved past the merged head are kept. The
+`delete_branch_on_merge` repository setting stays disabled, because it is
+all-or-nothing and cannot preserve release branches.
 
 ## Pipeline Flow
 

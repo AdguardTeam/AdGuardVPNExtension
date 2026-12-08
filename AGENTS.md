@@ -53,8 +53,8 @@ AdGuard's VPN infrastructure.
 ├── tests/                    # Test files (mirrors src/ structure)
 ├── Dockerfile                # Multi-stage Docker build used by CI
 ├── DEPLOYMENT.md             # Deployment / CI reference
-├── .github/workflows/        # GitHub Actions: ci, prepare-release,
-│                             # publish-release, mirror
+├── .github/workflows/        # GitHub Actions: ci, cleanup-merged-branch,
+│                             # prepare-release, publish-release, mirror
 ├── scripts/                  # CI helper scripts (scripts/ci/)
 ├── package.json              # Project dependencies
 ├── tsconfig.json             # TypeScript configuration
