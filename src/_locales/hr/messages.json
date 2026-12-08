@@ -281,6 +281,12 @@
     "settings_webrtc_warning": {
         "message": "Neki programi za dopisivanje ili streaming platforme mogu raditi neispravno"
     },
+    "settings_geo_spoofing_label": {
+        "message": "Sakrij točnu lokaciju"
+    },
+    "settings_geo_spoofing_desc": {
+        "message": "Kad dopustite web-lokaciji pristup vašoj lokaciji, ona dobiva lokaciju VPN poslužitelja umjesto vaše stvarne. Ponovno učitajte otvorene kartice da bi promjena stupila na snagu"
+    },
     "settings_context_menus_title": {
         "message": "Prikaži AdGuard VPN u kontekstnom izborniku preglednika"
     },
@@ -357,6 +363,15 @@
     },
     "settings_dns_add_custom_server_info": {
         "message": "Poznati davatelji DNS-a"
+    },
+    "settings_dns_add_custom_server_requested_by_hostname": {
+        "message": "<b>%hostname%</b> želi dodati ovaj DNS poslužitelj. Njegovim spremanjem zamijenit će se vaš trenutačni DNS poslužitelj. Nastavite samo ako vjerujete web-lokaciji"
+    },
+    "settings_dns_add_custom_server_requested_by_website": {
+        "message": "Web-lokacija je zatražila dodavanje ovog DNS poslužitelja. Dodajte ga samo ako vjerujete web-lokaciji s koje ste došli."
+    },
+    "settings_dns_add_custom_server_requested_address": {
+        "message": "<b>Zatražena adresa:</b> %address%"
     },
     "settings_dns_add_custom_server_name": {
         "message": "Naziv poslužitelja"
@@ -643,8 +658,14 @@
     "settings_profiles_delete_modal_title": {
         "message": "Izbrisati profil %profile_name%?"
     },
+    "settings_profiles_delete_modal_description_settings": {
+        "message": "Izbrisat će se postavke profila za lokaciju, skrivanje točne lokacije, WebRTC, DNS poslužitelj i iznimke za web-lokacije"
+    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN će se prebaciti na zadani profil"
+    },
+    "settings_profiles_delete_modal_description_settings_active": {
+        "message": "Izbrisat će se postavke profila %profile_name% za lokaciju, skrivanje točne lokacije, WebRTC, DNS poslužitelj i iznimke za web-lokacije"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Ukloni"
@@ -1338,8 +1359,17 @@
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Nemoj više prikazivati"
     },
+    "popup_download_app_modal_title": {
+        "message": "Nabavite AdGuard VPN za svoje računalo"
+    },
+    "popup_download_app_modal_description": {
+        "message": "Štiti internetski promet u svim aplikacijama, ne samo u ovom pregledniku"
+    },
     "popup_download_app_modal_download_btn": {
         "message": "Preuzmi"
+    },
+    "popup_download_app_modal_why_desktop_app_link": {
+        "message": "Zašto nabaviti aplikaciju za računalo?"
     },
     "popup_stats": {
         "message": "Statistika"

@@ -281,6 +281,12 @@
     "settings_webrtc_warning": {
         "message": "Некоторые мессенджеры, стриминговые платформы или игры могут работать неправильно"
     },
+    "settings_geo_spoofing_label": {
+        "message": "Скрыть точное местоположение"
+    },
+    "settings_geo_spoofing_desc": {
+        "message": "Когда разрешить сайту доступ к местоположению, он увидит геолокацию VPN-сервера вместо вашей. Чтобы настройка заработала, обновите открытые вкладки"
+    },
     "settings_context_menus_title": {
         "message": "Отображать AdGuard VPN в контекстном меню браузера"
     },
@@ -357,6 +363,15 @@
     },
     "settings_dns_add_custom_server_info": {
         "message": "Известные DNS-провайдеры"
+    },
+    "settings_dns_add_custom_server_requested_by_hostname": {
+        "message": "<b>%hostname%</b> запрашивает добавление этого DNS-сервера. Если вы сохраните его, он заменит текущий DNS-сервер. Продолжайте, только если доверяете этому сайту"
+    },
+    "settings_dns_add_custom_server_requested_by_website": {
+        "message": "Сайт запросил добавление этого DNS-сервера. Добавляйте его, только если доверяете этому сайту."
+    },
+    "settings_dns_add_custom_server_requested_address": {
+        "message": "<b>Запрашиваемый адрес:</b> %address%"
     },
     "settings_dns_add_custom_server_name": {
         "message": "Имя сервера"
@@ -643,8 +658,14 @@
     "settings_profiles_delete_modal_title": {
         "message": "Удалить профиль %profile_name%?"
     },
+    "settings_profiles_delete_modal_description_settings": {
+        "message": "Настройки профиля, касающиеся локации, скрытия точного местоположения, WebRTC, DNS-сервера и исключений сайтов, будут удалены"
+    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN переключится на профиль по умолчанию"
+    },
+    "settings_profiles_delete_modal_description_settings_active": {
+        "message": "Настройки профиля %profile_name%, касающиеся локации, скрытия точного местоположения, WebRTC, DNS-сервера и исключений сайтов, будут удалены"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Удалить"
@@ -1338,8 +1359,17 @@
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Не показывать снова"
     },
+    "popup_download_app_modal_title": {
+        "message": "AdGuard VPN для компьютера"
+    },
+    "popup_download_app_modal_description": {
+        "message": "Оно защищает трафик на всём устройстве, а не только в браузере"
+    },
     "popup_download_app_modal_download_btn": {
         "message": "Скачать"
+    },
+    "popup_download_app_modal_why_desktop_app_link": {
+        "message": "Зачем нужно приложение?"
     },
     "popup_stats": {
         "message": "Статистика"

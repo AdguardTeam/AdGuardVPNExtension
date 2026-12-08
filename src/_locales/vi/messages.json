@@ -281,6 +281,12 @@
     "settings_webrtc_warning": {
         "message": "Một số ứng dụng nhắn tin, nền tảng phát trực tuyến hoặc trò chơi có thể ngừng hoạt động đúng cách"
     },
+    "settings_geo_spoofing_label": {
+        "message": "Ẩn vị trí chính xác"
+    },
+    "settings_geo_spoofing_desc": {
+        "message": "Khi bạn cho phép một trang web truy cập vị trí của bạn, trang web sẽ nhận vị trí của máy chủ VPN thay vì vị trí thật của bạn. Tải lại các tab đang mở để thay đổi có hiệu lực"
+    },
     "settings_context_menus_title": {
         "message": "Hiển thị AdGuard VPN trong danh mục ngữ cảnh của trình duyệt"
     },
@@ -357,6 +363,15 @@
     },
     "settings_dns_add_custom_server_info": {
         "message": "Các nhà cung cấp DNS đã biết"
+    },
+    "settings_dns_add_custom_server_requested_by_hostname": {
+        "message": "<b>%hostname%</b> muốn thêm máy chủ DNS này. Việc lưu máy chủ này sẽ thay thế máy chủ DNS hiện tại của bạn. Chỉ tiếp tục nếu bạn tin tưởng trang web"
+    },
+    "settings_dns_add_custom_server_requested_by_website": {
+        "message": "Một trang web đã yêu cầu thêm máy chủ DNS này. Chỉ thêm nếu bạn tin tưởng trang web mà bạn đến từ đó."
+    },
+    "settings_dns_add_custom_server_requested_address": {
+        "message": "<b>Địa chỉ được yêu cầu:</b> %address%"
     },
     "settings_dns_add_custom_server_name": {
         "message": "Tên máy chủ"
@@ -643,8 +658,14 @@
     "settings_profiles_delete_modal_title": {
         "message": "Xóa hồ sơ %profile_name%?"
     },
+    "settings_profiles_delete_modal_description_settings": {
+        "message": "Cài đặt hồ sơ cho vị trí, ẩn vị trí chính xác của bạn, WebRTC, máy chủ DNS và các loại trừ trang web sẽ bị xóa"
+    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN sẽ chuyển sang hồ sơ mặc định"
+    },
+    "settings_profiles_delete_modal_description_settings_active": {
+        "message": "Cài đặt hồ sơ %profile_name% cho vị trí, ẩn vị trí chính xác của bạn, WebRTC, máy chủ DNS và các loại trừ trang web sẽ bị xóa"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Xoá"
@@ -1338,8 +1359,17 @@
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Không hiện nữa"
     },
+    "popup_download_app_modal_title": {
+        "message": "Tải AdGuard VPN cho máy tính của bạn"
+    },
+    "popup_download_app_modal_description": {
+        "message": "Nó bảo vệ lưu lượng truy cập Internet trong tất cả ứng dụng, không chỉ trong trình duyệt này"
+    },
     "popup_download_app_modal_download_btn": {
         "message": "Tải xuống"
+    },
+    "popup_download_app_modal_why_desktop_app_link": {
+        "message": "Tại sao nên tải ứng dụng máy tính?"
     },
     "popup_stats": {
         "message": "Thống kê"

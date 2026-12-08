@@ -281,6 +281,12 @@
     "settings_webrtc_warning": {
         "message": "قد تتوقف بعض تطبيقات المراسلة أو منصات البث أو الألعاب عن العمل بشكل صحيح"
     },
+    "settings_geo_spoofing_label": {
+        "message": "إخفاء الموقع الدقيق"
+    },
+    "settings_geo_spoofing_desc": {
+        "message": "عندما تسمح لموقع ويب بالوصول إلى موقعك، فسيحصل على موقع خادم VPN بدلاً من موقعك الحقيقي. أعد تحميل علامات التبويب المفتوحة لتفعيل التغيير"
+    },
     "settings_context_menus_title": {
         "message": "عرض AdGuard VPN في قائمة سياق المتصفح"
     },
@@ -357,6 +363,15 @@
     },
     "settings_dns_add_custom_server_info": {
         "message": "مزودي DNS المعروفين"
+    },
+    "settings_dns_add_custom_server_requested_by_hostname": {
+        "message": "<b>%hostname%</b> يريد إضافة خادم DNS هذا. سيؤدي حفظه إلى استبدال خادم DNS الحالي لديك. تابع فقط إذا كنت تثق بالموقع"
+    },
+    "settings_dns_add_custom_server_requested_by_website": {
+        "message": "طلب موقع ويب إضافة خادم DNS هذا. لا تضفه إلا إذا كنت تثق بالموقع الذي أتيت منه."
+    },
+    "settings_dns_add_custom_server_requested_address": {
+        "message": "<b>العنوان المطلوب:</b> %address%"
     },
     "settings_dns_add_custom_server_name": {
         "message": "اسم الخادم"
@@ -643,8 +658,14 @@
     "settings_profiles_delete_modal_title": {
         "message": "هل تريد حذف الملف الشخصي %profile_name%؟"
     },
+    "settings_profiles_delete_modal_description_settings": {
+        "message": "ستُحذف إعدادات الملف الشخصي الخاصة بالموقع وإخفاء موقعك الدقيق وWebRTC وخادم DNS والاستثناءات الخاصة بمواقع الويب"
+    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "سيتم تحويل AdGuard VPN إلى الملف الشخصي الافتراضي"
+    },
+    "settings_profiles_delete_modal_description_settings_active": {
+        "message": "ستُحذف إعدادات الملف الشخصي %profile_name% الخاصة بالموقع وإخفاء موقعك الدقيق وWebRTC وخادم DNS والاستثناءات الخاصة بمواقع الويب"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "حذف"
@@ -1338,8 +1359,17 @@
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "عدم إظهار هذه مرة أخرى"
     },
+    "popup_download_app_modal_title": {
+        "message": "احصل على AdGuard VPN لجهاز الكمبيوتر الخاص بك"
+    },
+    "popup_download_app_modal_description": {
+        "message": "يحمي حركة مرور الإنترنت في جميع التطبيقات، وليس في هذا المتصفح فقط"
+    },
     "popup_download_app_modal_download_btn": {
         "message": "تنزيل"
+    },
+    "popup_download_app_modal_why_desktop_app_link": {
+        "message": "لماذا الحصول على تطبيق سطح المكتب؟"
     },
     "popup_stats": {
         "message": "إحصائيات"

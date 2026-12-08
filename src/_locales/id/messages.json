@@ -281,6 +281,12 @@
     "settings_webrtc_warning": {
         "message": "Beberapa aplikasi pesan, platform streaming, atau permainan mungkin berhenti berfungsi dengan benar"
     },
+    "settings_geo_spoofing_label": {
+        "message": "Sembunyikan lokasi persis"
+    },
+    "settings_geo_spoofing_desc": {
+        "message": "Saat Anda mengizinkan situs web mengakses lokasi Anda, situs akan menerima lokasi server VPN, bukan lokasi asli Anda. Muat ulang tab yang terbuka agar perubahan berlaku"
+    },
     "settings_context_menus_title": {
         "message": "Tampilkan AdGuard VPN di menu konteks peramban"
     },
@@ -357,6 +363,15 @@
     },
     "settings_dns_add_custom_server_info": {
         "message": "Penyedia DNS yang dikenal"
+    },
+    "settings_dns_add_custom_server_requested_by_hostname": {
+        "message": "<b>%hostname%</b> ingin menambahkan server DNS ini. Menyimpannya akan menggantikan server DNS Anda saat ini. Lanjutkan hanya jika Anda memercayai situs web tersebut"
+    },
+    "settings_dns_add_custom_server_requested_by_website": {
+        "message": "Sebuah situs web meminta untuk menambahkan server DNS ini. Tambahkan hanya jika Anda memercayai situs web asal Anda."
+    },
+    "settings_dns_add_custom_server_requested_address": {
+        "message": "<b>Alamat yang diminta:</b> %address%"
     },
     "settings_dns_add_custom_server_name": {
         "message": "Nama server"
@@ -643,8 +658,14 @@
     "settings_profiles_delete_modal_title": {
         "message": "Hapus profil %profile_name%?"
     },
+    "settings_profiles_delete_modal_description_settings": {
+        "message": "Setelan profil untuk lokasi, menyembunyikan lokasi persis Anda, WebRTC, server DNS, dan pengecualian situs web akan dihapus"
+    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN akan beralih ke profil Default"
+    },
+    "settings_profiles_delete_modal_description_settings_active": {
+        "message": "Setelan profil %profile_name% untuk lokasi, menyembunyikan lokasi persis Anda, WebRTC, server DNS, dan pengecualian situs web akan dihapus"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Hapus"
@@ -1338,8 +1359,17 @@
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Jangan tampilkan ini lagi"
     },
+    "popup_download_app_modal_title": {
+        "message": "Dapatkan AdGuard VPN untuk komputer Anda"
+    },
+    "popup_download_app_modal_description": {
+        "message": "Ini melindungi lalu lintas internet di semua aplikasi, bukan hanya di browser ini"
+    },
     "popup_download_app_modal_download_btn": {
         "message": "Unduh"
+    },
+    "popup_download_app_modal_why_desktop_app_link": {
+        "message": "Mengapa mendapatkan aplikasi desktop?"
     },
     "popup_stats": {
         "message": "Statistik"

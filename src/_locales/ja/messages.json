@@ -281,6 +281,12 @@
     "settings_webrtc_warning": {
         "message": "一部のメッセンジャー、ストリーミングサービス、またはゲームが正常に動作しなくなる場合があります"
     },
+    "settings_geo_spoofing_label": {
+        "message": "正確な位置情報を隠す"
+    },
+    "settings_geo_spoofing_desc": {
+        "message": "ウェブサイトに位置情報へのアクセスを許可すると、実際の位置情報の代わりにVPNサーバーの位置情報がウェブサイトに渡されます。変更を適用するには、開いているブラウザタブを再読み込みしてください。"
+    },
     "settings_context_menus_title": {
         "message": "ブラウザの右クリックメニューに AdGuard VPN を表示させる"
     },
@@ -357,6 +363,15 @@
     },
     "settings_dns_add_custom_server_info": {
         "message": "既知のDNSプロバイダー"
+    },
+    "settings_dns_add_custom_server_requested_by_hostname": {
+        "message": "<b>%hostname%</b> がこのDNSサーバーの追加を求めています。保存すると、現在のDNSサーバーが置き換えられます。このウェブサイトを信頼できる場合のみ続行してください。"
+    },
+    "settings_dns_add_custom_server_requested_by_website": {
+        "message": "ウェブサイトがこのDNSサーバーの追加を要求しました。アクセス元のウェブサイトを信頼できる場合にのみ追加してください。"
+    },
+    "settings_dns_add_custom_server_requested_address": {
+        "message": "<b>リクエストされたアドレス:</b> %address%"
     },
     "settings_dns_add_custom_server_name": {
         "message": "サーバー名"
@@ -643,8 +658,14 @@
     "settings_profiles_delete_modal_title": {
         "message": "プロファイル「%profile_name% 」を削除しますか？"
     },
+    "settings_profiles_delete_modal_description_settings": {
+        "message": "このプロファイルの設定（ロケーション、正確な位置情報の非表示、WebRTC、DNSサーバー、ウェブサイト除外リスト）は削除されます。"
+    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN は「デフォルト」プロファイルに切り替わります。"
+    },
+    "settings_profiles_delete_modal_description_settings_active": {
+        "message": "「%profile_name%」プロファイルの設定（ロケーション、正確な位置情報の非表示、WebRTC、DNSサーバー、ウェブサイト除外リスト）は削除されます。"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "削除する"
@@ -1338,8 +1359,17 @@
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "今後、この通知を表示しない"
     },
+    "popup_download_app_modal_title": {
+        "message": "PC用AdGuard VPNアプリを手に入れよう"
+    },
+    "popup_download_app_modal_description": {
+        "message": "アプリ版はこのブラウザだけでなく、全アプリのインターネット通信を保護します。"
+    },
     "popup_download_app_modal_download_btn": {
         "message": "ダウンロード"
+    },
+    "popup_download_app_modal_why_desktop_app_link": {
+        "message": "デスクトップアプリのメリット"
     },
     "popup_stats": {
         "message": "統計"

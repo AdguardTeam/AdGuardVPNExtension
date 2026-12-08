@@ -281,6 +281,12 @@
     "settings_webrtc_warning": {
         "message": "Некаторыя мэсанджары, платформы для трансляцый або гульні могуць перастаць працаваць належным чынам"
     },
+    "settings_geo_spoofing_label": {
+        "message": "Схаваць дакладнае месцазнаходжанне"
+    },
+    "settings_geo_spoofing_desc": {
+        "message": "Калі вы дазваляеце сайту доступ да вашага месцазнаходжання, ён атрымлівае месцазнаходжанне VPN-сервера замест вашага рэальнага. Перазагрузіце адкрытыя ўкладкі, каб змены набылі моц"
+    },
     "settings_context_menus_title": {
         "message": "Дадаць AdGuard у кантэкставае меню браўзара"
     },
@@ -357,6 +363,15 @@
     },
     "settings_dns_add_custom_server_info": {
         "message": "Вядомыя пастаўшчыкі DNS"
+    },
+    "settings_dns_add_custom_server_requested_by_hostname": {
+        "message": "<b>%hostname%</b> хоча дадаць гэты DNS-сервер. Яго захаванне заменіць ваш бягучы DNS-сервер. Працягвайце, толькі калі вы давяраеце сайту"
+    },
+    "settings_dns_add_custom_server_requested_by_website": {
+        "message": "Сайт запытаў даданне гэтага DNS-сервера. Дадавайце яго, толькі калі вы давяраеце сайту, з якога прыйшлі."
+    },
+    "settings_dns_add_custom_server_requested_address": {
+        "message": "<b>Запытаны адрас:</b> %address%"
     },
     "settings_dns_add_custom_server_name": {
         "message": "Назва сервера"
@@ -643,8 +658,14 @@
     "settings_profiles_delete_modal_title": {
         "message": "Выдаліць профіль %profile_name%?"
     },
+    "settings_profiles_delete_modal_description_settings": {
+        "message": "Налады профілю для месцазнаходжання, схавання дакладнага месцазнаходжання, WebRTC, DNS-сервера і выключэнняў для сайтаў будуць выдалены"
+    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN пераключыцца на профіль Прадвызначана"
+    },
+    "settings_profiles_delete_modal_description_settings_active": {
+        "message": "Налады профілю %profile_name% для месцазнаходжання, схавання дакладнага месцазнаходжання, WebRTC, DNS-сервера і выключэнняў для сайтаў будуць выдалены"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Выдаліць"
@@ -1338,8 +1359,17 @@
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Больш не паказваць"
     },
+    "popup_download_app_modal_title": {
+        "message": "Атрымайце AdGuard VPN для вашага камп'ютара"
+    },
+    "popup_download_app_modal_description": {
+        "message": "Ён абараняе інтэрнэт-трафік ва ўсіх праграмах, а не толькі ў гэтым браўзеры"
+    },
     "popup_download_app_modal_download_btn": {
         "message": "Спампаваць"
+    },
+    "popup_download_app_modal_why_desktop_app_link": {
+        "message": "Навошта атрымліваць праграму для камп'ютара?"
     },
     "popup_stats": {
         "message": "Статыстыка"

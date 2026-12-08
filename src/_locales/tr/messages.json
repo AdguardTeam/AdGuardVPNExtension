@@ -285,7 +285,7 @@
         "message": "Tam konumu gizle"
     },
     "settings_geo_spoofing_desc": {
-        "message": "Bir sitenin konumunuza erişmesine izin verdiğinizde, gerçek konumunuz yerine VPN sunucusunun konumunu alır. Değişikliğin etkili olması için açık sekmeleri yeniden yükleyin"
+        "message": "Bir sitenin konumunuza erişmesine izin verdiğinizde, site gerçek konumunuz yerine VPN sunucusunun konumunu alır. Değişikliğin etkili olması için açık sekmeleri yeniden yükleyin"
     },
     "settings_context_menus_title": {
         "message": "Tarayıcının sağ tık menüsünde AdGuard VPN'i göster"
@@ -363,6 +363,9 @@
     },
     "settings_dns_add_custom_server_info": {
         "message": "Bilinen DNS sağlayıcıları"
+    },
+    "settings_dns_add_custom_server_requested_by_hostname": {
+        "message": "<b>%hostname%</b> bu DNS sunucusunu eklemek istiyor. Kaydetmek mevcut DNS sunucunuzun yerine geçecektir. Yalnızca siteye güveniyorsanız devam edin"
     },
     "settings_dns_add_custom_server_requested_by_website": {
         "message": "Bir site bu DNS sunucusunu eklemenizi istedi. Yalnızca geldiğiniz siteye güveniyorsanız ekleyin."
@@ -660,6 +663,9 @@
     },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN, Varsayılan profile geçecektir"
+    },
+    "settings_profiles_delete_modal_description_settings_active": {
+        "message": "%profile_name% profilinin konum, tam konumunuzu gizleme, WebRTC, DNS sunucusu ve site istisnaları ayarları silinecektir"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Sil"
@@ -1354,7 +1360,7 @@
         "message": "Bunu tekrar gösterme"
     },
     "popup_download_app_modal_title": {
-        "message": "Bilgisayarın için AdGuard VPN'i edin"
+        "message": "Bilgisayarınız için AdGuard VPN'i edinin"
     },
     "popup_download_app_modal_description": {
         "message": "Sadece bu tarayıcıda değil, tüm uygulamalardaki internet trafiğini korur"

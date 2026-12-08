@@ -281,6 +281,12 @@
     "settings_webrtc_warning": {
         "message": "Některé konverzační aplikace, streamovací platformy nebo hry se možná zastaví fungovat správně"
     },
+    "settings_geo_spoofing_label": {
+        "message": "Skrýt přesnou polohu"
+    },
+    "settings_geo_spoofing_desc": {
+        "message": "Když webu povolíte přístup k vaší poloze, získá polohu serveru VPN místo té vaší skutečné. Aby se změna projevila, znovu načtěte otevřené karty"
+    },
     "settings_context_menus_title": {
         "message": "Zobrazit AdGuard VPN v kontextovém menu prohlížeče"
     },
@@ -357,6 +363,15 @@
     },
     "settings_dns_add_custom_server_info": {
         "message": "Známí poskytovatelé DNS"
+    },
+    "settings_dns_add_custom_server_requested_by_hostname": {
+        "message": "<b>%hostname%</b> chce přidat tento server DNS. Jeho uložením nahradíte svůj stávající server DNS. Pokračujte jen v případě, že webu důvěřujete"
+    },
+    "settings_dns_add_custom_server_requested_by_website": {
+        "message": "Web požádal o přidání tohoto serveru DNS. Přidejte ho jen v případě, že důvěřujete webu, ze kterého přicházíte."
+    },
+    "settings_dns_add_custom_server_requested_address": {
+        "message": "<b>Požadovaná adresa:</b> %address%"
     },
     "settings_dns_add_custom_server_name": {
         "message": "Název serveru"
@@ -643,8 +658,14 @@
     "settings_profiles_delete_modal_title": {
         "message": "Smazat profil %profile_name%?"
     },
+    "settings_profiles_delete_modal_description_settings": {
+        "message": "Nastavení profilu pro polohu, skrývání přesné polohy, WebRTC, server DNS a výjimky pro weby budou smazána"
+    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN se přepne na výchozí profil"
+    },
+    "settings_profiles_delete_modal_description_settings_active": {
+        "message": "Nastavení profilu %profile_name% pro polohu, skrývání přesné polohy, WebRTC, server DNS a výjimky pro weby budou smazána"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Vymazat"
@@ -1338,8 +1359,17 @@
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Znovu nezobrazovat"
     },
+    "popup_download_app_modal_title": {
+        "message": "Získejte AdGuard VPN pro svůj počítač"
+    },
+    "popup_download_app_modal_description": {
+        "message": "Chrání internetový provoz ve všech aplikacích, nejen v tomto prohlížeči"
+    },
     "popup_download_app_modal_download_btn": {
         "message": "Stáhnout"
+    },
+    "popup_download_app_modal_why_desktop_app_link": {
+        "message": "Proč si pořídit aplikaci pro počítač?"
     },
     "popup_stats": {
         "message": "Statistiky"

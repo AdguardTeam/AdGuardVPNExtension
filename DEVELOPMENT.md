@@ -199,19 +199,29 @@ This regenerates `src/background/connectivity/protobufCompiled.js`.
 
 ```bash
 # Upload base English locale
-pnpm locales:upload
+pnpm locales upload
 
 # Download all locales
-pnpm locales:download
+pnpm locales download
 
 # Validate all locales
-pnpm locales:validate
+pnpm locales validate
 
-# Validate major locales only
-pnpm locales:validate --min
+# Check critical errors in all locales and readiness in the required ones
+pnpm locales validate --min
 ```
 
-Configure locale settings in `tasks/locales.js`.
+A stable release requires 100% translation readiness for the locales in
+`required_locales` in `tasks/translations/config.json`. Beta tags skip this
+check. `--min` still fails on invalid translations in any locale. Only the
+readiness check is limited to the required ones. The threshold is
+`threshold_percentage` in the same file.
+
+See [tasks/translations/README.md](tasks/translations/README.md) for the
+script options.
+
+Configure locale settings in `tasks/translations/config.json` and
+`.twosky.json`.
 
 ### Bundle Size Monitoring
 

@@ -281,6 +281,12 @@
     "settings_webrtc_warning": {
         "message": "Някои приложения за съобщения, платформи за стрийминг или игри може да спрат да работят правилно"
     },
+    "settings_geo_spoofing_label": {
+        "message": "Скриване на точното местоположение"
+    },
+    "settings_geo_spoofing_desc": {
+        "message": "Когато разрешите на уебсайт да достъпи местоположението ви, той получава местоположението на VPN сървъра вместо вашето истинско. Презаредете отворените раздели, за да влезе в сила промяната"
+    },
     "settings_context_menus_title": {
         "message": "Показване на AdGuard VPN в контекстното меню на браузъра"
     },
@@ -357,6 +363,15 @@
     },
     "settings_dns_add_custom_server_info": {
         "message": "Познати DNS доставчици"
+    },
+    "settings_dns_add_custom_server_requested_by_hostname": {
+        "message": "<b>%hostname%</b> иска да добави този DNS сървър. Запазването му ще замени текущия ви DNS сървър. Продължете само ако се доверявате на уебсайта"
+    },
+    "settings_dns_add_custom_server_requested_by_website": {
+        "message": "Уебсайт поиска да добави този DNS сървър. Добавете го само ако се доверявате на уебсайта, от който идвате."
+    },
+    "settings_dns_add_custom_server_requested_address": {
+        "message": "<b>Заявен адрес:</b> %address%"
     },
     "settings_dns_add_custom_server_name": {
         "message": "Име на сървъра"
@@ -643,8 +658,14 @@
     "settings_profiles_delete_modal_title": {
         "message": "Да се изтрие ли профилът %profile_name%?"
     },
+    "settings_profiles_delete_modal_description_settings": {
+        "message": "Настройките на профила за локация, скриване на точното местоположение, WebRTC, DNS сървър и изключения за уебсайтове ще бъдат изтрити"
+    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN ще превключи към профила Default"
+    },
+    "settings_profiles_delete_modal_description_settings_active": {
+        "message": "Настройките на профил %profile_name% за локация, скриване на точното местоположение, WebRTC, DNS сървър и изключения за уебсайтове ще бъдат изтрити"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Изтрий"
@@ -1338,8 +1359,17 @@
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Не го показвай отново"
     },
+    "popup_download_app_modal_title": {
+        "message": "Вземете AdGuard VPN за вашия компютър"
+    },
+    "popup_download_app_modal_description": {
+        "message": "Той защитава интернет трафика във всички приложения, не само в този браузър"
+    },
     "popup_download_app_modal_download_btn": {
         "message": "Изтегляне"
+    },
+    "popup_download_app_modal_why_desktop_app_link": {
+        "message": "Защо да вземете приложението за компютър?"
     },
     "popup_stats": {
         "message": "Статистики"

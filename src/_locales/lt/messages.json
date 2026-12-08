@@ -281,6 +281,12 @@
     "settings_webrtc_warning": {
         "message": "Kai kurios susirašinėjimo programėlės, transliacijos platformos ar žaidimai gali nustoti tinkamai veikti"
     },
+    "settings_geo_spoofing_label": {
+        "message": "Slėpti tikslią vietą"
+    },
+    "settings_geo_spoofing_desc": {
+        "message": "Kai leidžiate svetainei pasiekti jūsų vietą, ji gauna VPN serverio vietą, o ne tikrąją jūsų. Įkelkite atidarytus skirtukus iš naujo, kad pakeitimas įsigaliotų"
+    },
     "settings_context_menus_title": {
         "message": "Rodyti AdGuard VPN naršyklės kontekstini meniu"
     },
@@ -357,6 +363,15 @@
     },
     "settings_dns_add_custom_server_info": {
         "message": "Žinomi DNS teikėjai"
+    },
+    "settings_dns_add_custom_server_requested_by_hostname": {
+        "message": "<b>%hostname%</b> nori pridėti šį DNS serverį. Jį išsaugojus bus pakeistas dabartinis DNS serveris. Tęskite tik jei pasitikite svetaine"
+    },
+    "settings_dns_add_custom_server_requested_by_website": {
+        "message": "Svetainė paprašė pridėti šį DNS serverį. Pridėkite tik jei pasitikite svetaine, iš kurios atėjote."
+    },
+    "settings_dns_add_custom_server_requested_address": {
+        "message": "<b>Prašomas adresas:</b> %address%"
     },
     "settings_dns_add_custom_server_name": {
         "message": "Serverio pavadinimas"
@@ -643,8 +658,14 @@
     "settings_profiles_delete_modal_title": {
         "message": "Ištrinti profilį %profile_name%?"
     },
+    "settings_profiles_delete_modal_description_settings": {
+        "message": "Profilio nustatymai, skirti vietai, tikslios vietos slėpimui, WebRTC, DNS serveriui ir svetainių išimtims, bus ištrinti"
+    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN persijungs į Numatytąjį profilį"
+    },
+    "settings_profiles_delete_modal_description_settings_active": {
+        "message": "Profilio %profile_name% nustatymai, skirti vietai, tikslios vietos slėpimui, WebRTC, DNS serveriui ir svetainių išimtims, bus ištrinti"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Ištrinti"
@@ -1338,8 +1359,17 @@
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Nerodyti šio pranešimo"
     },
+    "popup_download_app_modal_title": {
+        "message": "Gaukite „AdGuard VPN“ savo kompiuteriui"
+    },
+    "popup_download_app_modal_description": {
+        "message": "Jis apsaugo interneto srautą visose programose, ne tik šioje naršyklėje"
+    },
     "popup_download_app_modal_download_btn": {
         "message": "Atsiunčiama"
+    },
+    "popup_download_app_modal_why_desktop_app_link": {
+        "message": "Kodėl verta gauti kompiuterio programą?"
     },
     "popup_stats": {
         "message": "Statistika"

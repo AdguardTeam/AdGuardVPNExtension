@@ -281,6 +281,12 @@
     "settings_webrtc_warning": {
         "message": "Некои апликации за пораки, платформи за стриминг или игри може да престанат да работат правилно"
     },
+    "settings_geo_spoofing_label": {
+        "message": "Сокриј точна локација"
+    },
+    "settings_geo_spoofing_desc": {
+        "message": "Кога дозволувате веб-страница да пристапи до вашата локација, таа ја добива локацијата на VPN-серверот наместо вашата вистинска. Вчитајте ги повторно отворените јазичиња за промената да стапи на сила"
+    },
     "settings_context_menus_title": {
         "message": "Прикажи AdGuard VPN во контекстното мени на прелистувачот"
     },
@@ -357,6 +363,15 @@
     },
     "settings_dns_add_custom_server_info": {
         "message": "Познати DNS провајдери"
+    },
+    "settings_dns_add_custom_server_requested_by_hostname": {
+        "message": "<b>%hostname%</b> сака да го додаде овој DNS-сервер. Неговото зачувување ќе го замени вашиот тековен DNS-сервер. Продолжете само ако ѝ верувате на веб-страницата"
+    },
+    "settings_dns_add_custom_server_requested_by_website": {
+        "message": "Веб-страница побара да се додаде овој DNS-сервер. Додајте го само ако ѝ верувате на веб-страницата од која дојдовте."
+    },
+    "settings_dns_add_custom_server_requested_address": {
+        "message": "<b>Барана адреса:</b> %address%"
     },
     "settings_dns_add_custom_server_name": {
         "message": "Име на серверот"
@@ -643,8 +658,14 @@
     "settings_profiles_delete_modal_title": {
         "message": "Избриши профил %profile_name%?"
     },
+    "settings_profiles_delete_modal_description_settings": {
+        "message": "Ќе бидат избришани поставките на профилот за локација, сокривање на точната локација, WebRTC, DNS-сервер и исклучоци за веб-страници"
+    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN ќе се префрли на стандардниот профил"
+    },
+    "settings_profiles_delete_modal_description_settings_active": {
+        "message": "Ќе бидат избришани поставките на профилот %profile_name% за локација, сокривање на точната локација, WebRTC, DNS-сервер и исклучоци за веб-страници"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Избриши"
@@ -1338,8 +1359,17 @@
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Не го покажувај ова повторно"
     },
+    "popup_download_app_modal_title": {
+        "message": "Земете AdGuard VPN за вашиот компјутер"
+    },
+    "popup_download_app_modal_description": {
+        "message": "Го штити интернет сообраќајот во сите апликации, не само во овој прелистувач"
+    },
     "popup_download_app_modal_download_btn": {
         "message": "Преземи"
+    },
+    "popup_download_app_modal_why_desktop_app_link": {
+        "message": "Зошто да ја земете апликацијата за компјутер?"
     },
     "popup_stats": {
         "message": "Статистика"

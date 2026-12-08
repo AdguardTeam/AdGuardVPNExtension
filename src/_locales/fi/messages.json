@@ -281,6 +281,12 @@
     "settings_webrtc_warning": {
         "message": "Jotkin viestisovellukset, suoratoistopalvelut tai pelit saattavat lakata toimimasta kunnolla"
     },
+    "settings_geo_spoofing_label": {
+        "message": "Piilota tarkka sijainti"
+    },
+    "settings_geo_spoofing_desc": {
+        "message": "Kun annat verkkosivuston käyttää sijaintiasi, se saa VPN-palvelimen sijainnin oikean sijaintisi sijaan. Lataa avoimet välilehdet uudelleen, jotta muutos astuu voimaan"
+    },
     "settings_context_menus_title": {
         "message": "AdGuard VPN:n näyttäminen selaimen pikavalikossa"
     },
@@ -357,6 +363,15 @@
     },
     "settings_dns_add_custom_server_info": {
         "message": "Tunnetut DNS-palveluntarjoajat"
+    },
+    "settings_dns_add_custom_server_requested_by_hostname": {
+        "message": "<b>%hostname%</b> haluaa lisätä tämän DNS-palvelimen. Sen tallentaminen korvaa nykyisen DNS-palvelimesi. Jatka vain, jos luotat verkkosivustoon"
+    },
+    "settings_dns_add_custom_server_requested_by_website": {
+        "message": "Jokin verkkosivusto pyysi lisäämään tämän DNS-palvelimen. Lisää se vain, jos luotat sivustoon, josta tulit."
+    },
+    "settings_dns_add_custom_server_requested_address": {
+        "message": "<b>Pyydetty osoite:</b> %address%"
     },
     "settings_dns_add_custom_server_name": {
         "message": "Palvelimen nimi"
@@ -590,7 +605,7 @@
         "message": "Hallitse profiileja"
     },
     "settings_profiles_subtitle": {
-        "message": "Käytä VPN: ää eri tilanteissa, kuten töissä, kotona, lasten kanssa tai muussa. Luo profiili ja määritä sille ensisijainen sijainti, DNS-palvelin ja poikkeukset"
+        "message": "Käytä VPN:ää eri tilanteissa, kuten töissä, kotona, lasten kanssa tai muissa. Luo profiili ja määritä sille ensisijainen sijainti, DNS-palvelin ja poikkeukset"
     },
     "settings_profiles_default_name": {
         "message": "Oletus"
@@ -643,8 +658,14 @@
     "settings_profiles_delete_modal_title": {
         "message": "Poista %profile_name% profiili?"
     },
+    "settings_profiles_delete_modal_description_settings": {
+        "message": "Profiilin asetukset sijainnille, tarkan sijainnin piilottamiselle, WebRTC:lle, DNS-palvelimelle ja verkkosivustojen poikkeuksille poistetaan"
+    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN vaihtaa oletusprofiiliin"
+    },
+    "settings_profiles_delete_modal_description_settings_active": {
+        "message": "%profile_name%-profiilin asetukset sijainnille, tarkan sijainnin piilottamiselle, WebRTC:lle, DNS-palvelimelle ja verkkosivustojen poikkeuksille poistetaan"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Poista"
@@ -1338,8 +1359,17 @@
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Älä näytä uudelleen"
     },
+    "popup_download_app_modal_title": {
+        "message": "Hanki AdGuard VPN tietokoneellesi"
+    },
+    "popup_download_app_modal_description": {
+        "message": "Se suojaa internetliikennettä kaikissa sovelluksissa, ei vain tässä selaimessa"
+    },
     "popup_download_app_modal_download_btn": {
         "message": "Lataa"
+    },
+    "popup_download_app_modal_why_desktop_app_link": {
+        "message": "Miksi hankkia työpöytäsovellus?"
     },
     "popup_stats": {
         "message": "Tilastot"

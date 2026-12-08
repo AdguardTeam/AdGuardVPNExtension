@@ -281,6 +281,12 @@
     "settings_webrtc_warning": {
         "message": "Unele aplicații de mesagerie, platforme de streaming sau jocuri pot înceta să funcționeze corect"
     },
+    "settings_geo_spoofing_label": {
+        "message": "Ascunde locația exactă"
+    },
+    "settings_geo_spoofing_desc": {
+        "message": "Când permiteți unui site web să vă acceseze locația, acesta primește locația serverului VPN în loc de locația dvs. reală. Reîncărcați filele deschise pentru ca modificarea să intre în vigoare"
+    },
     "settings_context_menus_title": {
         "message": "Afisați AdGuard VPN în meniul contextual al browserului"
     },
@@ -357,6 +363,15 @@
     },
     "settings_dns_add_custom_server_info": {
         "message": "Furnizori DNS cunoscuți"
+    },
+    "settings_dns_add_custom_server_requested_by_hostname": {
+        "message": "<b>%hostname%</b> dorește să adauge acest server DNS. Salvarea acestuia va înlocui serverul DNS actual. Continuați doar dacă aveți încredere în site-ul web"
+    },
+    "settings_dns_add_custom_server_requested_by_website": {
+        "message": "Un site web a solicitat adăugarea acestui server DNS. Adăugați-l doar dacă aveți încredere în site-ul web de unde ați venit."
+    },
+    "settings_dns_add_custom_server_requested_address": {
+        "message": "<b>Adresă solicitată:</b> %address%"
     },
     "settings_dns_add_custom_server_name": {
         "message": "Nume de server"
@@ -643,8 +658,14 @@
     "settings_profiles_delete_modal_title": {
         "message": "Ștergeți profilul %profile_name%?"
     },
+    "settings_profiles_delete_modal_description_settings": {
+        "message": "Setările profilului pentru locație, ascunderea locației exacte, WebRTC, serverul DNS și excluderile pentru site-uri web vor fi șterse"
+    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN va comuta la profilul Implicit"
+    },
+    "settings_profiles_delete_modal_description_settings_active": {
+        "message": "Setările profilului %profile_name% pentru locație, ascunderea locației exacte, WebRTC, serverul DNS și excluderile pentru site-uri web vor fi șterse"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Ștergere"
@@ -1338,8 +1359,17 @@
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Nu mai arăta asta"
     },
+    "popup_download_app_modal_title": {
+        "message": "Obțineți AdGuard VPN pentru computerul dvs."
+    },
+    "popup_download_app_modal_description": {
+        "message": "Protejează traficul de internet în toate aplicațiile, nu doar în acest browser"
+    },
     "popup_download_app_modal_download_btn": {
         "message": "Descarcă"
+    },
+    "popup_download_app_modal_why_desktop_app_link": {
+        "message": "De ce să obțineți aplicația desktop?"
     },
     "popup_stats": {
         "message": "Statistici"

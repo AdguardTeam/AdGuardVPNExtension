@@ -281,6 +281,12 @@
     "settings_webrtc_warning": {
         "message": "Es posible que algunos servicios de mensajería, plataformas de streaming o juegos dejen de funcionar correctamente"
     },
+    "settings_geo_spoofing_label": {
+        "message": "Ocultar la ubicación precisa"
+    },
+    "settings_geo_spoofing_desc": {
+        "message": "Cuando permites que un sitio web acceda a tu ubicación, recibe la ubicación del servidor VPN en lugar de la tuya. Recarga las pestañas abiertas para que el cambio surta efecto"
+    },
     "settings_context_menus_title": {
         "message": "Mostrar AdGuard VPN en el menú contextual del navegador"
     },
@@ -357,6 +363,15 @@
     },
     "settings_dns_add_custom_server_info": {
         "message": "Proveedores de DNS conocidos"
+    },
+    "settings_dns_add_custom_server_requested_by_hostname": {
+        "message": "<b>%hostname%</b> quiere añadir este servidor DNS. Guardarlo reemplazará tu servidor DNS actual. Continúa solo si confías en el sitio web"
+    },
+    "settings_dns_add_custom_server_requested_by_website": {
+        "message": "Un sitio web ha pedido añadir este servidor DNS. Añádelo solo si confías en el sitio web del que vienes."
+    },
+    "settings_dns_add_custom_server_requested_address": {
+        "message": "<b>Dirección solicitada:</b> %address%"
     },
     "settings_dns_add_custom_server_name": {
         "message": "Nombre del servidor"
@@ -643,8 +658,14 @@
     "settings_profiles_delete_modal_title": {
         "message": "¿Eliminar el perfil %profile_name%?"
     },
+    "settings_profiles_delete_modal_description_settings": {
+        "message": "Se eliminará la configuración del perfil de ubicación, ocultación de la ubicación precisa, WebRTC, servidor DNS y exclusiones de sitios web"
+    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN cambiará al perfil predeterminado"
+    },
+    "settings_profiles_delete_modal_description_settings_active": {
+        "message": "Se eliminará la configuración del perfil %profile_name% de ubicación, ocultación de la ubicación precisa, WebRTC, servidor DNS y exclusiones de sitios web"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Eliminar"
@@ -1338,8 +1359,17 @@
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "No vuelvas a mostrarlo"
     },
+    "popup_download_app_modal_title": {
+        "message": "Consigue AdGuard VPN para tu ordenador"
+    },
+    "popup_download_app_modal_description": {
+        "message": "Protege el tráfico de Internet en todas las apps, no solo en este navegador"
+    },
     "popup_download_app_modal_download_btn": {
         "message": "Descargar"
+    },
+    "popup_download_app_modal_why_desktop_app_link": {
+        "message": "¿Por qué conseguir la app de escritorio?"
     },
     "popup_stats": {
         "message": "Estadísticas"

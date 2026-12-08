@@ -281,6 +281,12 @@
     "settings_webrtc_warning": {
         "message": "Ορισμένες εφαρμογές ανταλλαγής μηνυμάτων, πλατφόρμες ροής ή παιχνίδια ενδέχεται να σταματήσουν να λειτουργούν σωστά."
     },
+    "settings_geo_spoofing_label": {
+        "message": "Απόκρυψη ακριβούς τοποθεσίας"
+    },
+    "settings_geo_spoofing_desc": {
+        "message": "Όταν επιτρέπετε σε έναν ιστότοπο να έχει πρόσβαση στην τοποθεσία σας, λαμβάνει την τοποθεσία του διακομιστή VPN αντί της πραγματικής σας. Επαναφορτώστε τις ανοιχτές καρτέλες για να εφαρμοστεί η αλλαγή"
+    },
     "settings_context_menus_title": {
         "message": "Εμφάνιση του AdGuard VPN στο μενού περιβάλλοντος του προγράμματος περιήγησης"
     },
@@ -357,6 +363,15 @@
     },
     "settings_dns_add_custom_server_info": {
         "message": "Γνωστοί πάροχοι DNS"
+    },
+    "settings_dns_add_custom_server_requested_by_hostname": {
+        "message": "Το <b>%hostname%</b> θέλει να προσθέσει αυτόν τον διακομιστή DNS. Η αποθήκευσή του θα αντικαταστήσει τον τρέχοντα διακομιστή DNS σας. Συνεχίστε μόνο αν εμπιστεύεστε τον ιστότοπο"
+    },
+    "settings_dns_add_custom_server_requested_by_website": {
+        "message": "Ένας ιστότοπος ζήτησε να προστεθεί αυτός ο διακομιστής DNS. Προσθέστε τον μόνο αν εμπιστεύεστε τον ιστότοπο από τον οποίο προέρχεστε."
+    },
+    "settings_dns_add_custom_server_requested_address": {
+        "message": "<b>Ζητούμενη διεύθυνση:</b> %address%"
     },
     "settings_dns_add_custom_server_name": {
         "message": "Όνομα διακομιστή"
@@ -643,8 +658,14 @@
     "settings_profiles_delete_modal_title": {
         "message": "Διαγραφή προφίλ %profile_name%;"
     },
+    "settings_profiles_delete_modal_description_settings": {
+        "message": "Οι ρυθμίσεις του προφίλ για την τοποθεσία, την απόκρυψη της ακριβούς τοποθεσίας, το WebRTC, τον διακομιστή DNS και τις εξαιρέσεις ιστοτόπων θα διαγραφούν"
+    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "Το AdGuard VPN θα αλλάξει στο προφίλ Προεπιλογή"
+    },
+    "settings_profiles_delete_modal_description_settings_active": {
+        "message": "Οι ρυθμίσεις του προφίλ %profile_name% για την τοποθεσία, την απόκρυψη της ακριβούς τοποθεσίας, το WebRTC, τον διακομιστή DNS και τις εξαιρέσεις ιστοτόπων θα διαγραφούν"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Διαγραφή"
@@ -1338,8 +1359,17 @@
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Να μην εμφανιστεί ξανά"
     },
+    "popup_download_app_modal_title": {
+        "message": "Αποκτήστε το AdGuard VPN για τον υπολογιστή σας"
+    },
+    "popup_download_app_modal_description": {
+        "message": "Προστατεύει την κίνηση στο διαδίκτυο σε όλες τις εφαρμογές, όχι μόνο σε αυτό το πρόγραμμα περιήγησης"
+    },
     "popup_download_app_modal_download_btn": {
         "message": "Λήψη"
+    },
+    "popup_download_app_modal_why_desktop_app_link": {
+        "message": "Γιατί να αποκτήσετε την εφαρμογή για υπολογιστή;"
     },
     "popup_stats": {
         "message": "Στατιστικά"

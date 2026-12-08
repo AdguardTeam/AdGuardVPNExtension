@@ -281,6 +281,12 @@
     "settings_webrtc_warning": {
         "message": "部分即时通讯软件、流媒体平台或游戏可能无法正常运行。"
     },
+    "settings_geo_spoofing_label": {
+        "message": "隐藏精确位置"
+    },
+    "settings_geo_spoofing_desc": {
+        "message": "当您允许网站访问您的位置时，网站获取的是 VPN 服务器的位置，而不是您的真实位置。请重新加载已打开的标签页以使更改生效"
+    },
     "settings_context_menus_title": {
         "message": "在浏览器上下文菜单中显示 AdGuard VPN"
     },
@@ -358,6 +364,15 @@
     "settings_dns_add_custom_server_info": {
         "message": "已知的 DNS 提供商"
     },
+    "settings_dns_add_custom_server_requested_by_hostname": {
+        "message": "<b>%hostname%</b> 想要添加此 DNS 服务器。保存后将替换您当前的 DNS 服务器。仅在您信任该网站时才继续"
+    },
+    "settings_dns_add_custom_server_requested_by_website": {
+        "message": "有网站请求添加此 DNS 服务器。仅在您信任来源网站时才添加。"
+    },
+    "settings_dns_add_custom_server_requested_address": {
+        "message": "<b>请求的地址：</b>%address%"
+    },
     "settings_dns_add_custom_server_name": {
         "message": "服务器名称"
     },
@@ -374,7 +389,7 @@
         "message": "无效的服务器地址"
     },
     "settings_dns_add_custom_server_duplicate_address": {
-        "message": "DNS 服务器添加成功"
+        "message": "此 DNS 服务器已添加"
     },
     "settings_dns_add_custom_server_too_long_name": {
         "message": "服务器名称超出了 %max% 个字符的限制（当前为 %current%）"
@@ -643,8 +658,14 @@
     "settings_profiles_delete_modal_title": {
         "message": "删除个人档案「%profile_name%」？"
     },
+    "settings_profiles_delete_modal_description_settings": {
+        "message": "该配置文件的位置、隐藏您的精确位置、WebRTC、DNS 服务器和网站排除项设置将被删除"
+    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN 将切换到默认个人档案"
+    },
+    "settings_profiles_delete_modal_description_settings_active": {
+        "message": "%profile_name% 配置文件的位置、隐藏您的精确位置、WebRTC、DNS 服务器和网站排除项设置将被删除"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "删除"
@@ -1338,8 +1359,17 @@
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "不再显示此提示"
     },
+    "popup_download_app_modal_title": {
+        "message": "为您的计算机获取 AdGuard VPN"
+    },
+    "popup_download_app_modal_description": {
+        "message": "它可以保护所有应用中的互联网流量，而不只是此浏览器中的流量"
+    },
     "popup_download_app_modal_download_btn": {
         "message": "下载"
+    },
+    "popup_download_app_modal_why_desktop_app_link": {
+        "message": "为什么要获取桌面应用？"
     },
     "popup_stats": {
         "message": "统计"

@@ -281,6 +281,12 @@
     "settings_webrtc_warning": {
         "message": "Sesetengah messenger, platform penstriman atau permainan mungkin berhenti berfungsi dengan baik"
     },
+    "settings_geo_spoofing_label": {
+        "message": "Sembunyikan lokasi tepat"
+    },
+    "settings_geo_spoofing_desc": {
+        "message": "Apabila anda membenarkan laman web mengakses lokasi anda, ia mendapat lokasi pelayan VPN dan bukan lokasi sebenar anda. Muat semula tab yang terbuka supaya perubahan berkuat kuasa"
+    },
     "settings_context_menus_title": {
         "message": "Paparkan AdGuard VPN dalam menu konteks pelayar"
     },
@@ -357,6 +363,15 @@
     },
     "settings_dns_add_custom_server_info": {
         "message": "Pembekal DNS yang dikenali"
+    },
+    "settings_dns_add_custom_server_requested_by_hostname": {
+        "message": "<b>%hostname%</b> mahu menambah pelayan DNS ini. Menyimpannya akan menggantikan pelayan DNS semasa anda. Teruskan hanya jika anda mempercayai laman web tersebut"
+    },
+    "settings_dns_add_custom_server_requested_by_website": {
+        "message": "Laman web meminta untuk menambah pelayan DNS ini. Tambah hanya jika anda mempercayai laman web asal anda."
+    },
+    "settings_dns_add_custom_server_requested_address": {
+        "message": "<b>Alamat diminta:</b> %address%"
     },
     "settings_dns_add_custom_server_name": {
         "message": "Nama pelayan"
@@ -643,8 +658,14 @@
     "settings_profiles_delete_modal_title": {
         "message": "Padam profil %profile_name%?"
     },
+    "settings_profiles_delete_modal_description_settings": {
+        "message": "Tetapan profil untuk lokasi, menyembunyikan lokasi tepat anda, WebRTC, pelayan DNS dan pengecualian laman web akan dipadamkan"
+    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN akan beralih ke profil Lalai"
+    },
+    "settings_profiles_delete_modal_description_settings_active": {
+        "message": "Tetapan profil %profile_name% untuk lokasi, menyembunyikan lokasi tepat anda, WebRTC, pelayan DNS dan pengecualian laman web akan dipadamkan"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Padam"
@@ -1338,8 +1359,17 @@
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Jangan tunjuk ini lagi"
     },
+    "popup_download_app_modal_title": {
+        "message": "Dapatkan AdGuard VPN untuk komputer anda"
+    },
+    "popup_download_app_modal_description": {
+        "message": "Ia melindungi trafik Internet dalam semua aplikasi, bukan hanya dalam pelayar ini"
+    },
     "popup_download_app_modal_download_btn": {
         "message": "Muat turun"
+    },
+    "popup_download_app_modal_why_desktop_app_link": {
+        "message": "Mengapa perlu mendapatkan aplikasi desktop?"
     },
     "popup_stats": {
         "message": "Statistik"

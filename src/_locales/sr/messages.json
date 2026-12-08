@@ -281,6 +281,12 @@
     "settings_webrtc_warning": {
         "message": "Neki programi za dopisivanje, platforme za streaming ili igre možda neće raditi ispravno"
     },
+    "settings_geo_spoofing_label": {
+        "message": "Sakrij tačnu lokaciju"
+    },
+    "settings_geo_spoofing_desc": {
+        "message": "Kada dozvolite veb-sajtu pristup vašoj lokaciji, on dobija lokaciju VPN servera umesto vaše stvarne. Ponovo učitajte otvorene kartice da bi promena stupila na snagu"
+    },
     "settings_context_menus_title": {
         "message": "Prikaži AdGuard VPN u kontekstnom meniju preglednika"
     },
@@ -357,6 +363,15 @@
     },
     "settings_dns_add_custom_server_info": {
         "message": "Poznati DNS dobavljači"
+    },
+    "settings_dns_add_custom_server_requested_by_hostname": {
+        "message": "<b>%hostname%</b> želi da doda ovaj DNS server. Njegovim čuvanjem zamenićete trenutni DNS server. Nastavite samo ako verujete veb-sajtu"
+    },
+    "settings_dns_add_custom_server_requested_by_website": {
+        "message": "Veb-sajt je zatražio dodavanje ovog DNS servera. Dodajte ga samo ako verujete veb-sajtu sa kog ste došli."
+    },
+    "settings_dns_add_custom_server_requested_address": {
+        "message": "<b>Zatražena adresa:</b> %address%"
     },
     "settings_dns_add_custom_server_name": {
         "message": "Ime servera"
@@ -643,8 +658,14 @@
     "settings_profiles_delete_modal_title": {
         "message": "Obrisati profil %profile_name%?"
     },
+    "settings_profiles_delete_modal_description_settings": {
+        "message": "Postavke profila za lokaciju, skrivanje tačne lokacije, WebRTC, DNS server i izuzetke za veb-sajtove biće izbrisane"
+    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN će se prebaciti na Default profil"
+    },
+    "settings_profiles_delete_modal_description_settings_active": {
+        "message": "Postavke profila %profile_name% za lokaciju, skrivanje tačne lokacije, WebRTC, DNS server i izuzetke za veb-sajtove biće izbrisane"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Izbriši"
@@ -1338,8 +1359,17 @@
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Ne prikazuj ovo ponovo"
     },
+    "popup_download_app_modal_title": {
+        "message": "Nabavite AdGuard VPN za svoj računar"
+    },
+    "popup_download_app_modal_description": {
+        "message": "Štiti internet saobraćaj u svim aplikacijama, ne samo u ovom pregledaču"
+    },
     "popup_download_app_modal_download_btn": {
         "message": "Preuzmi"
+    },
+    "popup_download_app_modal_why_desktop_app_link": {
+        "message": "Zašto nabaviti aplikaciju za računar?"
     },
     "popup_stats": {
         "message": "Statistiku"

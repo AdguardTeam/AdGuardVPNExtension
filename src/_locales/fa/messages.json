@@ -281,6 +281,12 @@
     "settings_webrtc_warning": {
         "message": "برخی پیام‌رسان‌ها، پلتفرم‌های پخش برخط یا بازی‌ها ممکن است به درستی کار نکنند"
     },
+    "settings_geo_spoofing_label": {
+        "message": "پنهان کردن مکان دقیق"
+    },
+    "settings_geo_spoofing_desc": {
+        "message": "وقتی به یک وب‌سایت اجازه می‌دهید به مکان شما دسترسی داشته باشد، مکان سرور VPN را به‌جای مکان واقعی شما دریافت می‌کند. برای اعمال تغییر، زبانه‌های باز را دوباره بارگذاری کنید"
+    },
     "settings_context_menus_title": {
         "message": "نمایش AdGuard VPN در منوی زمینه مرورگر"
     },
@@ -357,6 +363,15 @@
     },
     "settings_dns_add_custom_server_info": {
         "message": "ارائه دهندگان DNS شناخته شده"
+    },
+    "settings_dns_add_custom_server_requested_by_hostname": {
+        "message": "<b>%hostname%</b> می‌خواهد این سرور DNS را اضافه کند. ذخیره آن، سرور DNS فعلی شما را جایگزین می‌کند. تنها در صورت اعتماد به وب‌سایت ادامه دهید"
+    },
+    "settings_dns_add_custom_server_requested_by_website": {
+        "message": "یک وب‌سایت درخواست افزودن این سرور DNS را داد. تنها در صورتی آن را اضافه کنید که به وب‌سایتی که از آن آمده‌اید اعتماد دارید."
+    },
+    "settings_dns_add_custom_server_requested_address": {
+        "message": "<b>نشانی درخواستی:</b> %address%"
     },
     "settings_dns_add_custom_server_name": {
         "message": "نام سرور"
@@ -643,8 +658,14 @@
     "settings_profiles_delete_modal_title": {
         "message": "حذف نمایه %profile_name%؟"
     },
+    "settings_profiles_delete_modal_description_settings": {
+        "message": "تنظیمات نمایه برای مکان، پنهان کردن مکان دقیق شما، WebRTC، سرور DNS و استثناهای وب‌سایت حذف خواهد شد"
+    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN به نمایه پیش‌فرض تغییر خواهد کرد"
+    },
+    "settings_profiles_delete_modal_description_settings_active": {
+        "message": "تنظیمات نمایه %profile_name% برای مکان، پنهان کردن مکان دقیق شما، WebRTC، سرور DNS و استثناهای وب‌سایت حذف خواهد شد"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "حذف"
@@ -1338,8 +1359,17 @@
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "اینو دیگه نشون نده"
     },
+    "popup_download_app_modal_title": {
+        "message": "AdGuard VPN را برای رایانه خود دریافت کنید"
+    },
+    "popup_download_app_modal_description": {
+        "message": "از ترافیک اینترنت در همه برنامه‌ها، نه فقط در این مرورگر، محافظت می‌کند"
+    },
     "popup_download_app_modal_download_btn": {
         "message": "دانلود"
+    },
+    "popup_download_app_modal_why_desktop_app_link": {
+        "message": "چرا برنامه دسکتاپ را دریافت کنیم؟"
     },
     "popup_stats": {
         "message": "آمار"

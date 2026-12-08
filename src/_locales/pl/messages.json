@@ -281,6 +281,12 @@
     "settings_webrtc_warning": {
         "message": "Niektóre komunikatory, platformy streamingowe lub gry mogą przestać działać prawidłowo"
     },
+    "settings_geo_spoofing_label": {
+        "message": "Ukryj dokładną lokalizację"
+    },
+    "settings_geo_spoofing_desc": {
+        "message": "Gdy zezwolisz witrynie na dostęp do swojej lokalizacji, otrzyma ona lokalizację serwera VPN zamiast Twojej rzeczywistej. Przeładuj otwarte karty, aby zmiana zaczęła obowiązywać"
+    },
     "settings_context_menus_title": {
         "message": "Wyświetl AdGuard VPN w menu kontekstowym przeglądarki"
     },
@@ -357,6 +363,15 @@
     },
     "settings_dns_add_custom_server_info": {
         "message": "Znani dostawcy DNS"
+    },
+    "settings_dns_add_custom_server_requested_by_hostname": {
+        "message": "<b>%hostname%</b> chce dodać ten serwer DNS. Zapisanie go zastąpi bieżący serwer DNS. Kontynuuj tylko, jeśli ufasz witrynie"
+    },
+    "settings_dns_add_custom_server_requested_by_website": {
+        "message": "Witryna poprosiła o dodanie tego serwera DNS. Dodaj go tylko, jeśli ufasz witrynie, z której pochodzisz."
+    },
+    "settings_dns_add_custom_server_requested_address": {
+        "message": "<b>Żądany adres:</b> %address%"
     },
     "settings_dns_add_custom_server_name": {
         "message": "Nazwa Serwera"
@@ -566,7 +581,7 @@
         "message": "Czy chcesz usunąć całą listę wykluczeń?"
     },
     "settings_exclusion_title": {
-        "message": "Wyjątki"
+        "message": "Wykluczenia"
     },
     "settings_exclusion_general_state": {
         "message": "VPN jest włączony wszędzie z wyjątkiem określonych stron internetowych"
@@ -643,8 +658,14 @@
     "settings_profiles_delete_modal_title": {
         "message": "Usuń profil %profile_name%?"
     },
+    "settings_profiles_delete_modal_description_settings": {
+        "message": "Ustawienia profilu dotyczące lokalizacji, ukrywania dokładnej lokalizacji, WebRTC, serwera DNS i wykluczeń witryn zostaną usunięte"
+    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN przełączy się na profil domyślny"
+    },
+    "settings_profiles_delete_modal_description_settings_active": {
+        "message": "Ustawienia profilu %profile_name% dotyczące lokalizacji, ukrywania dokładnej lokalizacji, WebRTC, serwera DNS i wykluczeń witryn zostaną usunięte"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Usuń"
@@ -1338,8 +1359,17 @@
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Nie pokazuj ponownie"
     },
+    "popup_download_app_modal_title": {
+        "message": "Pobierz AdGuard VPN na swój komputer"
+    },
+    "popup_download_app_modal_description": {
+        "message": "Chroni ruch internetowy we wszystkich aplikacjach, nie tylko w tej przeglądarce"
+    },
     "popup_download_app_modal_download_btn": {
         "message": "Pobierz"
+    },
+    "popup_download_app_modal_why_desktop_app_link": {
+        "message": "Dlaczego warto pobrać aplikację na komputer?"
     },
     "popup_stats": {
         "message": "Statystyki"

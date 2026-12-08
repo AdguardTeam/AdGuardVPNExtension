@@ -281,6 +281,12 @@
     "settings_webrtc_warning": {
         "message": "Vissa meddelandeappar, streamingplattformar eller spel kan sluta fungera korrekt"
     },
+    "settings_geo_spoofing_label": {
+        "message": "Dölj exakt plats"
+    },
+    "settings_geo_spoofing_desc": {
+        "message": "När du låter en webbplats komma åt din plats får den VPN-serverns plats i stället för din riktiga. Läs in öppna flikar igen för att ändringen ska träda i kraft"
+    },
     "settings_context_menus_title": {
         "message": "Visa AdGuard VPN i webbläsarens meny"
     },
@@ -357,6 +363,15 @@
     },
     "settings_dns_add_custom_server_info": {
         "message": "Kända DNS-leverantörer"
+    },
+    "settings_dns_add_custom_server_requested_by_hostname": {
+        "message": "<b>%hostname%</b> vill lägga till den här DNS-servern. Om du sparar den ersätts din nuvarande DNS-server. Fortsätt bara om du litar på webbplatsen"
+    },
+    "settings_dns_add_custom_server_requested_by_website": {
+        "message": "En webbplats begärde att den här DNS-servern skulle läggas till. Lägg bara till den om du litar på webbplatsen du kom från."
+    },
+    "settings_dns_add_custom_server_requested_address": {
+        "message": "<b>Begärd adress:</b> %address%"
     },
     "settings_dns_add_custom_server_name": {
         "message": "Servernamn"
@@ -611,7 +626,7 @@
         "message": "Skapa profil"
     },
     "settings_profiles_open_settings": {
-        "message": "Inställningar"
+        "message": "Öppna inställningar"
     },
     "settings_profiles_create_modal_title": {
         "message": "Skapa profil"
@@ -643,8 +658,14 @@
     "settings_profiles_delete_modal_title": {
         "message": "Ta bort %profile_name% profil?"
     },
+    "settings_profiles_delete_modal_description_settings": {
+        "message": "Profilinställningarna för plats, döljning av din exakta plats, WebRTC, DNS-server och webbplatsundantag kommer att tas bort"
+    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN kommer att växla till Standard profil"
+    },
+    "settings_profiles_delete_modal_description_settings_active": {
+        "message": "Profilinställningarna för %profile_name% gällande plats, döljning av din exakta plats, WebRTC, DNS-server och webbplatsundantag kommer att tas bort"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Radera"
@@ -1338,8 +1359,17 @@
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Visa inte igen"
     },
+    "popup_download_app_modal_title": {
+        "message": "Skaffa AdGuard VPN till din dator"
+    },
+    "popup_download_app_modal_description": {
+        "message": "Det skyddar internettrafik i alla appar, inte bara i den här webbläsaren"
+    },
     "popup_download_app_modal_download_btn": {
         "message": "Ladda ner"
+    },
+    "popup_download_app_modal_why_desktop_app_link": {
+        "message": "Varför skaffa skrivbordsappen?"
     },
     "popup_stats": {
         "message": "Statistik"

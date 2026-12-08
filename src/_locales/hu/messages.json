@@ -281,6 +281,12 @@
     "settings_webrtc_warning": {
         "message": "Előfordulhat, hogy néhány üzenetküldő, streaming platform vagy játék nem fog megfelelően működni"
     },
+    "settings_geo_spoofing_label": {
+        "message": "Pontos hely elrejtése"
+    },
+    "settings_geo_spoofing_desc": {
+        "message": "Amikor engedélyezi egy webhelynek a helyadataihoz való hozzáférést, az a VPN-szerver helyét kapja meg a valódi helye helyett. A módosítás érvénybe lépéséhez töltse újra a megnyitott lapokat"
+    },
     "settings_context_menus_title": {
         "message": "AdGuard VPN megjelenítése a böngésző helyi menüjében"
     },
@@ -357,6 +363,15 @@
     },
     "settings_dns_add_custom_server_info": {
         "message": "Ismert DNS-szolgáltatók"
+    },
+    "settings_dns_add_custom_server_requested_by_hostname": {
+        "message": "A(z) <b>%hostname%</b> hozzá kívánja adni ezt a DNS-szervert. Mentése lecseréli a jelenlegi DNS-szerverét. Csak akkor folytassa, ha megbízik a webhelyben"
+    },
+    "settings_dns_add_custom_server_requested_by_website": {
+        "message": "Egy webhely kérte a DNS-szerver hozzáadását. Csak akkor adja hozzá, ha megbízik a webhelyben, ahonnan érkezett."
+    },
+    "settings_dns_add_custom_server_requested_address": {
+        "message": "<b>Kért cím:</b> %address%"
     },
     "settings_dns_add_custom_server_name": {
         "message": "Szerver neve"
@@ -643,8 +658,14 @@
     "settings_profiles_delete_modal_title": {
         "message": "%profile_name% profil törlése?"
     },
+    "settings_profiles_delete_modal_description_settings": {
+        "message": "A profil helyre, a pontos hely elrejtésére, a WebRTC-re, a DNS-szerverre és a webhelykivételekre vonatkozó beállításai törlődnek"
+    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "Az AdGuard VPN a Alapértelmezett profilra vált"
+    },
+    "settings_profiles_delete_modal_description_settings_active": {
+        "message": "A(z) %profile_name% profil helyre, a pontos hely elrejtésére, a WebRTC-re, a DNS-szerverre és a webhelykivételekre vonatkozó beállításai törlődnek"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Törlés"
@@ -1338,8 +1359,17 @@
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Ne jelenjen meg többé"
     },
+    "popup_download_app_modal_title": {
+        "message": "Szerezze be az AdGuard VPN-t a számítógépére"
+    },
+    "popup_download_app_modal_description": {
+        "message": "Minden alkalmazásban védi az internetes forgalmat, nem csak ebben a böngészőben"
+    },
     "popup_download_app_modal_download_btn": {
         "message": "Letöltés"
+    },
+    "popup_download_app_modal_why_desktop_app_link": {
+        "message": "Miért érdemes beszerezni az asztali alkalmazást?"
     },
     "popup_stats": {
         "message": "Statisztika"

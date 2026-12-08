@@ -281,6 +281,12 @@
     "settings_webrtc_warning": {
         "message": "Nekateri sporočilniki, platforme za pretakanje ali igre morda ne bodo več delovale pravilno"
     },
+    "settings_geo_spoofing_label": {
+        "message": "Skrij natančno lokacijo"
+    },
+    "settings_geo_spoofing_desc": {
+        "message": "Ko spletnemu mestu dovolite dostop do vaše lokacije, prejme lokacijo strežnika VPN namesto vaše resnične. Znova naložite odprte zavihke, da sprememba začne veljati"
+    },
     "settings_context_menus_title": {
         "message": "Prikaži AdGuard VPN v priročnem meniju brskalnika"
     },
@@ -357,6 +363,15 @@
     },
     "settings_dns_add_custom_server_info": {
         "message": "Znani ponudniki DNS"
+    },
+    "settings_dns_add_custom_server_requested_by_hostname": {
+        "message": "<b>%hostname%</b> želi dodati ta strežnik DNS. Če ga shranite, bo zamenjal vaš trenutni strežnik DNS. Nadaljujte le, če spletnemu mestu zaupate"
+    },
+    "settings_dns_add_custom_server_requested_by_website": {
+        "message": "Spletno mesto je zahtevalo dodajanje tega strežnika DNS. Dodajte ga le, če zaupate spletnemu mestu, s katerega prihajate."
+    },
+    "settings_dns_add_custom_server_requested_address": {
+        "message": "<b>Zahtevani naslov:</b> %address%"
     },
     "settings_dns_add_custom_server_name": {
         "message": "Ime strežnika"
@@ -643,8 +658,14 @@
     "settings_profiles_delete_modal_title": {
         "message": "Izbriši profil %profile_name%?"
     },
+    "settings_profiles_delete_modal_description_settings": {
+        "message": "Nastavitve profila za lokacijo, skrivanje natančne lokacije, WebRTC, strežnik DNS in izjeme za spletna mesta bodo izbrisane"
+    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN bo preklopil na profil Privzeto"
+    },
+    "settings_profiles_delete_modal_description_settings_active": {
+        "message": "Nastavitve profila %profile_name% za lokacijo, skrivanje natančne lokacije, WebRTC, strežnik DNS in izjeme za spletna mesta bodo izbrisane"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Izbriši"
@@ -1338,8 +1359,17 @@
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Ne prikaži več tega"
     },
+    "popup_download_app_modal_title": {
+        "message": "Pridobite AdGuard VPN za svoj računalnik"
+    },
+    "popup_download_app_modal_description": {
+        "message": "Ščiti internetni promet v vseh aplikacijah, ne le v tem brskalniku"
+    },
     "popup_download_app_modal_download_btn": {
         "message": "Prenos"
+    },
+    "popup_download_app_modal_why_desktop_app_link": {
+        "message": "Zakaj pridobiti namizno aplikacijo?"
     },
     "popup_stats": {
         "message": "Statistika"

@@ -281,6 +281,12 @@
     "settings_webrtc_warning": {
         "message": "Alguns missatgers, plataformes de transmissió o jocs poden deixar de funcionar correctament"
     },
+    "settings_geo_spoofing_label": {
+        "message": "Amaga la ubicació precisa"
+    },
+    "settings_geo_spoofing_desc": {
+        "message": "Quan permeteu que un lloc web accedeixi a la vostra ubicació, aquest rep la ubicació del servidor VPN en lloc de la vostra real. Recarregueu les pestanyes obertes perquè el canvi tingui efecte"
+    },
     "settings_context_menus_title": {
         "message": "Mostra AdGuard VPN al menú contextual del navegador"
     },
@@ -357,6 +363,15 @@
     },
     "settings_dns_add_custom_server_info": {
         "message": "Proveïdors DNS coneguts"
+    },
+    "settings_dns_add_custom_server_requested_by_hostname": {
+        "message": "<b>%hostname%</b> vol afegir aquest servidor DNS. Si el deseu, se substituirà el vostre servidor DNS actual. Continueu només si confieu en el lloc web"
+    },
+    "settings_dns_add_custom_server_requested_by_website": {
+        "message": "Un lloc web ha demanat afegir aquest servidor DNS. Afegiu-lo només si confieu en el lloc web d'on veniu."
+    },
+    "settings_dns_add_custom_server_requested_address": {
+        "message": "<b>Adreça sol·licitada:</b> %address%"
     },
     "settings_dns_add_custom_server_name": {
         "message": "Nom del servidor"
@@ -643,8 +658,14 @@
     "settings_profiles_delete_modal_title": {
         "message": "Eliminar el perfil %profile_name%?"
     },
+    "settings_profiles_delete_modal_description_settings": {
+        "message": "S'eliminaran els paràmetres del perfil per a la ubicació, amagar la ubicació precisa, WebRTC, el servidor DNS i les exclusions de llocs web"
+    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN canviarà al perfil per defecte"
+    },
+    "settings_profiles_delete_modal_description_settings_active": {
+        "message": "S'eliminaran els paràmetres del perfil %profile_name% per a la ubicació, amagar la ubicació precisa, WebRTC, el servidor DNS i les exclusions de llocs web"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Esborra"
@@ -1337,6 +1358,18 @@
     },
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "No tornis a mostrar això"
+    },
+    "popup_download_app_modal_title": {
+        "message": "Obtingueu AdGuard VPN per al vostre ordinador"
+    },
+    "popup_download_app_modal_description": {
+        "message": "Protegeix el trànsit d'Internet a totes les aplicacions, no només en aquest navegador"
+    },
+    "popup_download_app_modal_download_btn": {
+        "message": "Descarregar"
+    },
+    "popup_download_app_modal_why_desktop_app_link": {
+        "message": "Per què obtenir l'aplicació d'escriptori?"
     },
     "popup_stats": {
         "message": "Estadístiques"

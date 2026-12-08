@@ -281,6 +281,12 @@
     "settings_webrtc_warning": {
         "message": "Որոշ մեսենջերներ, հոսքային հարթակներ կամ խաղեր կարող են դադարեցնել ճիշտ աշխատելը"
     },
+    "settings_geo_spoofing_label": {
+        "message": "Թաքցնել ճշգրիտ տեղանքը"
+    },
+    "settings_geo_spoofing_desc": {
+        "message": "Երբ թույլ եք տալիս կայքին մուտք գործել ձեր տեղանքը, այն ստանում է VPN սերվերի տեղանքը՝ ձեր իրականի փոխարեն: Վերաբեռնեք բացված ներդիրները, որպեսզի փոփոխությունն ուժի մեջ մտնի"
+    },
     "settings_context_menus_title": {
         "message": "Ցուցաբերել AdGuard VPN-ը դիտարկիչի համատեքստային ցանկում"
     },
@@ -357,6 +363,15 @@
     },
     "settings_dns_add_custom_server_info": {
         "message": "Խմբագրված DNS մատակարարները"
+    },
+    "settings_dns_add_custom_server_requested_by_hostname": {
+        "message": "<b>%hostname%</b>-ը ցանկանում է ավելացնել այս DNS սերվերը: Այն պահելը կփոխարինի ձեր ընթացիկ DNS սերվերը: Շարունակեք միայն այն դեպքում, եթե վստահում եք կայքին"
+    },
+    "settings_dns_add_custom_server_requested_by_website": {
+        "message": "Կայքը խնդրել է ավելացնել այս DNS սերվերը: Ավելացրեք այն միայն այն դեպքում, եթե վստահում եք այն կայքին, որտեղից եկել եք:"
+    },
+    "settings_dns_add_custom_server_requested_address": {
+        "message": "<b>Պահանջված հասցե՝</b> %address%"
     },
     "settings_dns_add_custom_server_name": {
         "message": "Սերվերի մականունը"
@@ -643,8 +658,14 @@
     "settings_profiles_delete_modal_title": {
         "message": "Ջնջե՞լ %profile_name% պրոֆիլը:"
     },
+    "settings_profiles_delete_modal_description_settings": {
+        "message": "Կջնջվեն պրոֆիլի կարգավորումները տեղանքի, ձեր ճշգրիտ տեղանքը թաքցնելու, WebRTC-ի, DNS սերվերի և կայքերի բացառումների համար"
+    },
     "settings_profiles_delete_modal_description_active_notice": {
         "message": "AdGuard VPN-ը կանցնի Լռելյայն պրոֆիլին"
+    },
+    "settings_profiles_delete_modal_description_settings_active": {
+        "message": "Կջնջվեն %profile_name% պրոֆիլի կարգավորումները տեղանքի, ձեր ճշգրիտ տեղանքը թաքցնելու, WebRTC-ի, DNS սերվերի և կայքերի բացառումների համար"
     },
     "settings_profiles_delete_modal_submit": {
         "message": "Ջնջել"
@@ -1337,6 +1358,18 @@
     },
     "popup_mobile_edge_promo_modal_do_not_show_btn": {
         "message": "Սա այլևս մի ցուցադրեք"
+    },
+    "popup_download_app_modal_title": {
+        "message": "Ստացեք AdGuard VPN ձեր համակարգչի համար"
+    },
+    "popup_download_app_modal_description": {
+        "message": "Այն պաշտպանում է համացանցի տրաֆիկը բոլոր հավելվածներում, ոչ միայն այս զննարկիչում"
+    },
+    "popup_download_app_modal_download_btn": {
+        "message": "Ներբեռնել"
+    },
+    "popup_download_app_modal_why_desktop_app_link": {
+        "message": "Ինչու՞ ստանալ աշխատասեղանի հավելվածը:"
     },
     "popup_stats": {
         "message": "Վիճակագրություն"
