@@ -855,7 +855,7 @@
         "message": "ارتقاء"
     },
     "popup_paywall_b_title": {
-        "message": "به سقف داده رسیدید — بارگذاری محتوا بیشتر طول می\fکشد"
+        "message": "به سقف داده رسیدید — بارگذاری محتوا بیشتر طول می‌کشد"
     },
     "popup_paywall_b_description": {
         "message": "AdGuard VPN Unlimited را بررسی کنید. با طرح سالانه، 67%% ذخیره می‌کنید"
@@ -908,7 +908,7 @@
         "message": "AdGuard VPN Unlimited"
     },
     "popup_upgrade_b_description": {
-        "message": "اتصال\fهای پرسرعت، دسترسی به\u00160همه\u00160موقعیت\fها و موارد بیشتر را ارائه می\fدهد"
+        "message": "اتصال‌های پرسرعت، دسترسی به همه موقعیت‌ها و موارد بیشتر را ارائه می‌دهد"
     },
     "popup_upgrade_b_feature_speed": {
         "message": "با سرعت‌های بالا و بدون محدودیت پخش برخط کنید"
@@ -920,7 +920,7 @@
         "message": "AdGuard VPN را هم‌زمان روی %count% دستگاه استفاده کنید"
     },
     "popup_upgrade_b_feature_dns": {
-        "message": "فعالیت وب خود را با\u00160AdGuard\u00160DNS به\u00160عنوان\u00160یک امتیاز نهان\fسازی کنید"
+        "message": "فعالیت وب خود را با AdGuard DNS به عنوان یک امتیاز نهان‌سازی کنید"
     },
     "popup_upgrade_b_btn_get_unlimited": {
         "message": "نامحدود را دریافت کنید"

@@ -255,10 +255,10 @@
         "message": "Nadogradite na Neograničeno"
     },
     "settings_free_gbs_promote_socials": {
-        "message": "Promovirajte AdGuard\u0000 VPN na dru\u0000\u0016tvenim mre\u0000\u0017eama"
+        "message": "Promovirajte AdGuard VPN na društvenim mrežama"
     },
     "settings_free_gbs_promote_socials_title": {
-        "message": "Promovirajte AdGuard VPN na dru\u0000\u0016tvenim mre\u0000\u0017eama i dobijte %your_gb%\u0000\u0000 GB"
+        "message": "Promovirajte AdGuard VPN na društvenim mrežama i dobijte %your_gb% GB"
     },
     "settings_free_gbs_promote_socials_info": {
         "message": "Napišite objavu na X-u ili Facebooku i podijelite nam poveznicu. Pregledat ćemo je i dodati %your_gb% GB na vaš račun. Ukupno možete zaraditi do %total_gb% GB"
@@ -858,7 +858,7 @@
         "message": "Dosegnuta granica podataka — sadržaj se duže učitava"
     },
     "popup_paywall_b_description": {
-        "message": "Provjerite AdGuard VPN Unlimited. Uz godi\u000161nju pretplatu \u000161tedite 67%%"
+        "message": "Provjerite AdGuard VPN Unlimited. Uz godišnju pretplatu štedite 67%%"
     },
     "popup_paywall_b_column_free": {
         "message": "Besplatno",

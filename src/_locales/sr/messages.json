@@ -917,10 +917,10 @@
         "message": "Gledajte sadržaj sa %count%+ lokacija servera"
     },
     "popup_upgrade_b_feature_devices": {
-        "message": "Koristite AdGuard\u001a0VPN na %count% uređaja u isto vreme"
+        "message": "Koristite AdGuard VPN na %count% uređaja u isto vreme"
     },
     "popup_upgrade_b_feature_dns": {
-        "message": "Sakrijte svoju web aktivnost uz AdGuard\u001a0DNS kao bonus"
+        "message": "Sakrijte svoju web aktivnost uz AdGuard DNS kao bonus"
     },
     "popup_upgrade_b_btn_get_unlimited": {
         "message": "Nabavite Unlimited"

@@ -917,10 +917,10 @@
         "message": "Tonton konten dari %count%+ lokasi server"
     },
     "popup_upgrade_b_feature_devices": {
-        "message": "Gunakan AdGuard\u0000VPN di %count% perangkat pada saat yang sama"
+        "message": "Gunakan AdGuard VPN di %count% perangkat pada saat yang sama"
     },
     "popup_upgrade_b_feature_dns": {
-        "message": "Sembunyikan aktivitas web Anda dengan AdGuard\u0000DNS sebagai bonus"
+        "message": "Sembunyikan aktivitas web Anda dengan AdGuard DNS sebagai bonus"
     },
     "popup_upgrade_b_btn_get_unlimited": {
         "message": "Dapatkan Tanpa batas"
@@ -1247,7 +1247,7 @@
         "message": "Beralih ke versi seluler untuk koneksi yang lebih stabil"
     },
     "popup_vpn_blocked_error_details_title_linux": {
-        "message": "Beralih ke AdGuard\u0000VPN untuk\u0000Linux untuk koneksi yang lebih stabil"
+        "message": "Beralih ke AdGuard VPN untuk Linux untuk koneksi yang lebih stabil"
     },
     "popup_vpn_blocked_error_details_description": {
         "message": "Jika Anda mengalami masalah koneksi, kami sarankan untuk beralih ke versi komputer — versi ini beroperasi lebih lancar"

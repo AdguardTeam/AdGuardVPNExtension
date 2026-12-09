@@ -255,13 +255,13 @@
         "message": "قم بالترقية إلى الغير محدود"
     },
     "settings_free_gbs_promote_socials": {
-        "message": "روّج لـ AdGuard\n0VPN على وسائل التواصل الاجتماعي"
+        "message": "روّج لـ AdGuard VPN على وسائل التواصل الاجتماعي"
     },
     "settings_free_gbs_promote_socials_title": {
-        "message": "روّج لـ AdGuard VPN على وسائل التواصل الاجتماعي واحصل على %your_gb%\n0GB"
+        "message": "روّج لـ AdGuard VPN على وسائل التواصل الاجتماعي واحصل على %your_gb% GB"
     },
     "settings_free_gbs_promote_socials_info": {
-        "message": "اكتب منشورًا على\n0X أو\n0Facebook وشارك الرابط معنا. سنراجعه ونضيف %your_gb%\n0GB إلى حسابك. يمكنك كسب ما يصل إلى %total_gb%\n0GB إجمالًا"
+        "message": "اكتب منشورًا على X أو Facebook وشارك الرابط معنا. سنراجعه ونضيف %your_gb% GB إلى حسابك. يمكنك كسب ما يصل إلى %total_gb% GB إجمالًا"
     },
     "settings_free_gbs_promote_socials_button": {
         "message": "احصل على مكافأة"
@@ -303,18 +303,18 @@
         "message": "تغطي هذه البيانات:"
     },
     "settings_help_us_improve_modal_desc_data_screens": {
-        "message": "أسماء\n0الشاشات التي تتفاعل معها",
+        "message": "أسماء الشاشات التي تتفاعل معها",
         "description": "Contains non-breaking spaces ( ) to prevent unwanted line breaks"
     },
     "settings_help_us_improve_modal_desc_data_buttons": {
-        "message": "أسماء\n0الأزرار التي تضغط عليها",
+        "message": "أسماء الأزرار التي تضغط عليها",
         "description": "Contains non-breaking spaces ( ) to prevent unwanted line breaks"
     },
     "settings_help_us_improve_modal_desc_data_sessions": {
         "message": "معرفات الجلسة"
     },
     "settings_help_us_improve_modal_desc_improve": {
-        "message": "نحن بحاجة إلى هذه المعلومات لتحليل وتحسين آلية AdGuard\n0VPN",
+        "message": "نحن بحاجة إلى هذه المعلومات لتحليل وتحسين آلية AdGuard VPN",
         "description": "Contains non-breaking spaces ( ) to prevent unwanted line breaks"
     },
     "settings_help_us_improve_modal_desc_internally": {
@@ -914,10 +914,10 @@
         "message": "قم بالبث بسرعات عالية دون حدود"
     },
     "popup_upgrade_b_feature_locations": {
-        "message": "شاهد المحتوى من\n0%count%+\n0موقع خادم"
+        "message": "شاهد المحتوى من %count%+ موقع خادم"
     },
     "popup_upgrade_b_feature_devices": {
-        "message": "استخدم AdGuard\n0VPN على\n0%count%\n0أجهزة في الوقت نفسه"
+        "message": "استخدم AdGuard VPN على %count% أجهزة في الوقت نفسه"
     },
     "popup_upgrade_b_feature_dns": {
         "message": "إخفاء نشاط الويب لديك باستخدام AdGuard DNS كميزة إضافية"
@@ -1247,7 +1247,7 @@
         "message": "انتقل إلى الإصدار المحمول لاتصال أكثر استقرارًا"
     },
     "popup_vpn_blocked_error_details_title_linux": {
-        "message": "انتقل إلى AdGuard\n0VPN لنظام\n0Linux لاتصال أكثر استقرارًا"
+        "message": "انتقل إلى AdGuard VPN لنظام Linux لاتصال أكثر استقرارًا"
     },
     "popup_vpn_blocked_error_details_description": {
         "message": "إذا كنت تواجه مشكلات في الاتصال، نوصي بالتبديل إلى إصدار سطح المكتب - فهو يعمل بسلاسة أكبر"

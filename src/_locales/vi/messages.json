@@ -920,7 +920,7 @@
         "message": "Dùng AdGuard VPN trên %count% thiết bị cùng một lúc"
     },
     "popup_upgrade_b_feature_dns": {
-        "message": "Ẩn hoạt động trang web của bạn với AdGuard\u0000DNS như một phần thưởng"
+        "message": "Ẩn hoạt động trang web của bạn với AdGuard DNS như một phần thưởng"
     },
     "popup_upgrade_b_btn_get_unlimited": {
         "message": "Nhận Không giới hạn"

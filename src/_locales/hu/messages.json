@@ -920,7 +920,7 @@
         "message": "Használja az AdGuard VPN-t %count% eszközön egyszerre"
     },
     "popup_upgrade_b_feature_dns": {
-        "message": "Rejtse el webes tevékenységét AdGuard\u0000a0DNS segítségével bónuszként"
+        "message": "Rejtse el webes tevékenységét AdGuard DNS segítségével bónuszként"
     },
     "popup_upgrade_b_btn_get_unlimited": {
         "message": "Korlátlan beszerzése"
@@ -1397,7 +1397,7 @@
         "description": "IMPORTANT: Be careful with percent sign around startDate. StartDate will be replaced with the date when stats collection started. For example on - 17 Sept 2025, date format respects locale."
     },
     "popup_stats_menu_why_safe_description_1": {
-        "message": ""
+        "message": "A statisztikák megmutatják, mennyi VPN-adatot használt fel, és rangsorolják a leggyakrabban használt helyszíneit."
     },
     "popup_stats_menu_why_safe_description_2": {
         "message": "A statisztikák soha nem tartalmazzák a böngészési előzményeket. Titkosítva van, így senki sem tudja nyomon követni"
