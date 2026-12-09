@@ -163,3 +163,34 @@ jobs:
       - name: Clean up workspace artifacts
         if: always()
         run: rm -rf output artifacts
+
+  # Aggregate gate required by the organization ruleset. `if: always()`
+  # makes it report a final conclusion even when an upstream job fails, and
+  # it fails unless every job succeeded, so a skipped job (a called workflow
+  # that did not run) blocks the merge.
+  all-tests-passed:
+    needs:
+      - actionlint
+      - test
+    if: always()
+    runs-on: team-extensions
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Verify all required jobs succeeded
+        uses: actions/github-script@v8
+        with:
+          script: |
+            // Reject anything that is not a clean "success" — failure,
+            // cancellation, "skipped", or a missing result.
+            const needs = ${{ toJSON(needs) }};
+            const bad = Object.entries(needs)
+              .filter(([, v]) => v.result !== 'success')
+              .map(([k, v]) => `  - ${k}: ${v.result ?? '(no result)'}`);
+            if (bad.length > 0) {
+              core.setFailed(`Jobs that did not succeed:\n${bad.join('\n')}`);
+            } else {
+              core.info('All required CI jobs passed.');
+            }
+
