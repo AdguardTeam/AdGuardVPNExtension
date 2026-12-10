@@ -101,7 +101,13 @@ the build mounts CRX/AMO secrets).
 3. **Build** — Injects the full version into `package.json` (the build
    converts it per browser — see [Version Tagging](#version-tagging)),
    fetches the channel CRX certificate from Vault, builds
-   `{beta|release}-build-output`.
+   `{beta|release}-build-output`, then prints the release contents that the
+   QA approval reads: `Release contents` / `Changelog` annotations, the
+   `Release notes` excerpt when the changelog section has entries, and a job
+   summary (manifest version, tag, channel, coverage, ungated jobs, release
+   files). That preview step is deliberately fail-closed: if it cannot produce
+   the summary, the upload steps in this job do not run and the run stops
+   before the approval.
 4. **Release approval** — the `approve-release` job waits in the
    `release-approval` environment and starts no deploy. The release jobs start
    from the same build and are not gated by this approval, so the private
@@ -151,7 +157,9 @@ approval rules:
    For an urgent hotfix the team lead approves instead of QA. The person
    who started the run cannot approve it. The release jobs are not gated by
    this approval and may already exist or still be running; only the
-   store/static deploys are gated.
+   store/static deploys are gated. The approval prompt follows the
+   release-contents preview of the `build` job (see step 3 of
+   [Publish Workflow](#publish-workflow)).
 2. The release manager approves the deploy environments. Each approval
    starts the deploy to that target, so the release manager chooses when
    to deploy and to which targets.
@@ -202,6 +210,12 @@ The name describes the way of distribution, not the manifest version.
 - A rejected `release-approval` fails the run before any deploy. The tag
   already exists by then, and the private release may exist too: `gh-release`
   runs after the build and is not gated by the approval.
+- If the release-contents preview step fails, the upload steps in the
+  `build` job do not run and `release-approval` is never requested. The step
+  is intentionally fail-closed so QA never approves without seeing the
+  contents; fix the reported error and re-run. `build` needs `checks`, so
+  only the parallel `build-firefox-beta` can still be running on beta; it
+  uploads its own artifacts.
 - The green “published” Slack message waits for the Firefox beta static
   deploy and the Firefox beta assets attached to the private release
   (`gh-release-firefox`) and the public draft (`create-release-firefox`) on
@@ -292,6 +306,11 @@ Exact file lists live in the Dockerfile `*-output` stages and
   `firefox.zip`, `source.zip`, `approval-notes.txt`
 - **CI** — dev zips plus a test-certificate-signed `chrome.crx`, in both
   test- and prod-endpoint variants (not for distribution)
+
+This section lists what the build produces, not what each channel uploads:
+the release CRX is built but no release upload step consumes it, so the
+pre-approval file list omits it. The published per-channel sets are the
+`upload-artifact` paths in `publish-release.yml`.
 
 `source.zip` contains a generated `.env` with the API endpoints —
 **never upload it to public servers**; it is only submitted to AMO.

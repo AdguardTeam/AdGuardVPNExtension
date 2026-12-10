@@ -328,6 +328,159 @@ jobs:
             --build-arg FORWARDER_DOMAIN="${FORWARDER_DOMAIN_PROD}" \
             --output type=local,dest=artifacts/out .
 
+      # Show the reviewer what the release contains. The `approve-release` job
+      # needs this one and waits for the `release-approval` environment
+      # approval, so the annotations and the job summary are visible before
+      # anyone approves. Values arrive via `env:` so tag- and
+      # changelog-derived strings are never interpolated into the shell. An
+      # empty changelog section only drops the excerpt; the step still
+      # succeeds. A real failure stops the release on purpose: an approval must
+      # not proceed without the annotations.
+      - name: Show release contents
+        shell: bash
+        env:
+          PRODUCT: AdGuard VPN
+          SOURCE_REPO: ${{ github.repository }}
+          TAG: ${{ needs.tag.outputs.tag }}
+          # Four-component manifest version injected into package.json by the
+          # `version` job (e.g. 2.13.0.3); the tag alone hides the build number.
+          VERSION: ${{ needs.version.outputs.version }}
+          CHANNEL: ${{ needs.tag.outputs.release-channel }}
+          CHANGELOG_SECTION: ${{ needs.tag.outputs.changelog }}
+          CHANGELOG_PATH: CHANGELOG.md
+        run: |
+          set -euo pipefail
+
+          # Escape a value for a GitHub workflow command: a raw `%`, CR or LF
+          # would truncate or corrupt the annotation.
+          escape_wf() {
+            local value="$1"
+            value="${value//'%'/%25}"
+            value="${value//$'\r'/%0D}"
+            value="${value//$'\n'/%0A}"
+            printf '%s' "$value"
+          }
+
+          tag="${TAG:-unknown}"
+          version="${VERSION:-unknown}"
+          # The tag job runs before this one and has already created the tag,
+          # so the link resolves for the reviewer and for the stores.
+          changelog_url="${GITHUB_SERVER_URL:-https://github.com}/${SOURCE_REPO}/blob/${tag}/${CHANGELOG_PATH}"
+
+          # Mirror the upload steps below: approval-notes.txt is read for the
+          # AMO submission and never uploaded, the CRX and update.xml go to the
+          # beta targets only, and the Firefox zips exist on the release
+          # channel only. The loop follows the directory, so a new uploaded
+          # file appears here without editing this step.
+          case "$CHANNEL" in
+            beta) exclude="approval-notes.txt firefox.zip source.zip" ;;
+            *)    exclude="approval-notes.txt chrome.crx update.xml" ;;
+          esac
+          # The per-channel set the release needs: the files the upload steps
+          # publish plus approval-notes.txt, which is read for the AMO
+          # submission and never uploaded. The "Build Artifacts" list in
+          # DEPLOYMENT.md describes the build output instead, which also
+          # contains the release CRX that no upload step consumes. Report a
+          # missing file as a warning: the upload steps fail later when they
+          # require it, and this display step must not block the job.
+          case "$CHANNEL" in
+            beta) expected="chrome.zip edge.zip opera.zip chrome.crx update.xml" ;;
+            *)    expected="chrome.zip edge.zip opera.zip firefox.zip source.zip approval-notes.txt" ;;
+          esac
+          missing=""
+          for name in $expected; do
+            [ -f "artifacts/out/$name" ] || missing="${missing} ${name}"
+          done
+          if [ -n "$missing" ]; then
+            echo "::warning::Missing release files:${missing}; the upload steps may fail or publish a partial set"
+          fi
+          release_files=""
+          for path in artifacts/out/*; do
+            [ -f "$path" ] || continue
+            name="${path##*/}"
+            case " $exclude " in
+              *" $name "*) continue ;;
+            esac
+            if [ -n "$release_files" ]; then
+              release_files="${release_files}"$'\n'"${name}"
+            else
+              release_files="${name}"
+            fi
+          done
+          if [ "$CHANNEL" = 'beta' ]; then
+            coverage="Chrome, Edge and Opera artifacts produced by this job; Firefox beta artifacts come from build-firefox-beta"
+          else
+            coverage="all channel artifacts, produced by this job"
+          fi
+          file_count="$(printf '%s\n' "$release_files" | awk 'NF' | wc -l | tr -d ' ')"
+          files_inline="$(printf '%s\n' "$release_files" | awk 'NF' | tr '\n' ',' | sed 's/,$//; s/,/, /g')"
+
+          # The compare-link definition that `prepare-release` adds is a
+          # reference, not a note; drop it before the excerpt. Keep the
+          # pattern in sync with the release tooling that writes it.
+          notes="$(sed '/^\[[^]]*\]: https:\/\//d' <<< "${CHANGELOG_SECTION:-}")"
+          # Content lines shown in the excerpt.
+          excerpt_lines=12
+          # Count the content lines; read the input whole so the writer is
+          # never killed by SIGPIPE under `set -o pipefail`.
+          section_lines="$(awk 'NF { n++ } END { print n + 0 }' <<< "$notes")"
+          # Keep the first `excerpt_lines` content lines with their blank
+          # lines. Trailing blanks are held back so the `…` marker does not
+          # follow an empty line.
+          excerpt="$(awk -v limit="$excerpt_lines" '
+            NF { n++; if (n > limit) exit }
+            { if (NF) { printf "%s", hold; print; hold = "" } else { hold = hold $0 "\n" } }
+          ' <<< "$notes")"
+          if [ "$section_lines" -gt "$excerpt_lines" ]; then
+            excerpt="${excerpt}"$'\n'"…"
+          fi
+          excerpt_inline="$(printf '%s' "$excerpt" | tr '\n' ' ')"
+
+          echo "::notice title=Release contents::$(escape_wf "${version} (${tag}) | ${PRODUCT} | ${SOURCE_REPO} | release files from this job: ${files_inline:-none}")"
+          if [ -n "$excerpt_inline" ]; then
+            echo "::notice title=Release notes::$(escape_wf "$excerpt_inline")"
+          fi
+          echo "::notice title=Changelog::$(escape_wf "$changelog_url")"
+
+          {
+            echo "### Release contents"
+            echo ""
+            echo "| Field | Value |"
+            echo "| --- | --- |"
+            echo "| Manifest version | \`${version}\` |"
+            echo "| Tag | \`${tag}\` |"
+            echo "| Channel | \`${CHANNEL}\` |"
+            echo "| Repository | \`${SOURCE_REPO}\` |"
+            echo "| Approval | \`release-approval\` environment |"
+            echo "| Not gated | \`tag\` (git tag push) completes before the approval; \`build-firefox-beta\` (AMO signing on beta), \`gh-release\` (private release), \`create-release\` (public draft) and \`create-release-firefox\` / \`gh-release-firefox\` (beta Firefox assets) run without the approval |"
+            echo "| Coverage | ${coverage} |"
+            echo ""
+            echo "Release files (${file_count}):"
+            echo ""
+            echo '```'
+            if [ -n "$release_files" ]; then
+              printf '%s\n' "$release_files"
+            else
+              echo "(none)"
+            fi
+            echo '```'
+            echo ""
+            if [ -n "$excerpt" ]; then
+              echo "#### What is in this release"
+              echo ""
+              # Render the changelog literally: a heading, table, link or HTML
+              # line from it must not restructure this summary.
+              echo '`````text'
+              printf '%s\n' "$excerpt"
+              echo '`````'
+              echo ""
+            else
+              echo "_No changelog entries for this version._"
+              echo ""
+            fi
+            echo "[Full CHANGELOG.md at ${tag}](${changelog_url})"
+          } >> "$GITHUB_STEP_SUMMARY"
+
       # deploy-to-static uploads every non-empty file in the artifact, so
       # each artifact contains exactly the deployer module's files.
       # Beta module: chrome.crx + chrome.zip + update.xml.
