@@ -95,14 +95,19 @@ the build mounts CRX/AMO secrets).
 
 1. **Tag** — `tag-from-changelog.yml` reads the version from
    `CHANGELOG.md` and creates `v<version>` / `v<version>-beta.N`.
-2. **Checks** — lint, unit tests, and bundle-size gates on both channels;
-   translation completeness is required for release tags but skipped for beta
-   tags (former Bamboo "Checks" stage).
+2. **Checks** — lint, unit tests, and critical translation validation on both
+   channels. Release tags also require 100% readiness for required locales.
+   Beta tags run one extra release build to validate the release bundle-size
+   reference before the stable tag (former Bamboo "Checks" stage). Older beta
+   refs without `locales-critical-check-output` keep the previous locale
+   behavior. Refs without in-stage bundle checks use the legacy bundle-size
+   step.
 3. **Build** — Injects the full version into `package.json` (the build
    converts it per browser — see [Version Tagging](#version-tagging)),
    fetches the channel CRX certificate from Vault, builds
-   `{beta|release}-build-output`, then prints the release contents that the
-   QA approval reads: `Release contents` / `Changelog` annotations, the
+   `{beta|release}-build-output`, checks the artifacts against the channel's
+   bundle-size reference, then prints the release contents that the QA
+   approval reads: `Release contents` / `Changelog` annotations, the
    `Release notes` excerpt when the changelog section has entries, and a job
    summary (manifest version, tag, channel, coverage, ungated jobs, release
    files). That preview step is deliberately fail-closed: if it cannot produce
@@ -263,8 +268,10 @@ Manual: prepare-release.yml (tag input)
 Release PR merged to master
   └─► publish-release.yml
         ├─ tag-from-changelog.yml
-        ├─ checks (lint, unit tests, locales, bundle size)
-        ├─ build (Chrome CRX/ZIP + Edge/Opera [+ Firefox zip + source on release])
+        ├─ checks (lint, unit tests, critical locales)
+        │     ├─ release only: required-locale readiness
+        │     └─ beta only: extra release build + release size check
+        ├─ build (browser artifacts + channel bundle-size check)
         ├─ create-gh-release.yml (draft, no approval)
         ├─ gh-release (private release of record, no approval)
         ├─ approve-release (QA approves the build; release jobs are not gated)
@@ -273,7 +280,7 @@ Release PR merged to master
         │           ├─ Chrome Web Store
         │           └─ release: AMO listed + Edge Add-ons
         └─ beta only (parallel, may be slow):
-              build-firefox-beta (AMO sign) → GH release assets
+              build-firefox-beta (size check + AMO sign) → GH release assets
                 └─ static firefox (also needs approve-release)
 ```
 

@@ -212,10 +212,11 @@ pnpm locales validate --min
 ```
 
 A stable release requires 100% translation readiness for the locales in
-`required_locales` in `tasks/translations/config.json`. Beta tags skip this
-check. `--min` still fails on invalid translations in any locale. Only the
-readiness check is limited to the required ones. The threshold is
-`threshold_percentage` in the same file.
+`required_locales` in `tasks/translations/config.json`. Beta tags run
+`pnpm locales validate --critical-only` and skip this readiness check.
+`--min` fails on invalid translations in any locale. Only the readiness check
+is limited to the required ones. The threshold is `threshold_percentage` in
+the same file.
 
 See [tasks/translations/README.md](tasks/translations/README.md) for the
 script options.
@@ -235,7 +236,10 @@ The project includes a bundle size monitoring system in `tasks/bundle-size/` tha
 
 **How it works:** On beta/release builds, current sizes are compared against
 `.bundle-sizes.json`. The build fails if any size exceeds the threshold or
-Firefox limits.
+Firefox limits. Publish build stages check the artifacts they produce. Beta
+also builds the release bundles once during pre-build checks to validate the
+release reference. This detects stable-only size failures without building
+beta artifacts twice.
 
 Check bundle sizes after building:
 
@@ -254,13 +258,18 @@ pnpm bundle-size check beta --threshold 5
 > **Note:** `pnpm bundle-size check beta` does not check Firefox. Run
 > `pnpm bundle-size check beta firefox` separately.
 
-Update reference sizes when increases are justified:
+After building the affected targets, update reference sizes when increases are
+justified:
 
 ```bash
+pnpm bundle-size update release chrome
+pnpm bundle-size update beta chrome
 pnpm bundle-size update beta firefox
 ```
 
-Commit the updated `.bundle-sizes.json` with justification in your PR.
+Repeat the release and beta commands for each affected browser. If a change
+affects both channels, update both references before the next beta tag. Commit the updated
+`.bundle-sizes.json` with justification in your PR.
 
 ### Updating Resources
 

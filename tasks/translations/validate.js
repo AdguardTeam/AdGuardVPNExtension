@@ -24,7 +24,7 @@ const TEXT_MAX_LENGTH_MARKER = 'TEXT MAX LENGTH:';
 /**
  * @typedef Result
  * @property {string} locale
- * @property {string} level % of translated
+ * @property {number} level % of translated
  * @property {Array} untranslatedStrings
  * @property {Array} invalidTranslations
  */
@@ -154,6 +154,7 @@ const validateMessage = (baseKey, baseLocaleTranslations, locale, localeTranslat
  * @typedef ValidationFlags
  * @property {boolean} [isMinimum=false] for minimum level of validation:
  * critical errors for all and full translations level for our locales
+ * @property {boolean} [isCriticalOnly=false] for critical errors without translations readiness
  * @property {boolean} [isInfo=false] for logging translations info without throwing the error
  */
 
@@ -161,25 +162,28 @@ const validateMessage = (baseKey, baseLocaleTranslations, locale, localeTranslat
  * Checks locales translations readiness
  * @param {string[]} locales list of locales
  * @param {ValidationFlags} flags
- * @returns {Result[]} array of object with such properties:
+ * @returns {Promise<Result[]>} array of object with such properties:
  * locale, level of translation readiness,
  * untranslated strings array and array of invalid translations
  */
 export const checkTranslations = async (locales, flags) => {
-    const { isMinimum = false, isInfo = false } = flags;
+    const {
+        isMinimum = false,
+        isCriticalOnly = false,
+        isInfo = false,
+    } = flags;
     const baseLocaleTranslations = await readMessagesByLocale(BASE_LOCALE);
     const baseMessages = Object.keys(baseLocaleTranslations);
     const baseMessagesCount = baseMessages.length;
 
     const translationResults = await Promise.all(locales.map(async (locale) => {
         const localeTranslations = await readMessagesByLocale(locale);
-        const localeMessages = Object.keys(localeTranslations);
-        const localeMessagesCount = localeMessages.length;
+        const localeMessages = new Set(Object.keys(localeTranslations));
 
         const untranslatedStrings = [];
         const invalidTranslations = [];
         baseMessages.forEach((baseKey) => {
-            if (!localeMessages.includes(baseKey)) {
+            if (!localeMessages.has(baseKey)) {
                 untranslatedStrings.push(baseKey);
             } else {
                 const validationError = validateMessage(
@@ -194,7 +198,9 @@ export const checkTranslations = async (locales, flags) => {
             }
         });
 
-        const validLocaleMessagesCount = localeMessagesCount - invalidTranslations.length;
+        const validLocaleMessagesCount = baseMessagesCount
+            - untranslatedStrings.length
+            - invalidTranslations.length;
 
         const strictLevel = ((validLocaleMessagesCount / baseMessagesCount) * 100);
         const level = Math.round((strictLevel + Number.EPSILON) * 100) / 100;
@@ -217,9 +223,8 @@ export const checkTranslations = async (locales, flags) => {
     if (isInfo) {
         printTranslationsResults(translationResults);
     } else {
-        // critical errors and required locales translations levels check
-        if (isMinimum) {
-            let isSuccess = true;
+        let isSuccess = true;
+        if (isMinimum || isCriticalOnly) {
             // check for invalid strings
             if (filteredCriticalResults.length === 0) {
                 cliLog.success('No invalid translations found');
@@ -228,17 +233,22 @@ export const checkTranslations = async (locales, flags) => {
                 printCriticalResults(filteredCriticalResults);
                 cliLog.error('Locales above should not have invalid strings');
             }
-            // check for translations readiness for required locales
-            if (filteredReadinessResults.length === 0) {
-                cliLog.success('Our locales have required level of translations');
-            } else {
-                isSuccess = false;
-                printTranslationsResults(filteredReadinessResults, isMinimum);
-                cliLog.error('Our locales should be done for 100%');
+            if (isMinimum) {
+                // check for translations readiness for required locales
+                if (filteredReadinessResults.length === 0) {
+                    cliLog.success('Our locales have required level of translations');
+                } else {
+                    isSuccess = false;
+                    printTranslationsResults(filteredReadinessResults, isMinimum);
+                    cliLog.error('Our locales should be done for 100%');
+                }
             }
             if (!isSuccess) {
                 // throw error finally
                 throw new Error('Locales validation failed!');
+            }
+            if (isCriticalOnly) {
+                return translationResults;
             }
         }
         // common translations check

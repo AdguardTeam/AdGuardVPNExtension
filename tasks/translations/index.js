@@ -1,5 +1,5 @@
 /* eslint-disable no-await-in-loop */
-import { program } from 'commander';
+import { Option, program } from 'commander';
 
 import { downloadAndSave } from './download';
 import { uploadBaseLocale } from './upload';
@@ -32,9 +32,15 @@ const upload = async () => {
     }
 };
 
-const validate = async (locales, isMinimum) => {
+/**
+ * Validates translations with the provided flags.
+ *
+ * @param locales Locales to validate.
+ * @param flags Validation flags.
+ */
+const validate = async (locales, flags) => {
     try {
-        await checkTranslations(locales, { isMinimum });
+        await checkTranslations(locales, flags);
     } catch (e) {
         cliLog.error(e.message);
         process.exit(1);
@@ -90,7 +96,7 @@ program
         }
         await download(locales);
         await addRequired(locales);
-        await validate(locales, isMinimum);
+        await validate(locales, { isMinimum });
     });
 
 program
@@ -102,6 +108,10 @@ program
     .command('validate')
     .description('Validates translations')
     .option('-R,--min', 'for critical errors of all locales and translations readiness of ours')
+    .addOption(new Option(
+        '-C,--critical-only',
+        'for critical errors of all locales without translations readiness',
+    ).conflicts('min'))
     .option('-l,--locales [list...]', 'for specific list of space-separated locales')
     .action((opts) => {
         // defaults to validate all locales
@@ -112,7 +122,7 @@ program
         } else if (opts.locales && opts.locales.length > 0) {
             locales = opts.locales;
         }
-        validate(locales, isMinimum);
+        validate(locales, { isMinimum, isCriticalOnly: opts.criticalOnly });
     });
 
 program

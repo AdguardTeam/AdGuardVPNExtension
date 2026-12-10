@@ -169,9 +169,11 @@ jobs:
 
   checks:
     # Pre-build gates, formerly the Bamboo "Checks" stage: lint, unit tests,
-    # translations (release only), bundle size. Runs on the ref being
-    # published so a manual dispatch of an older tag is verified too.
-    name: Lint, test, locales, bundle size
+    # critical translation errors, translation readiness (release only), and
+    # the release baseline during beta. Artifact build stages check their own
+    # bundle sizes. Runs on the ref being published so a manual dispatch of an
+    # older tag is verified too.
+    name: Lint, test, locales
     needs: [resolve, tag]
     runs-on: team-extensions
     timeout-minutes: 45
@@ -182,6 +184,25 @@ jobs:
         uses: actions/checkout@v6
         with:
           ref: ${{ needs.resolve.outputs.ref }}
+
+      - name: Detect publish check capabilities
+        id: capabilities
+        shell: bash
+        run: |
+          set -euo pipefail
+          LEGACY=false
+          CRITICAL_LOCALES=false
+          if ! grep -Fq 'pnpm bundle-size check release' Dockerfile; then
+            LEGACY=true
+          fi
+          if grep -Fq 'AS locales-critical-check-output' Dockerfile; then
+            CRITICAL_LOCALES=true
+          fi
+          echo "legacy=${LEGACY}" >> "$GITHUB_OUTPUT"
+          echo "critical-locales=${CRITICAL_LOCALES}" >> "$GITHUB_OUTPUT"
+          if [[ "${LEGACY}" == "true" ]]; then
+            echo "::notice::This ref has no in-stage bundle checks. Using the legacy bundle size step."
+          fi
 
       - name: Lint via Docker
         run: >-
@@ -212,6 +233,15 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+      - name: Check critical translations via Docker
+        # Betas may ship with incomplete translations, but not invalid ones.
+        if: needs.tag.outputs.release-channel == 'beta' && steps.capabilities.outputs.critical-locales == 'true'
+        run: >-
+          DOCKER_BUILDKIT=1 docker build --progress plain
+          --target locales-critical-check-output
+          --build-arg TEST_RUN_ID="${GITHUB_RUN_ID}"
+          --output ./output/locales-critical .
+
       - name: Check translations via Docker
         # Betas may ship while translations are still in progress; releases
         # must be fully translated.
@@ -222,11 +252,28 @@ jobs:
           --build-arg TEST_RUN_ID="${GITHUB_RUN_ID}"
           --output ./output/locales .
 
-      # Bamboo ran the plain bundle-size check on both channels and the
-      # Firefox variant on the beta channel (firefox-beta plan).
-      # API endpoints are repository variables passed via env, never
+      # Beta also validates the release baseline to catch stable-only size
+      # failures before the stable tag. The artifact build stages check their
+      # own sizes. API endpoints are repository variables passed via env, never
       # interpolated into the shell command.
-      - name: Bundle size check via Docker
+      - name: Release baseline bundle size check via Docker
+        if: needs.tag.outputs.release-channel == 'beta' && steps.capabilities.outputs.legacy != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          DOCKER_BUILDKIT=1 docker build --progress plain \
+            --target bundle-size-check-output \
+            --build-arg TEST_RUN_ID="${GITHUB_RUN_ID}" \
+            --build-arg BUILD_TYPE=release \
+            --build-arg STAGE_ENV=prod \
+            --build-arg VPN_API_URL="${VPN_API_URL_PROD}" \
+            --build-arg ACCOUNTS_API_URL="${ACCOUNTS_API_URL_PROD}" \
+            --build-arg FORWARDER_DOMAIN="${FORWARDER_DOMAIN_PROD}" \
+            --output ./output/bundle-size-release .
+
+      # Refs created before in-stage checks keep their original validation.
+      - name: Legacy bundle size check via Docker
+        if: steps.capabilities.outputs.legacy == 'true'
         shell: bash
         env:
           CHANNEL: ${{ needs.tag.outputs.release-channel }}
@@ -240,18 +287,18 @@ jobs:
             --build-arg VPN_API_URL="${VPN_API_URL_PROD}" \
             --build-arg ACCOUNTS_API_URL="${ACCOUNTS_API_URL_PROD}" \
             --build-arg FORWARDER_DOMAIN="${FORWARDER_DOMAIN_PROD}" \
-            --output ./output/bundle-size .
+            --output ./output/bundle-size-legacy .
           if [[ "${CHANNEL}" == "beta" ]]; then
             DOCKER_BUILDKIT=1 docker build --progress plain \
               --target bundle-size-check-output \
               --build-arg TEST_RUN_ID="${GITHUB_RUN_ID}" \
-              --build-arg BUILD_TYPE="${CHANNEL}" \
+              --build-arg BUILD_TYPE=beta \
               --build-arg BROWSER=firefox \
               --build-arg STAGE_ENV=prod \
               --build-arg VPN_API_URL="${VPN_API_URL_PROD}" \
               --build-arg ACCOUNTS_API_URL="${ACCOUNTS_API_URL_PROD}" \
               --build-arg FORWARDER_DOMAIN="${FORWARDER_DOMAIN_PROD}" \
-              --output ./output/bundle-size-firefox .
+              --output ./output/bundle-size-firefox-legacy .
           fi
 
       # Clean the workspace on the persistent self-hosted runner (source.zip
@@ -971,6 +1018,8 @@ jobs:
     name: Notify (failure)
     needs:
       - tag
+      - version
+      - checks
       - build
       - approve-release
       - gh-release
@@ -984,6 +1033,8 @@ jobs:
     # skips the deploy jobs, so it is reported here too.
     if: >-
       always() && needs.tag.result == 'success' && (
+        needs.version.result != 'success' ||
+        needs.checks.result != 'success' ||
         needs.build.result != 'success' ||
         needs.gh-release.result != 'success' ||
         needs.create-release.result != 'success' ||
@@ -1009,7 +1060,9 @@ jobs:
           channel: '#adguard-extension-vcs'
           message: >-
             :cross-mark: *vpn-extension* *${{ needs.tag.outputs.tag }}*
-            deploy failed (build: ${{ needs.build.result }},
+            deploy failed (version: ${{ needs.version.result }},
+            checks: ${{ needs.checks.result }},
+            build: ${{ needs.build.result }},
             approval: ${{ needs.approve-release.result }},
             cws: ${{ needs.publish-chrome-webstore.result }},
             static-chrome: ${{ needs.deploy-static-chrome.result }},
@@ -1107,20 +1160,24 @@ jobs:
           channel: '#adguard-extension-vcs'
           message: >-
             :fox_face: *vpn-extension* *${{ needs.tag.outputs.tag }}*
-            Firefox beta signing incomplete
+            Firefox beta build/signing incomplete
             (build-ff: ${{ needs.build-firefox-beta.result }},
             deploy-ff: ${{ needs.deploy-static-firefox-beta.result }},
             private release ff: ${{ needs.gh-release-firefox.result }},
             public draft ff: ${{ needs.create-release-firefox.result }}).
-            AMO may still be processing. Re-run failed jobs later —
+            If the bundle-size check failed, fix the bundle or its reference
+            before re-running. For signing failures, AMO may still be
+            processing. Re-run failed jobs later —
             <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|run>
           color: warning
       - name: Re-run instructions
         shell: bash
         run: |
           {
-            echo "### Firefox beta signing incomplete"
+            echo "### Firefox beta build/signing incomplete"
+            echo ""
+            echo "If the **bundle-size check** failed, fix the bundle or its reference before re-running."
             echo ""
             echo "AMO can take a long time to return a signed XPI."
-            echo "Click **Re-run failed jobs** on this workflow run once AMO finishes."
+            echo "For signing failures, click **Re-run failed jobs** once AMO finishes."
           } >> "$GITHUB_STEP_SUMMARY"

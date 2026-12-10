@@ -108,6 +108,23 @@ FROM scratch AS bundle-size-check-output
 COPY --from=bundle-size-check /out/ /
 
 # ============================================================================
+# Stage: locales-critical-check
+# Validates critical translation errors without readiness requirements
+# ============================================================================
+FROM source AS locales-critical-check
+
+ARG TEST_RUN_ID
+
+RUN --mount=type=cache,target=/pnpm-store,id=vpn-extension-pnpm \
+    echo "${TEST_RUN_ID}" > /tmp/.test-run-id && \
+    pnpm locales validate --critical-only && \
+    mkdir -p /out && \
+    touch /out/locales-critical-check.txt
+
+FROM scratch AS locales-critical-check-output
+COPY --from=locales-critical-check /out/ /
+
+# ============================================================================
 # Stage: locales-check
 # Validates translation files
 # TEST_RUN_ID busts the cache so the check re-runs on every publish
@@ -212,7 +229,7 @@ RUN --mount=type=secret,id=CERTIFICATE_PEM,mode=0444 \
 
 # ============================================================================
 # Stage: beta-build
-# Creates beta build with zip files for CI artifacts.
+# Creates beta build and checks bundle sizes for CI artifacts.
 # The CRX certificate comes from a BuildKit secret via sign-src-beta
 # (see above), replacing the former Bamboo extensions-private checkout.
 # ============================================================================
@@ -232,6 +249,7 @@ RUN --mount=type=cache,target=/pnpm-store,id=vpn-extension-pnpm \
     export AUTH_API_URL="${ACCOUNTS_API_URL}" && \
     export FORWARDER_DOMAIN="${FORWARDER_DOMAIN}" && \
     pnpm beta && \
+    pnpm bundle-size check beta && \
     pnpm crx:beta && \
     mkdir -p /out/artifacts && \
     mv build/beta/chrome.zip /out/artifacts/ && \
@@ -245,7 +263,7 @@ COPY --from=beta-build /out/artifacts/ /
 
 # ============================================================================
 # Stage: firefox-beta-build
-# Creates Firefox beta build with zip files and source archive for AMO
+# Creates Firefox beta build and checks bundle sizes for CI artifacts and AMO
 # ============================================================================
 FROM source AS firefox-beta-build
 
@@ -262,6 +280,7 @@ RUN --mount=type=cache,target=/pnpm-store,id=vpn-extension-pnpm \
     export AUTH_API_URL="${ACCOUNTS_API_URL}" && \
     export FORWARDER_DOMAIN="${FORWARDER_DOMAIN}" && \
     pnpm beta firefox && \
+    pnpm bundle-size check beta firefox && \
     ./scripts/ci/archive-source.sh beta && \
     mkdir -p /out/artifacts && \
     mv build/beta/firefox.zip /out/artifacts/ && \
@@ -313,7 +332,7 @@ COPY --from=firefox-beta-sign /out/artifacts/ /
 
 # ============================================================================
 # Stage: release-build
-# Creates release build with zip files for CI artifacts.
+# Creates release build and checks bundle sizes for CI artifacts.
 # The CRX certificate comes from a BuildKit secret via sign-src-release
 # (see above), replacing the former Bamboo extensions-private checkout.
 # ============================================================================
@@ -333,6 +352,7 @@ RUN --mount=type=cache,target=/pnpm-store,id=vpn-extension-pnpm \
     export AUTH_API_URL="${ACCOUNTS_API_URL}" && \
     export FORWARDER_DOMAIN="${FORWARDER_DOMAIN}" && \
     pnpm release && \
+    pnpm bundle-size check release && \
     pnpm crx:release && \
     ./scripts/ci/archive-source.sh release && \
     mkdir -p /out/artifacts && \

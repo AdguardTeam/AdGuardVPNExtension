@@ -2,7 +2,7 @@
 
 ### Synopsis
 ```
-pnpm locales [download | upload | renew | validate | info]
+pnpm locales [download | upload | validate | info]
 ```
 
 - `download` — download, save and validate translations; defaults to download **all** locales and run `validate --min` after that; locales can be specified:
@@ -13,6 +13,7 @@ pnpm locales [download | upload | renew | validate | info]
 
 - `validate` — validate locales translations (defaults to **all** locales):
   - **-R**, **--min** — for critical errors of all locales and translations readiness of required ones
+  - **-C**, **--critical-only** — for critical errors of all locales without translations readiness. For example, critical errors include mismatched placeholders and text exceeding `TEXT MAX LENGTH`
   - **-l**, **--locales** — for specific list of space-separated locales
     - **<list_of_locales>...** — locales to validate
 
@@ -34,6 +35,8 @@ pnpm locales upload
 pnpm locales validate
 // or check critical errors for all locales and translations readiness for ours
 pnpm locales validate --min
+// or check only critical errors without translations readiness
+pnpm locales validate --critical-only
 // or just 'es', 'ja' and 'ru' locales
 pnpm locales validate -l es ja ru
 

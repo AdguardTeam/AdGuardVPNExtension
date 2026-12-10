@@ -30,12 +30,20 @@ const EXCLUDED_PATHS = [
     '.nvmrc',
     '.sdd',
     '.twosky.json',
-    '*.md',
+    '.windsurf',
     'scripts',
+    'src/assets/README.md',
     'tasks/release',
+    'tasks/translations/README.md',
     'tests',
     'vitest.config.ts',
 ];
+
+/**
+ * Excludes Markdown files at the repository root without excluding packaged
+ * files such as src/PERMISSIONS.md.
+ */
+const ROOT_MARKDOWN_PATHSPEC = ':(exclude,glob,top)*.md';
 
 /**
  * Prints the version in the `version=` form consumed by `$GITHUB_OUTPUT`.
@@ -88,6 +96,7 @@ const assertSameCode = (betaTag: string): void => {
         '--',
         '.',
         ...EXCLUDED_PATHS.map((path) => `:(exclude)${path}`),
+        ROOT_MARKDOWN_PATHSPEC,
     ];
     const result = spawnSync('git', args, { stdio: 'ignore' });
 
