@@ -3,6 +3,7 @@
     "include": [
         "src",
         "tasks",
+        "scripts",
         "tests",
         ".eslintrc.js",
         ".lintstagedrc.mjs",

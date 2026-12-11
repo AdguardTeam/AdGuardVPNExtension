@@ -200,4 +200,48 @@ module.exports = {
             loggerVariableName: 'log',
         }],
     },
+    overrides: [
+        {
+            // The CI scripts run in Node.js and send their GitHub API requests
+            // one after another. The rules that keep `for...of`, `await` in a
+            // loop and `continue` out of the browser bundles do not apply.
+            files: ['scripts/**/*.mjs'],
+            rules: {
+                'no-restricted-syntax': [
+                    'error',
+                    {
+                        selector: 'ForInStatement',
+                        message: 'Use Object.keys(), Object.values() or Object.entries() instead of for...in.',
+                    },
+                    {
+                        selector: 'LabeledStatement',
+                        message: 'Labels make the code hard to follow.',
+                    },
+                    {
+                        selector: 'WithStatement',
+                        message: 'The with statement is not allowed in strict mode.',
+                    },
+                ],
+                'no-await-in-loop': 'off',
+                'no-continue': 'off',
+            },
+        },
+        {
+            // An export without a description usually means its JSDoc block
+            // was left above another declaration.
+            files: ['tests/e2e-nightly/**/*.ts', 'scripts/**/*.mjs'],
+            rules: {
+                'jsdoc/require-jsdoc': ['error', {
+                    publicOnly: { esm: true, cjs: false },
+                    require: {
+                        ArrowFunctionExpression: true,
+                        ClassDeclaration: true,
+                        FunctionDeclaration: true,
+                        FunctionExpression: true,
+                        MethodDefinition: false,
+                    },
+                }],
+            },
+        },
+    ],
 };

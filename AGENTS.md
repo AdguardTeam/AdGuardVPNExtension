@@ -14,7 +14,8 @@ AdGuard's VPN infrastructure.
 - **Language**: TypeScript ~5.9, Node.js >=22.23.5 <24.0.0
 - **Framework**: React 18 with MobX 5 for state management
 - **Bundler**: Rspack (Rust-based webpack alternative)
-- **Testing**: Vitest with jsdom environment
+- **Testing**: Vitest with jsdom environment (unit); Playwright 1.56.1 with
+  Vitest and Allure (nightly E2E suite in `tests/e2e-nightly/`)
 - **Linting**: ESLint with Airbnb config + TypeScript rules
 - **Target Platform**: Browser extensions (Chrome MV3, Firefox MV3, Edge, Opera)
 - **Storage**: Browser extension storage APIs (chrome.storage)
@@ -51,11 +52,14 @@ AdGuard's VPN infrastructure.
 │   ├── edge/                 # Edge-specific config
 │   └── rspack.common.ts      # Shared Rspack configuration
 ├── tests/                    # Test files (mirrors src/ structure)
+│   └── e2e-nightly/          # Nightly E2E suite: real browser, real account
 ├── Dockerfile                # Multi-stage Docker build used by CI
 ├── DEPLOYMENT.md             # Deployment / CI reference
 ├── .github/workflows/        # GitHub Actions: ci, cleanup-merged-branch,
-│                             # prepare-release, publish-release, mirror
-├── scripts/                  # CI helper scripts (scripts/ci/)
+│                             # prepare-release, publish-release, mirror,
+│                             # e2e-nightly
+├── scripts/                  # CI helper scripts (scripts/ci/); the decisions
+│                             # of e2e-nightly.yml are in scripts/ci/e2e-nightly/
 ├── package.json              # Project dependencies
 ├── tsconfig.json             # TypeScript configuration
 └── vitest.config.ts          # Test configuration
@@ -72,6 +76,7 @@ AdGuard's VPN infrastructure.
 | `pnpm release` | Build release version |
 | `pnpm test` | Run all tests |
 | `pnpm test:watch` | Run tests in watch mode |
+| `pnpm test:e2e:nightly <env> --target <chrome\|firefox>` | Run the nightly E2E suite against `build/<env>/<target>/` |
 | `pnpm lint` | Run ESLint + TypeScript type checking |
 | `pnpm check-types` | TypeScript type checking only |
 | `pnpm compile-proto` | Compile protobuf schemas |

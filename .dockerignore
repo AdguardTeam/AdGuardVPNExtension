@@ -7,6 +7,7 @@
 build/
 output/
 artifacts/
+tests-reports/
 node_modules/
 # Local CRX certs, endpoint env files and registry auth files must never
 # enter the build context (they would be baked into image layers,

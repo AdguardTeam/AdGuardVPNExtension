@@ -80,6 +80,109 @@ FROM scratch AS unit-tests-output
 COPY --from=unit-tests /out/ /
 
 # ============================================================================
+# Stage: e2e-browsers
+# Installs the Playwright browsers of the nightly E2E suite.
+# Depends only on package.json/pnpm-lock.yaml, so the browsers are reused
+# until the lockfile changes and source changes do not invalidate them.
+# ============================================================================
+FROM deps AS e2e-browsers
+
+RUN --mount=type=cache,target=/pnpm-store,id=vpn-extension-pnpm \
+    pnpm exec playwright install --with-deps chromium firefox
+
+# ============================================================================
+# Stage: e2e-nightly-tests
+# Builds the beta extension for one target of the nightly E2E suite and runs
+# the suite against it, without requiring artifacts from another job.
+# E2E_NIGHTLY_TARGET is chrome or firefox.
+# E2E_NIGHTLY_FILTER is a Vitest test name filter; empty runs the whole suite.
+# The optional secrets are the credentials of the suite, the bug report text
+# and the Allure owner.
+# They are BuildKit secrets so that they stay out of the image history; the
+# environment variables are exported only after the build, so the build runs
+# without the credentials in its environment.
+# ============================================================================
+FROM e2e-browsers AS e2e-nightly-tests
+
+COPY . /extension
+
+ARG E2E_NIGHTLY_TARGET
+ARG E2E_NIGHTLY_FILTER=""
+ARG TEST_RUN_ID
+ARG E2E_RUN_ID=""
+ARG VPN_API_URL
+ARG ACCOUNTS_API_URL
+ARG FORWARDER_DOMAIN
+
+RUN --mount=type=cache,target=/pnpm-store,id=vpn-extension-pnpm \
+    --mount=type=secret,id=E2E_VPN_EMAIL \
+    --mount=type=secret,id=E2E_VPN_PASSWORD \
+    --mount=type=secret,id=E2E_ZENDESK_EMAIL \
+    --mount=type=secret,id=E2E_ZENDESK_TOKEN \
+    --mount=type=secret,id=E2E_ZENDESK_SUBDOMAIN \
+    --mount=type=secret,id=E2E_BUG_REPORT_TEXT \
+    --mount=type=secret,id=ALLURE_OWNER \
+    # Disable errexit first so failures below are recorded in exit-code.txt
+    # instead of aborting the RUN before /out is created (which would surface
+    # as a misleading "COPY /out: not found" in the output stage).
+    set +e; \
+    # Bust build cache so the build and the suite rerun on every run.
+    echo "${TEST_RUN_ID}" > /tmp/.test-run-id; \
+    # Create the reports directory unconditionally before the build so the
+    # output stage can always copy it, even when the build fails. If it cannot
+    # be created, fail the RUN so the real error is not masked by
+    # "COPY /out: not found".
+    mkdir -p /out/tests-reports || { echo "Failed to create /out/tests-reports" >&2; exit 1; }; \
+    # Map the suite target to the extension build it runs against.
+    case "${E2E_NIGHTLY_TARGET}" in \
+      chrome|firefox) ;; \
+      *) \
+        echo "Unknown E2E_NIGHTLY_TARGET '${E2E_NIGHTLY_TARGET}'; expected chrome or firefox." >&2; \
+        echo 2 > /out/exit-code.txt; \
+        exit 0 ;; \
+    esac; \
+    # Build only the beta extension of the target with production endpoints.
+    STAGE_ENV=prod \
+    VPN_API_URL="${VPN_API_URL}" \
+    AUTH_API_URL="${ACCOUNTS_API_URL}" \
+    FORWARDER_DOMAIN="${FORWARDER_DOMAIN}" \
+    pnpm beta "${E2E_NIGHTLY_TARGET}"; \
+    BUILD_EXIT_CODE=$?; \
+    if [ "${BUILD_EXIT_CODE}" -ne 0 ]; then \
+      echo "Build failed with exit code ${BUILD_EXIT_CODE}; skipping tests." >&2; \
+      echo "${BUILD_EXIT_CODE}" > /out/exit-code.txt; \
+      exit 0; \
+    fi; \
+    # Export the non-empty secrets only after the build.
+    for secret in E2E_VPN_EMAIL E2E_VPN_PASSWORD E2E_ZENDESK_EMAIL E2E_ZENDESK_TOKEN E2E_ZENDESK_SUBDOMAIN E2E_BUG_REPORT_TEXT ALLURE_OWNER; do \
+      if [ -s "/run/secrets/${secret}" ]; then \
+        export "${secret}=$(cat "/run/secrets/${secret}")"; \
+      fi; \
+    done; \
+    # Export the run id when set, so the report labels of a run are unique.
+    if [ -n "${E2E_RUN_ID}" ]; then \
+      export "E2E_RUN_ID=${E2E_RUN_ID}"; \
+    fi; \
+    # Run the nightly suite with a timeout; the filter is passed only when set.
+    set -- beta --target "${E2E_NIGHTLY_TARGET}"; \
+    if [ -n "${E2E_NIGHTLY_FILTER}" ]; then \
+      set -- "$@" -t "${E2E_NIGHTLY_FILTER}"; \
+    fi; \
+    # The filter narrows the suite, but a hung run can still take the full
+    # timeout before the retry and cleanup finish.
+    # The full suite output also goes to tests-reports/run.log, a readable log of
+    # the run next to the Allure results.
+    mkdir -p tests-reports; \
+    E2E_HEADLESS=true ./scripts/ci/timeout-wrapper.sh 7200s pnpm test:e2e:nightly "$@" 2>&1 | tee tests-reports/run.log; \
+    EXIT_CODE=${PIPESTATUS[0]}; \
+    cp -R tests-reports/. /out/tests-reports/; \
+    echo "${EXIT_CODE}" > /out/exit-code.txt; \
+    exit 0
+
+FROM scratch AS e2e-nightly-tests-output
+COPY --from=e2e-nightly-tests /out/ /
+
+# ============================================================================
 # Stage: bundle-size-check
 # Builds and checks bundle sizes for a given BUILD_TYPE and optional BROWSER
 # ============================================================================

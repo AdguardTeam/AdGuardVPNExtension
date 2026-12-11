@@ -110,6 +110,7 @@ Build output: `build/dev/<browser>/`
 | `pnpm check-types` | TypeScript type checking only |
 | `pnpm test` | Run all tests |
 | `pnpm test:watch` | Run tests in watch mode |
+| `pnpm test:e2e:nightly <env> --target <target>` | Run the nightly E2E suite |
 | `pnpm compile-proto` | Compile protobuf schemas |
 | `pnpm bundle-size check <env> [browser]` | Check bundle sizes |
 
@@ -301,6 +302,217 @@ pnpm test:ci
 - **Config**: `vitest.config.ts`
 
 Test files are located in `tests/` and mirror the `src/` structure.
+
+### Running Nightly E2E Tests
+
+The suite in `tests/e2e-nightly/` loads an unpacked build of the extension
+into a real browser and logs in to a real AdGuard VPN account. It runs on two
+targets, `chrome` and `firefox`, and uses one browser and one login per run.
+`pnpm test` does not run it.
+
+1. Build the target against the production backend, because the test account
+   lives there. Put the production values of `VPN_API_URL`, `AUTH_API_URL`
+   and `FORWARDER_DOMAIN` into `.env`, set `STAGE_ENV=prod`, then build:
+
+    ```bash
+    pnpm beta chrome
+    pnpm beta firefox
+    ```
+
+2. Install the browsers Playwright drives:
+
+    ```bash
+    pnpm exec playwright install chromium firefox
+    ```
+
+3. Add the test account to `.env`:
+
+    ```bash
+    E2E_VPN_EMAIL=<e2e_account_email>
+    E2E_VPN_PASSWORD=<e2e_account_password>
+    ```
+
+4. Run the suite on a target:
+
+    ```bash
+    pnpm test:e2e:nightly beta --target chrome
+    pnpm test:e2e:nightly beta --target firefox
+    ```
+
+Arguments after the target go to Vitest. To run one test, filter by its
+Allure id:
+
+```bash
+pnpm test:e2e:nightly beta --target chrome -t "4597"
+```
+
+The browser runs headless. To watch a run, open a window:
+
+```bash
+E2E_HEADLESS=false pnpm test:e2e:nightly beta --target chrome
+```
+
+Environment variables of the suite:
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `E2E_VPN_EMAIL` | Yes | E-mail of the test account |
+| `E2E_VPN_PASSWORD` | Yes | Password of the test account |
+| `E2E_ZENDESK_EMAIL`, `E2E_ZENDESK_TOKEN`, `E2E_ZENDESK_SUBDOMAIN` | For 4685, 4687 | Zendesk API access used to find the submitted bug report |
+| `E2E_BUG_REPORT_TEXT` | For 4685, 4687 | Text of the bug report; the run label is appended to it |
+| `E2E_RUN_ID` | No | Part of the bug report label; a local timestamp when not set |
+| `E2E_HEADLESS` | No | `false` opens a browser window |
+| `ALLURE_OWNER` | No | Owner set on the tests in the Allure report |
+
+Reports are written to `tests-reports/e2e-nightly/<target>/`: Allure results
+in `allure-results/`, the JUnit report in `junit.xml`, and screenshots of
+failed tests in `screenshots/`.
+
+The first `firefox` run patches the Firefox build in the Playwright browser
+cache, outside the repository. Without the patch Playwright cannot open
+extension pages in Firefox. After a Playwright upgrade the patch is applied
+again to the new build.
+
+The suite makes at most two login attempts per run. After the second failure
+the remaining tests fail at once with the same reason instead of calling the
+authorization service again.
+
+#### Running the nightly suite in Docker
+
+The `e2e-nightly-tests-output` stage builds the beta extension of one target
+with the endpoints you pass, installs the browsers and runs the suite headless.
+It needs no local build. Pass the test account as BuildKit secrets, so the
+values stay out of the image history:
+
+```bash
+E2E_VPN_EMAIL=<e2e_account_email> E2E_VPN_PASSWORD=<e2e_account_password> \
+DOCKER_BUILDKIT=1 docker build --progress plain \
+  --build-arg TEST_RUN_ID="local-$(date +%s)" \
+  --build-arg E2E_NIGHTLY_TARGET=chrome \
+  --build-arg VPN_API_URL=<vpn_api_url> \
+  --build-arg ACCOUNTS_API_URL=<auth_api_url> \
+  --build-arg FORWARDER_DOMAIN=<forwarder_domain> \
+  --secret id=E2E_VPN_EMAIL,env=E2E_VPN_EMAIL \
+  --secret id=E2E_VPN_PASSWORD,env=E2E_VPN_PASSWORD \
+  --no-cache-filter=e2e-nightly-tests \
+  --target e2e-nightly-tests-output \
+  --output type=local,dest=output/e2e-nightly .
+```
+
+Build arguments of the stage:
+
+| Argument | Description |
+|----------|-------------|
+| `E2E_NIGHTLY_TARGET` | `chrome` or `firefox` |
+| `E2E_NIGHTLY_FILTER` | Vitest test name filter, for example `4597`; empty runs the whole suite |
+| `VPN_API_URL`, `ACCOUNTS_API_URL`, `FORWARDER_DOMAIN` | Production endpoints the extension is built with |
+| `TEST_RUN_ID` | Any new value reruns the suite instead of taking it from the build cache |
+| `E2E_RUN_ID` | Part of the bug report label; give each parallel run its own value |
+
+The stage also accepts the optional secrets `E2E_ZENDESK_EMAIL`,
+`E2E_ZENDESK_TOKEN`, `E2E_ZENDESK_SUBDOMAIN`, `E2E_BUG_REPORT_TEXT` and
+`ALLURE_OWNER`.
+
+The reports land in `output/e2e-nightly/tests-reports/`, with the full output
+of the suite in `run.log` next to them, and the exit code of the run in
+`output/e2e-nightly/exit-code.txt`:
+
+| Code | Meaning |
+|------|---------|
+| `0` | All tests passed |
+| `1` | Some tests failed, or the extension build failed |
+| `2` | Unknown `E2E_NIGHTLY_TARGET` |
+| `124` | The suite ran into its two-hour timeout |
+
+A failed extension build records its own exit code, which can be `1` too. A
+failure that leaves no `tests-reports/e2e-nightly/<target>/junit.xml` happened
+before the tests: a failed build, an unknown target or a suite that could not
+start. A test failure leaves the JUnit report. To fail a shell step on a
+non-zero code:
+
+```bash
+bash scripts/ci/check-exit-code.sh output/e2e-nightly/exit-code.txt
+```
+
+The base image is built for `linux/amd64` only. On an Apple Silicon Mac add
+`--platform linux/amd64`; the browsers then run under emulation and are slower.
+
+#### Nightly runs on CI
+
+The `E2E nightly` workflow (`.github/workflows/e2e-nightly.yml`) runs the
+suite every day at 03:00 UTC. For each branch listed in `NIGHTLY_BRANCHES` at
+the top of the workflow file, it builds the beta extension from the HEAD of
+the branch with the production endpoints and runs both targets through the
+Docker stage above. A scheduled run takes the workflow file from `master`. A
+manual run takes it from the branch it is started on, `master` unless another
+one is chosen. The tests and the `Dockerfile` always come from the checked
+branch.
+
+A scheduled run skips a branch when:
+
+- the branch does not exist or has no `tests/e2e-nightly/` — the run shows a
+  warning;
+- the HEAD of the branch already has a green `e2e-nightly` status;
+- the branch points at the same commit as a branch earlier in the list.
+
+A branch with a red HEAD runs again the next night.
+
+A full run — both targets, no test filter — sets the `e2e-nightly` commit
+status on the checked commit. The status is green only when both targets
+passed, and it links to the run. The run summary lists the branches with the
+reason for every skipped one, the result of every target and the links to the
+TestOPS launches. The results are:
+
+- `passed`;
+- `tests failed`;
+- `timeout` — the suite did not finish within its two-hour limit;
+- `failed before the tests` — the suite left no JUnit report: the target is
+  unknown, the extension build failed or the suite could not start;
+- `no result` — the job did not get as far as recording an exit code.
+
+The build of a run carries a version like `2.12.1-dev.nightly`, so the bug
+reports its tests send are told apart from the reports of a release.
+
+To run the suite by hand, start the workflow on the Actions tab or with `gh`:
+
+```bash
+gh workflow run e2e-nightly.yml -f ref=my-branch -f target=chrome -f test_filter=4597
+```
+
+| Input | Value |
+|-------|-------|
+| `ref` | Branch to check, even when its HEAD is green; empty checks the branches of `NIGHTLY_BRANCHES`. A branch that does not exist or has no `tests/e2e-nightly/` fails the run |
+| `target` | `all` (default), `chrome` or `firefox` |
+| `test_filter` | Vitest test name filter, for example `4597`; empty runs all tests |
+| `publish_allure` | Upload the results to TestOPS; off by default, a scheduled run always uploads |
+
+A run with one target or with a test filter sets no commit status and sends no
+notification.
+
+Every target job keeps the artifact `e2e-nightly-<branch>-<target>` for 7
+days; a `/` in the branch name is replaced with `-`. It holds:
+
+- `tests-reports/` — the same reports as a local run and `run.log`;
+- `docker-build.log` — the output of the Docker build;
+- `exit-code.txt` — the exit code of the build or of the test run.
+
+The workflow runs in `AdGuardSoftwareLimited/vpn-extension` only: in the
+public mirror its jobs are skipped.
+
+The secrets and variables the workflow reads are listed in
+[DEPLOYMENT.md](DEPLOYMENT.md#nightly-e2e-secrets-and-variables). While
+`TOKEN_TESTOPS` is empty, nothing is uploaded and the run shows a warning.
+
+A failed upload to TestOPS shows a warning and does not make the run red.
+
+With `E2E_NIGHTLY_NOTIFY` set to `true`, a full run of a branch from
+`NIGHTLY_BRANCHES` posts to `#adguard-extension-vcs` when the branch is red,
+and once more when the branch is green again.
+
+The decisions of the workflow — which branches and targets to run, how a
+target finished, the commit status and the notification — live in
+`scripts/ci/e2e-nightly/` and are covered by the unit tests in
+`tests/scripts/ci/e2e-nightly/`.
 
 ## Troubleshooting
 

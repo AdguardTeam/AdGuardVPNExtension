@@ -25,6 +25,7 @@ GitHub Release draft on the public `AdguardTeam/AdGuardVPNExtension` mirror.
   - [Failure recovery](#failure-recovery)
   - [Mirror](#mirror)
   - [Merged Branch Cleanup](#merged-branch-cleanup)
+  - [Nightly E2E Workflow](#nightly-e2e-workflow)
 - [Pipeline Flow](#pipeline-flow)
 - [Docker Image](#docker-image)
 - [Build Artifacts](#build-artifacts)
@@ -256,6 +257,24 @@ a fork head, and a branch that moved past the merged head are kept. The
 `delete_branch_on_merge` repository setting stays disabled, because it is
 all-or-nothing and cannot preserve release branches.
 
+### Nightly E2E Workflow
+
+**File:** `.github/workflows/e2e-nightly.yml`
+
+Runs every day at 03:00 UTC and on `workflow_dispatch`. For each branch
+of `NIGHTLY_BRANCHES` it stamps a `-dev.nightly` version and builds the
+Docker stage `e2e-nightly-tests-output` once per target (`chrome`,
+`firefox`), then checks its `exit-code.txt`. The stage builds the beta
+extension with the prod endpoints and runs the E2E suite in headless
+browsers. A full run sets the `e2e-nightly` commit status on the checked
+commit. A scheduled run uploads the results to TestOPS. Nothing is
+deployed.
+
+The inputs, skip rules, results and artifacts are described in
+[DEVELOPMENT.md](DEVELOPMENT.md#nightly-runs-on-ci). The secrets and
+variables are listed in
+[Nightly E2E secrets and variables](#nightly-e2e-secrets-and-variables).
+
 ## Pipeline Flow
 
 ```text
@@ -386,6 +405,32 @@ These replace the former Bamboo plan variables (`devVpnApiUrl`,
 `devAuthApiUrl`, `devVpnForwarderDomain`, `prodVpnApiUrl`,
 `prodAuthApiUrl`, `prodVpnForwarderDomain`).
 
+### Nightly E2E secrets and variables
+
+The nightly E2E workflow reads **repository** secrets, not Vault. The
+Docker stage gets them as BuildKit `--secret` mounts, so they stay out of
+the build environment and the image history. The reports in
+`tests-reports/`, `run.log` among them, are uploaded as they are: a
+failure screenshot can show what was on the page, such as the bug report
+text.
+
+| Secret | Purpose | When empty |
+| --- | --- | --- |
+| `E2E_VPN_EMAIL`, `E2E_VPN_PASSWORD` | Account the suite logs in with | The suite cannot log in |
+| `E2E_ZENDESK_EMAIL`, `E2E_ZENDESK_TOKEN`, `E2E_ZENDESK_SUBDOMAIN` | Zendesk API access the bug report tests find their tickets with | The two bug report tests fail |
+| `E2E_BUG_REPORT_TEXT` | Text the bug report tests send | The two bug report tests fail |
+| `TOKEN_TESTOPS` | TestOPS API token | Nothing is uploaded; the run shows a warning |
+
+Besides the three `*_PROD` endpoints above, the workflow reads these
+repository variables:
+
+| Variable | Purpose |
+| --- | --- |
+| `ALLURE_ENDPOINT` | TestOPS address |
+| `ALLURE_PROJECT_ID` | TestOPS project |
+| `ALLURE_OWNER` | Owner the tests put into their Allure results |
+| `E2E_NIGHTLY_NOTIFY` | `true` turns the Slack notifications on |
+
 ### Former Bamboo secret names (reference)
 
 | Bamboo | Replacement |
@@ -423,6 +468,8 @@ These replace the former Bamboo plan variables (`devVpnApiUrl`,
   and `update.json`). Deployer module names changed; paths must not.
 - Disable the old Bamboo plans only after a green GHA CI run and a
   successful beta publish.
+- Set `E2E_NIGHTLY_NOTIFY` to `true` once the nightly E2E runs are
+  stable.
 
 ## Additional Resources
 
