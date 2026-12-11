@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+## [2.13.0] - 2026-12-11
+
 ## [2.13.0-beta.4] - 2026-12-10
 
 ## [2.13.0] - 2026-12-09
@@ -397,7 +399,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 [@adguard/logger]: https://github.com/AdguardTeam/tsurlfilter/blob/master/packages/logger/CHANGELOG.md
 
-[Unreleased]: https://github.com/AdguardTeam/AdGuardVPNExtension/compare/v2.13.0-beta.4...HEAD
+[Unreleased]: https://github.com/AdguardTeam/AdGuardVPNExtension/compare/v2.13.0...HEAD
+[2.13.0]: https://github.com/AdguardTeam/AdGuardVPNExtension/compare/v2.13.0-beta.4...v2.13.0
 [2.13.0-beta.4]: https://github.com/AdguardTeam/AdGuardVPNExtension/compare/v2.13.0...v2.13.0-beta.4
 [2.13.0]: https://github.com/AdguardTeam/AdGuardVPNExtension/compare/v2.13.0-beta.3...v2.13.0
 [2.13.0-beta.3]: https://github.com/AdguardTeam/AdGuardVPNExtension/compare/v2.13.0-beta.2...v2.13.0-beta.3
