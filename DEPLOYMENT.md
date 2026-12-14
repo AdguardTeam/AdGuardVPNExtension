@@ -110,10 +110,25 @@ the build mounts CRX/AMO secrets).
    bundle-size reference, then prints the release contents that the QA
    approval reads: `Release contents` / `Changelog` annotations, the
    `Release notes` excerpt when the changelog section has entries, and a job
-   summary (manifest version, tag, channel, coverage, ungated jobs, release
-   files). That preview step is deliberately fail-closed: if it cannot produce
-   the summary, the upload steps in this job do not run and the run stops
-   before the approval.
+   summary (version, tag, channel, coverage, ungated jobs, release files).
+   The preview is the shared
+   `AdGuardSoftwareLimited/ext-shared-actions/.github/actions/show-release-contents@master`
+   action (maintained there; tracks `master` by project convention), fed by a
+   `Resolve release preview` step that computes the channel-dependent file
+   list and the coverage text. The preview is deliberately fail-closed:
+   if either step cannot produce the summary, the upload steps in this job do
+   not run and the run stops before the approval. Differences from the former
+   inline block: the annotation says `files:` instead of listing the
+   repository (the repository is a summary row), the summary row is `Version`
+   and adds `Product`, the listed paths are workspace-relative
+   (`artifacts/out/...`), an empty changelog section also adds a non-failing
+   `No release notes` warning, and the file list is a hand-maintained
+   per-channel selector list instead of a scan of `artifacts/out`: a missing
+   file still warns before the approval (the action warns per selector, as the
+   old checklist did), but a newly published artifact appears in the preview
+   only after `Resolve release preview` lists it. `approval-notes.txt` stays
+   out of the list because it is internal; the **Read AMO approval notes** step
+   fails the job when it is missing.
 4. **Release approval** — the `approve-release` job waits in the
    `release-approval` environment and starts no deploy. The release jobs start
    from the same build and are not gated by this approval, so the private
@@ -216,12 +231,14 @@ The name describes the way of distribution, not the manifest version.
 - A rejected `release-approval` fails the run before any deploy. The tag
   already exists by then, and the private release may exist too: `gh-release`
   runs after the build and is not gated by the approval.
-- If the release-contents preview step fails, the upload steps in the
-  `build` job do not run and `release-approval` is never requested. The step
-  is intentionally fail-closed so QA never approves without seeing the
-  contents; fix the reported error and re-run. `build` needs `checks`, so
-  only the parallel `build-firefox-beta` can still be running on beta; it
-  uploads its own artifacts.
+- If the release-contents preview fails (`Resolve release preview` or the
+  shared `Show release contents` action, which tracks `master` of
+  `ext-shared-actions`), the upload steps in the `build` job do not run and
+  `release-approval` is never requested. The preview is intentionally
+  fail-closed so QA never approves without seeing the contents; fix the
+  reported error and re-run. `build` needs `checks`, so only the parallel
+  `build-firefox-beta` can still be running on beta; it uploads its own
+  artifacts.
 - The green “published” Slack message waits for the Firefox beta static
   deploy and the Firefox beta assets attached to the private release
   (`gh-release-firefox`) and the public draft (`create-release-firefox`) on
