@@ -43,8 +43,8 @@ GitHub Release draft on the public `AdguardTeam/AdGuardVPNExtension` mirror.
 | **Chrome Web Store** | `chrome.zip` | beta, release |
 | **Firefox AMO** (listed) | `firefox.zip` + `source.zip` | release only |
 | **Edge Add-ons** | `edge.zip` | release only |
-| **GitHub Release** (this repository) | Channel build assets, published automatically once the build succeeds (not gated by an approval) | beta, release |
-| **GitHub Release draft** (`AdguardTeam/AdGuardVPNExtension`) | Channel build assets (draft) | beta, release |
+| **GitHub Release** (this repository) | Channel build assets, published automatically after the build and tag succeed (not gated by an approval) | beta, release |
+| **GitHub Release draft** (`AdguardTeam/AdGuardVPNExtension`) | Channel build assets (draft, created after the build and tag succeed) | beta, release |
 | **Opera add-ons** | `opera.zip` from the `opera-<channel>` workflow artifact; manual upload (no store API) | release |
 
 Static uploads use the internal **deployer** service. Modules:
@@ -94,8 +94,20 @@ manually via `workflow_dispatch` (ref must be empty, `master`, or a
 `vX.Y.Z[-beta.N]` tag — arbitrary SHAs/branches are rejected because
 the build mounts CRX/AMO secrets).
 
-1. **Tag** — `tag-from-changelog.yml` reads the version from
-   `CHANGELOG.md` and creates `v<version>` / `v<version>-beta.N`.
+The pipeline follows `checks → build → tag`: metadata is read first, the tag is
+created only after the main build succeeds, and an existing tag is never
+deleted or moved (`tag after build, never move a tag`). The `resolve` job
+resolves the selected publish ref to a commit SHA (an empty input or `master`
+resolves `origin/master` when the run starts); all jobs check out and tag that
+resolved SHA.
+
+1. **Metadata** — the `metadata` job parses `CHANGELOG.md` and exposes the
+   tag (`v<version>` / `v<version>-beta.N`), version, channel and changelog. It
+   validates the tag format (`v<M>.<m>.<p>` or `v<M>.<m>.<p>-beta.<N>`;
+   nightly and rc are not supported) and runs a read-only preflight: an
+   existing remote tag must point at the resolved commit, otherwise the job
+   fails before build and AMO signing. It reads metadata only and creates no
+   tag.
 2. **Checks** — lint, unit tests, and critical translation validation on both
    channels. Release tags also require 100% readiness for required locales.
    Beta tags run one extra release build to validate the release bundle-size
@@ -115,7 +127,9 @@ the build mounts CRX/AMO secrets).
    `AdGuardSoftwareLimited/ext-shared-actions/.github/actions/show-release-contents@master`
    action (maintained there; tracks `master` by project convention), fed by a
    `Resolve release preview` step that computes the channel-dependent file
-   list and the coverage text. The preview is deliberately fail-closed:
+   list and the coverage text. The action gets the tag from `metadata` and
+   `changelog-ref` (the resolved commit SHA) from `resolve`, because the tag
+   does not exist yet when the build runs. The preview is deliberately fail-closed:
    if either step cannot produce the summary, the upload steps in this job do
    not run and the run stops before the approval. Differences from the former
    inline block: the annotation says `files:` instead of listing the
@@ -129,40 +143,54 @@ the build mounts CRX/AMO secrets).
    only after `Resolve release preview` lists it. `approval-notes.txt` stays
    out of the list because it is internal; the **Read AMO approval notes** step
    fails the job when it is missing.
-4. **Release approval** — the `approve-release` job waits in the
+4. **Tag** — the `tag` job calls the shared
+   `AdGuardSoftwareLimited/ext-shared-actions/.github/actions/create-git-tag@master`
+   action with `tag` and `tag-message`, both equal to
+   `metadata.outputs.tag` (an annotated tag); the tag format and existing-tag
+   preflight were already checked in `metadata`. It runs after the main
+   `build` and completes before approval and before the publish/release jobs;
+   publication and both GitHub Releases depend on the build and tag
+   succeeding. A missing tag is created and pushed without force. An existing
+   tag on the same commit (compared by peeled commit for annotated tags)
+   succeeds without a push, and a tag on a different commit fails without
+   moving the tag. Tags are never deleted or moved (`tag after build, never
+   move a tag`).
+5. **Release approval** — the `approve-release` job waits in the
    `release-approval` environment and starts no deploy. The release jobs start
-   from the same build and are not gated by this approval, so the private
-   release (step 10a) and the public draft (step 10) may already exist or still
-   be running. Steps 5–9 and the static deploy of step 11 start only after the
-   approval; see [Release approvals](#release-approvals).
-5. **Static Chrome** — `deploy-to-static.yml` →
+   after the build and tag succeed and are not gated by this approval, so the
+   private release and the public draft (step 11) may already exist or still
+   be running. Steps 6–10 and the static deploy of step 12 start only after
+   the approval; see [Release approvals](#release-approvals).
+6. **Static Chrome** — `deploy-to-static.yml` →
    `vpn-webext-chrome-{beta|release}`.
-6. **Chrome Web Store** — `deploy-to-chrome-web-store.yml` (beta or
+7. **Chrome Web Store** — `deploy-to-chrome-web-store.yml` (beta or
    release item id), staged: after review, publish the version manually
    from the Developer Dashboard and set the rollout percentage there.
-7. **Release AMO** — `deploy-to-firefox-addons.yml` (listed) with
+8. **Release AMO** — `deploy-to-firefox-addons.yml` (listed) with
    `firefox.zip` + `source.zip` + approval notes.
-8. **Release Edge** — `deploy-to-edge-addons.yml`.
-9. **Release static Firefox** — `deploy-to-static.yml` →
-   `vpn-webext-firefox-release`.
-10. **GitHub Release draft** — `create-gh-release.yml` on
-    `AdguardTeam/AdGuardVPNExtension` (Octopass). The draft waits for no
-    approval.
-10a. **Private GitHub Release** — `create-gh-release.yml` in this
-    repository, the release of record, published automatically as soon as
-    the build succeeds (not a draft). It is deliberately not gated by
-    `approve-release` and does not wait for the store/static jobs; releases
-    are forward-only, so older versions are not backfilled. Rollback must
-    account for it (a published release cannot be un-published by the
-    reusable workflow).
-11. **Beta Firefox (isolated)** — Docker `firefox-beta-sign-output`
+9. **Release Edge** — `deploy-to-edge-addons.yml`.
+10. **Release static Firefox** — `deploy-to-static.yml` →
+    `vpn-webext-firefox-release`.
+11. **GitHub Release draft** — `create-gh-release.yml` on
+    `AdguardTeam/AdGuardVPNExtension` (Octopass). The draft runs after the
+    build and tag succeed and waits for no approval.
+    - **Private GitHub Release** — `create-gh-release.yml` in this
+      repository, the release of record, published automatically after the
+      build and tag succeed (not a draft). It is deliberately not gated by
+      `approve-release` and does not wait for the store/static jobs; releases
+      are forward-only, so older versions are not backfilled. Rollback must
+      account for it (a published release cannot be un-published by the
+      reusable workflow).
+12. **Beta Firefox (isolated)** — Docker `firefox-beta-sign-output`
     signs via `go-webext`. The signed assets are attached to the private
     release and the public GitHub Release draft (`gh-release-firefox`,
     `create-release-firefox`) in parallel with the static deploy
     `vpn-webext-firefox-beta`; only the static deploy waits for the
-    approval.
-12. **Slack** — `#adguard-extension-vcs`.
-13. **Publish the draft** — after the workflow completes, review the
+    approval. Attaching the Firefox assets requires `tag`, `metadata`,
+    `build-firefox-beta` and the corresponding `create-release` or
+    `gh-release` job, so it is not parallel to `tag`.
+13. **Slack** — `#adguard-extension-vcs`.
+14. **Publish the draft** — after the workflow completes, review the
     notes and assets in the `AdguardTeam/AdGuardVPNExtension` GitHub
     Release draft and publish it manually. Both channels stay in draft
     until this step; attaching signed Firefox beta assets also preserves
@@ -214,8 +242,15 @@ The name describes the way of distribution, not the manifest version.
 ### Failure recovery
 
 - Prefer **Re-run failed jobs**, not **Re-run all jobs**. Re-running
-  everything force-retags and re-uploads store packages (CWS/AMO/Edge
-  reject duplicate versions).
+  everything re-uploads store packages (CWS/AMO/Edge reject duplicate
+  versions). Re-running failed jobs on the same commit keeps the existing tag:
+  `tag` sees the tag on the same commit and succeeds without a push.
+- A fresh dispatch on the same commit and tag also keeps the existing tag and
+  accepts a new `amo-sign-timeout-s` value. A new commit requires a new tag. If
+  the tag already points at a different commit, the read-only preflight in
+  `metadata` fails before build and AMO signing without moving the tag; release
+  a new tag instead of moving the existing one. If `metadata` or `build` fails,
+  `tag` is skipped and the failure notification still runs.
 - AMO sign can stay pending after a job timeout. Re-run the Firefox beta
   job later; a duplicate-version rejection usually means the first
   submission is still in review.
@@ -230,7 +265,7 @@ The name describes the way of distribution, not the manifest version.
   publish too.
 - A rejected `release-approval` fails the run before any deploy. The tag
   already exists by then, and the private release may exist too: `gh-release`
-  runs after the build and is not gated by the approval.
+  runs after the build and tag and is not gated by the approval.
 - If the release-contents preview fails (`Resolve release preview` or the
   shared `Show release contents` action, which tracks `master` of
   `ext-shared-actions`), the upload steps in the `build` job do not run and
@@ -256,10 +291,10 @@ On every push to `master` and on `v*` tags, mirrors to the public
 Note: tags pushed by the pipeline (via `GITHUB_TOKEN`) do **not** trigger
 `mirror.yml` — GitHub suppresses workflow triggers from token-pushed refs.
 The public tag materializes through the GitHub Release draft created by
-`create-gh-release.yml`, and only when the draft is published (step 13).
-This also means a force-retag after a failed publish does not re-mirror;
-the release assets go to whichever commit the public tag points at, and
-compare links in the release notes can 404 until the tag is recreated.
+`create-gh-release.yml`, and only when the draft is published (step 14).
+The tag is never deleted or moved: a repeated dispatch on the same commit
+leaves it unchanged, and a new commit requires a new tag. The release assets
+go to the commit the tag points at.
 
 ### Merged Branch Cleanup
 
@@ -303,21 +338,27 @@ Manual: prepare-release.yml (tag input)
 
 Release PR merged to master
   └─► publish-release.yml
-        ├─ tag-from-changelog.yml
-        ├─ checks (lint, unit tests, critical locales)
-        │     ├─ release only: required-locale readiness
-        │     └─ beta only: extra release build + release size check
-        ├─ build (browser artifacts + channel bundle-size check)
-        ├─ create-gh-release.yml (draft, no approval)
-        ├─ gh-release (private release of record, no approval)
-        ├─ approve-release (QA approves the build; release jobs are not gated)
-        │     └─ then one release manager approval per target:
-        │           ├─ static chrome (+ static firefox on release)
-        │           ├─ Chrome Web Store
-        │           └─ release: AMO listed + Edge Add-ons
-        └─ beta only (parallel, may be slow):
-              build-firefox-beta (size check + AMO sign) → GH release assets
-                └─ static firefox (also needs approve-release)
+        resolve (resolves ref to commit SHA) ──► metadata (reads CHANGELOG.md; validates tag and preflights existing tag; no tag yet)
+                        ├──► checks (on resolved SHA; lint, unit tests, critical locales)
+                        │       ├─ release only: required-locale readiness
+                        │       └─ beta only: extra release build + release size check
+                        └──► version
+                                │
+        checks + version ──► build (on resolved SHA; needs metadata, version, checks)
+                                └──► tag (create immutable tag after build; never move a tag)
+                                        ├──► approve-release (QA approves the build; release jobs are not gated)
+                                        │       └─ then one release manager approval per target:
+                                        │             ├─ static chrome (+ static firefox on release)
+                                        │             ├─ Chrome Web Store
+                                        │             └─ release: AMO listed + Edge Add-ons
+                                        ├──► create-release (public GitHub Release draft, no approval; after build and tag)
+                                        └──► gh-release (private GitHub Release of record, no approval; after build and tag)
+        beta only (parallel, after checks and version; may be slow):
+          build-firefox-beta (size check + AMO sign) → release-assets-firefox-beta
+            ├─ static firefox (also needs approve-release)
+            ├─ create-release-firefox (needs tag, metadata, build-firefox-beta and create-release)
+            └─ gh-release-firefox (needs tag, metadata, build-firefox-beta and gh-release)
+               — attaching Firefox assets is not parallel to tag
 ```
 
 ## Docker Image

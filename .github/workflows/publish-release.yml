@@ -67,7 +67,14 @@ jobs:
       contents: read
     outputs:
       ref: ${{ steps.ref.outputs.ref }}
+      sha: ${{ steps.ref.outputs.sha }}
     steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: master
+          fetch-depth: 1
+
       - name: Resolve and validate inputs
         id: ref
         shell: bash
@@ -103,26 +110,126 @@ jobs:
             echo "::error::amo-sign-timeout-s must be a plain number of seconds (got '${INPUT_AMO_TIMEOUT}')"
             exit 1
           fi
-          echo "Resolved publish ref: ${REF}"
+          if [[ "${REF}" =~ ^[0-9a-f]{40}$ ]]; then
+            SHA="${REF}"
+          elif [[ "${REF}" == "master" ]]; then
+            SHA="$(git ls-remote origin refs/heads/master | awk '{print $1}')"
+          else
+            REMOTE_TAGS="$(git ls-remote origin "refs/tags/${REF}" "refs/tags/${REF}^{}")"
+            TAG_SHA="$(printf '%s\n' "${REMOTE_TAGS}" | awk -v ref="refs/tags/${REF}" '$2 == ref { print $1; exit }')"
+            PEELED_SHA="$(printf '%s\n' "${REMOTE_TAGS}" | awk -v ref="refs/tags/${REF}^{}" '$2 == ref { print $1; exit }')"
+            SHA="${PEELED_SHA:-${TAG_SHA}}"
+          fi
+          if [[ -z "${SHA}" ]]; then
+            echo "::error::Cannot resolve publish ref '${REF}' to a commit on origin"
+            exit 1
+          fi
+          echo "Resolved publish ref: ${REF} (${SHA})"
           echo "ref=${REF}" >> "$GITHUB_OUTPUT"
+          echo "sha=${SHA}" >> "$GITHUB_OUTPUT"
+
+  metadata:
+    # Parses the release version, channel and notes from CHANGELOG.md without
+    # creating a tag, so early jobs can read them. The tag is created after the
+    # main build.
+    name: Parse release metadata
+    needs: [resolve]
+    runs-on: team-extensions
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.parse.outputs.tag }}
+      version: ${{ steps.parse.outputs.version }}
+      changelog: ${{ steps.parse.outputs.changelog }}
+      release-channel: ${{ steps.parse.outputs.release-channel }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.resolve.outputs.sha }}
+
+      - name: Parse changelog
+        id: parse
+        uses: AdGuardSoftwareLimited/actions/actions/parse-changelog@master
+
+      - name: Validate tag format
+        shell: bash
+        env:
+          TAG: ${{ steps.parse.outputs.tag }}
+        run: |
+          set -euo pipefail
+
+          # Release: v<M>.<m>.<p> (e.g. v5.0.0)
+          if [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            : # valid
+
+          # Beta: v<M>.<m>.<p>-beta.<N> (e.g. v5.0.0-beta.1)
+          elif [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]]; then
+            : # valid
+
+          else
+            echo "::error::Invalid tag '$TAG'. Expected: v<M>.<m>.<p> or v<M>.<m>.<p>-beta.<N>"
+            exit 1
+          fi
+
+          echo "::notice::Tag format valid: $TAG"
+
+      - name: Preflight existing remote tag
+        shell: bash
+        env:
+          TAG: ${{ steps.parse.outputs.tag }}
+          RESOLVED_SHA: ${{ needs.resolve.outputs.sha }}
+        run: |
+          set -euo pipefail
+          REMOTE_TAGS="$(git ls-remote --tags origin)"
+          TAG_SHA="$(printf '%s\n' "${REMOTE_TAGS}" | awk -v ref="refs/tags/${TAG}" '$2 == ref { print $1; exit }')"
+          if [ -z "${TAG_SHA}" ]; then
+            echo "Tag ${TAG} does not exist on origin yet; it will be created after the build."
+            exit 0
+          fi
+          PEELED_SHA="$(printf '%s\n' "${REMOTE_TAGS}" | awk -v ref="refs/tags/${TAG}^{}" '$2 == ref { print $1; exit }')"
+          if [ -n "${PEELED_SHA}" ]; then
+            EXISTING_TAG_SHA="${PEELED_SHA}"
+          else
+            EXISTING_TAG_SHA="${TAG_SHA}"
+          fi
+          if [ "${EXISTING_TAG_SHA}" != "${RESOLVED_SHA}" ]; then
+            echo "::error::Tag ${TAG} already exists at ${EXISTING_TAG_SHA}, not at ${RESOLVED_SHA}. For a manual retry, dispatch on ${TAG}. Otherwise bump the patch version instead of re-releasing ${TAG}. Tags are never force-moved."
+            exit 1
+          fi
+          echo "Tag ${TAG} already exists at the resolved commit ${RESOLVED_SHA}; the tag job will keep it."
 
   tag:
-    # Shared tagging: parses the CHANGELOG, validates the semver tag and
-    # force-retags. The build number is resolved in the `version` job below.
-    needs: [resolve]
-    uses: AdGuardSoftwareLimited/actions/.github/workflows/tag-from-changelog.yml@master
-    with:
-      ref: ${{ needs.resolve.outputs.ref }}
-      team: extensions
-    # `contents: write` — create the git tag
+    # Creates the release tag after the main build succeeded. Tag format and
+    # the existing-tag preflight run in `metadata`; the tag is never moved.
+    name: Create git tag
+    needs: [resolve, metadata, build]
+    runs-on: team-extensions
+    timeout-minutes: 10
     permissions:
-      contents: write
+      contents: write     # push the git tag
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.resolve.outputs.sha }}
+
+      # Create the tag only after the main build succeeds through the shared
+      # create-git-tag action. The tag is immutable: an existing tag on the
+      # same commit is kept without a push, and a tag on another commit fails
+      # without moving it. The remote push never runs with force.
+      - name: Create immutable tag
+        uses: AdGuardSoftwareLimited/ext-shared-actions/.github/actions/create-git-tag@master
+        with:
+          tag: ${{ needs.metadata.outputs.tag }}
+          tag-message: ${{ needs.metadata.outputs.tag }}
 
   version:
     # Four-component manifest version for every job: a beta keeps its number,
     # a release copies the last beta, so the two never diverge. The resolver
     # also refuses a release when the build code changed since that beta.
-    needs: [resolve, tag]
+    needs: [resolve, metadata]
     runs-on: team-extensions
     timeout-minutes: 15
     permissions:
@@ -132,7 +239,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ needs.resolve.outputs.ref }}
+          ref: ${{ needs.resolve.outputs.sha }}
           fetch-depth: 0 # tags: the beta a release copies
 
       - name: Set up Node.js
@@ -161,7 +268,7 @@ jobs:
       - id: build
         shell: bash
         env:
-          VERSION: ${{ needs.tag.outputs.version }}
+          VERSION: ${{ needs.metadata.outputs.version }}
         # The resolver prints `version=…` itself, so it goes to the output as is.
         run: |
           set -euo pipefail
@@ -174,7 +281,7 @@ jobs:
     # bundle sizes. Runs on the ref being published so a manual dispatch of an
     # older tag is verified too.
     name: Lint, test, locales
-    needs: [resolve, tag]
+    needs: [resolve, metadata]
     runs-on: team-extensions
     timeout-minutes: 45
     permissions:
@@ -183,7 +290,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
         with:
-          ref: ${{ needs.resolve.outputs.ref }}
+          ref: ${{ needs.resolve.outputs.sha }}
 
       - name: Detect publish check capabilities
         id: capabilities
@@ -235,7 +342,7 @@ jobs:
 
       - name: Check critical translations via Docker
         # Betas may ship with incomplete translations, but not invalid ones.
-        if: needs.tag.outputs.release-channel == 'beta' && steps.capabilities.outputs.critical-locales == 'true'
+        if: needs.metadata.outputs.release-channel == 'beta' && steps.capabilities.outputs.critical-locales == 'true'
         run: >-
           DOCKER_BUILDKIT=1 docker build --progress plain
           --target locales-critical-check-output
@@ -245,7 +352,7 @@ jobs:
       - name: Check translations via Docker
         # Betas may ship while translations are still in progress; releases
         # must be fully translated.
-        if: needs.tag.outputs.release-channel == 'release'
+        if: needs.metadata.outputs.release-channel == 'release'
         run: >-
           DOCKER_BUILDKIT=1 docker build --progress plain
           --target locales-check-output
@@ -257,7 +364,7 @@ jobs:
       # own sizes. API endpoints are repository variables passed via env, never
       # interpolated into the shell command.
       - name: Release baseline bundle size check via Docker
-        if: needs.tag.outputs.release-channel == 'beta' && steps.capabilities.outputs.legacy != 'true'
+        if: needs.metadata.outputs.release-channel == 'beta' && steps.capabilities.outputs.legacy != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -276,7 +383,7 @@ jobs:
         if: steps.capabilities.outputs.legacy == 'true'
         shell: bash
         env:
-          CHANNEL: ${{ needs.tag.outputs.release-channel }}
+          CHANNEL: ${{ needs.metadata.outputs.release-channel }}
         run: |
           set -euo pipefail
           DOCKER_BUILDKIT=1 docker build --progress plain \
@@ -309,7 +416,7 @@ jobs:
 
   build:
     name: Build extension artifacts
-    needs: [resolve, tag, version, checks]
+    needs: [resolve, metadata, version, checks]
     runs-on: team-extensions
     # Bound the whole job so a hung Docker build or stuck network call cannot
     # occupy the shared self-hosted runner indefinitely (the AMO-bound
@@ -322,7 +429,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
         with:
-          ref: ${{ needs.resolve.outputs.ref }}
+          ref: ${{ needs.resolve.outputs.sha }}
 
       # The version job resolved the four-component version (X.Y.Z.N) once;
       # it goes into package.json and from there into the manifests,
@@ -343,18 +450,18 @@ jobs:
           path: jwt
           role: extensions-private-adguard-vpn
           secrets: |
-            secret/data/ci-secrets/extensions-private-adguard-vpn UNTRUSTED_certificate-${{ needs.tag.outputs.release-channel }} | CERTIFICATE_PEM ;
+            secret/data/ci-secrets/extensions-private-adguard-vpn UNTRUSTED_certificate-${{ needs.metadata.outputs.release-channel }} | CERTIFICATE_PEM ;
 
       - name: Generate gitignore excludes for source archive
         # Host has .git; Docker context does not. The release source.zip is
         # built in this job; the beta Firefox job generates its own excludes.
-        if: needs.tag.outputs.release-channel == 'release'
+        if: needs.metadata.outputs.release-channel == 'release'
         run: ./scripts/ci/generate-find-excludes.sh gitignore-excludes.txt
 
       - name: Build extension artifacts via Docker
         shell: bash
         env:
-          CHANNEL: ${{ needs.tag.outputs.release-channel }}
+          CHANNEL: ${{ needs.metadata.outputs.release-channel }}
           CERTIFICATE_PEM: ${{ steps.vault-ext.outputs.CERTIFICATE_PEM }}
         run: |
           set -euo pipefail
@@ -382,7 +489,7 @@ jobs:
         id: preview
         shell: bash
         env:
-          CHANNEL: ${{ needs.tag.outputs.release-channel }}
+          CHANNEL: ${{ needs.metadata.outputs.release-channel }}
         run: |
           set -euo pipefail
           # The per-channel set the upload steps publish, one selector per
@@ -427,16 +534,17 @@ jobs:
           # `version` job injected into package.json; the tag alone hides the
           # build number.
           version: ${{ needs.version.outputs.version }}
-          # The `tag` job ran before this one and has already created the tag,
-          # so the action uses it as the changelog link and the link resolves
-          # for the reviewer and for the stores.
-          tag: ${{ needs.tag.outputs.tag }}
-          notes: ${{ needs.tag.outputs.changelog }}
+          # Release metadata is parsed in the `metadata` job, before the tag
+          # exists, and the changelog is bound to the ref resolved by the
+          # `resolve` job, so the review links resolve without a tag.
+          tag: ${{ needs.metadata.outputs.tag }}
+          notes: ${{ needs.metadata.outputs.changelog }}
           files: ${{ steps.preview.outputs.files }}
           changelog-path: CHANGELOG.md
+          changelog-ref: ${{ needs.resolve.outputs.sha }}
           product: AdGuard VPN
           extra-summary-rows: |
-            | Channel | `${{ needs.tag.outputs.release-channel }}` |
+            | Channel | `${{ needs.metadata.outputs.release-channel }}` |
             | Approval | `release-approval` environment |
             | Not gated | `tag` (git tag push) completes before the approval; `build-firefox-beta` (AMO signing on beta), `gh-release` (private release), `create-release` (public draft) and `create-release-firefox` / `gh-release-firefox` (beta Firefox assets) run without the approval |
             | Coverage | ${{ steps.preview.outputs.coverage }} |
@@ -445,7 +553,7 @@ jobs:
       # each artifact contains exactly the deployer module's files.
       # Beta module: chrome.crx + chrome.zip + update.xml.
       - name: Upload static Chrome artifact (beta)
-        if: needs.tag.outputs.release-channel == 'beta'
+        if: needs.metadata.outputs.release-channel == 'beta'
         uses: actions/upload-artifact@v7
         with:
           name: chrome-standalone-beta
@@ -458,7 +566,7 @@ jobs:
 
       # Release module: chrome.zip only.
       - name: Upload static Chrome artifact (release)
-        if: needs.tag.outputs.release-channel == 'release'
+        if: needs.metadata.outputs.release-channel == 'release'
         uses: actions/upload-artifact@v7
         with:
           name: chrome-standalone-release
@@ -469,13 +577,13 @@ jobs:
       - name: Upload Chrome Web Store artifact
         uses: actions/upload-artifact@v7
         with:
-          name: chrome-${{ needs.tag.outputs.release-channel }}
+          name: chrome-${{ needs.metadata.outputs.release-channel }}
           path: artifacts/out/chrome.zip
           if-no-files-found: error
           retention-days: 7
 
       - name: Upload AMO artifact
-        if: needs.tag.outputs.release-channel == 'release'
+        if: needs.metadata.outputs.release-channel == 'release'
         uses: actions/upload-artifact@v7
         with:
           name: firefox-release
@@ -486,7 +594,7 @@ jobs:
           retention-days: 7
 
       - name: Upload Edge artifact
-        if: needs.tag.outputs.release-channel == 'release'
+        if: needs.metadata.outputs.release-channel == 'release'
         uses: actions/upload-artifact@v7
         with:
           name: edge-release
@@ -495,7 +603,7 @@ jobs:
           retention-days: 7
 
       - name: Upload static Firefox artifact
-        if: needs.tag.outputs.release-channel == 'release'
+        if: needs.metadata.outputs.release-channel == 'release'
         uses: actions/upload-artifact@v7
         with:
           name: firefox-standalone-release
@@ -506,7 +614,7 @@ jobs:
       - name: Upload Opera artifact
         uses: actions/upload-artifact@v7
         with:
-          name: opera-${{ needs.tag.outputs.release-channel }}
+          name: opera-${{ needs.metadata.outputs.release-channel }}
           path: artifacts/out/opera.zip
           if-no-files-found: error
           retention-days: 7
@@ -515,7 +623,7 @@ jobs:
       # API endpoints) or approval-notes.txt (internal reviewer notes).
       # Beta assets mirror the Bamboo GitHub deploy: zips + signed CRX.
       - name: Upload release assets artifact (beta)
-        if: needs.tag.outputs.release-channel == 'beta'
+        if: needs.metadata.outputs.release-channel == 'beta'
         uses: actions/upload-artifact@v7
         with:
           name: release-assets-beta
@@ -528,7 +636,7 @@ jobs:
           retention-days: 7
 
       - name: Upload release assets artifact (release)
-        if: needs.tag.outputs.release-channel == 'release'
+        if: needs.metadata.outputs.release-channel == 'release'
         uses: actions/upload-artifact@v7
         with:
           name: release-assets-release
@@ -541,7 +649,7 @@ jobs:
           retention-days: 7
 
       - name: Read AMO approval notes
-        if: needs.tag.outputs.release-channel == 'release'
+        if: needs.metadata.outputs.release-channel == 'release'
         id: approval-notes
         shell: bash
         run: |
@@ -559,7 +667,7 @@ jobs:
         run: rm -rf output artifacts
 
     outputs:
-      channel: ${{ needs.tag.outputs.release-channel }}
+      channel: ${{ needs.metadata.outputs.release-channel }}
       approval-notes: ${{ steps.approval-notes.outputs.notes }}
 
   build-firefox-beta:
@@ -568,8 +676,8 @@ jobs:
     # a long time. Release Firefox is uploaded to the AMO store listing via
     # publish-amo instead (no XPI in this job).
     name: Build Firefox beta artifacts (AMO sign)
-    needs: [resolve, tag, version, checks]
-    if: needs.tag.outputs.release-channel == 'beta'
+    needs: [resolve, metadata, version, checks]
+    if: needs.metadata.outputs.release-channel == 'beta'
     runs-on: team-extensions
     timeout-minutes: 180
     permissions:
@@ -579,7 +687,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
         with:
-          ref: ${{ needs.resolve.outputs.ref }}
+          ref: ${{ needs.resolve.outputs.sha }}
 
       # Same public version as the build job: the XPI manifest and
       # update.json must match it exactly.
@@ -675,7 +783,7 @@ jobs:
   # deploy. See DEPLOYMENT.md, "Publish Workflow" and "Follow-ups".
   approve-release:
     name: Approve release
-    needs: [tag, build]
+    needs: [tag, metadata, build]
     runs-on: team-extensions
     timeout-minutes: 5
     environment: release-approval
@@ -683,7 +791,7 @@ jobs:
     steps:
       - name: Report the approved release
         env:
-          TAG: ${{ needs.tag.outputs.tag }}
+          TAG: ${{ needs.metadata.outputs.tag }}
         run: echo "${TAG} is approved, the deploy jobs now wait for the release manager."
 
   deploy-static-chrome:
@@ -734,7 +842,7 @@ jobs:
     # Submits the Chrome build to the Chrome Web Store (beta or release
     # listing). Notification is handled by the notify-* jobs below
     # (slack-channel is empty to avoid a duplicate message).
-    needs: [tag, build, approve-release]
+    needs: [tag, metadata, build, approve-release]
     uses: AdGuardSoftwareLimited/actions/.github/workflows/deploy-to-chrome-web-store.yml@master
     with:
       team: extensions
@@ -751,7 +859,7 @@ jobs:
       staged: true
       slack-channel: ''
       product: AdGuard VPN
-      version-title: ${{ needs.tag.outputs.tag }}
+      version-title: ${{ needs.metadata.outputs.tag }}
     # `id-token: write` — Vault JWT/OIDC for Chrome credentials
     # `contents: read` — download artifact
     permissions:
@@ -761,7 +869,7 @@ jobs:
   publish-amo:
     # Release only — listed AMO upload with source archive (Bamboo
     # adguard-vpn-amo).
-    needs: [tag, build, approve-release]
+    needs: [tag, metadata, build, approve-release]
     if: needs.build.outputs.channel == 'release'
     uses: AdGuardSoftwareLimited/actions/.github/workflows/deploy-to-firefox-addons.yml@master
     with:
@@ -773,7 +881,7 @@ jobs:
       approval-notes: ${{ needs.build.outputs.approval-notes }}
       slack-channel: ''
       product: AdGuard VPN
-      version-title: ${{ needs.tag.outputs.tag }}
+      version-title: ${{ needs.metadata.outputs.tag }}
       listing-url: https://addons.mozilla.org/firefox/addon/adguard-vpn/
     permissions:
       contents: read
@@ -781,7 +889,7 @@ jobs:
 
   publish-edge:
     # Release only — Edge Add-ons (Bamboo adguard-vpn-edge).
-    needs: [tag, build, approve-release]
+    needs: [tag, metadata, build, approve-release]
     if: needs.build.outputs.channel == 'release'
     uses: AdGuardSoftwareLimited/actions/.github/workflows/deploy-to-edge-addons.yml@master
     with:
@@ -792,7 +900,7 @@ jobs:
       product-id: 877b4e78-9705-441e-92e4-64bc88f26834
       slack-channel: ''
       product: AdGuard VPN
-      version-title: ${{ needs.tag.outputs.tag }}
+      version-title: ${{ needs.metadata.outputs.tag }}
       listing-url: https://microsoftedge.microsoft.com/addons/detail/adguard-vpn/bkcoaehlnhbggcbmohegigjfgfdiihmp
     permissions:
       contents: read
@@ -803,12 +911,12 @@ jobs:
     # record) with the same tag, changelog, and channel assets as the public
     # mirror draft. Published (not a draft) and not gated: the draft keeps the
     # review flow. Forward-only: enabled from the next release on.
-    needs: [tag, build]
+    needs: [tag, metadata, build]
     uses: AdGuardSoftwareLimited/actions/.github/workflows/create-gh-release.yml@master
     with:
       team: extensions
-      tag_name: ${{ needs.tag.outputs.tag }}
-      body: ${{ needs.tag.outputs.changelog }}
+      tag_name: ${{ needs.metadata.outputs.tag }}
+      body: ${{ needs.metadata.outputs.changelog }}
       artifact_name: release-assets-${{ needs.build.outputs.channel }}
       prerelease: ${{ needs.build.outputs.channel == 'beta' }}
     # `contents: write` — create the release (and download the run artifact)
@@ -821,13 +929,13 @@ jobs:
     # GitHub Release draft on the public mirror (Octopass), not this private
     # repo. It waits for neither approval: a draft is not public, and
     # publishing it stays a manual step.
-    needs: [tag, build]
+    needs: [tag, metadata, build]
     uses: AdGuardSoftwareLimited/actions/.github/workflows/create-gh-release.yml@master
     with:
       team: extensions
       target_repo: AdguardTeam/AdGuardVPNExtension
-      tag_name: ${{ needs.tag.outputs.tag }}
-      body: ${{ needs.tag.outputs.changelog }}
+      tag_name: ${{ needs.metadata.outputs.tag }}
+      body: ${{ needs.metadata.outputs.changelog }}
       artifact_name: release-assets-${{ needs.build.outputs.channel }}
       draft: true
       prerelease: ${{ needs.build.outputs.channel == 'beta' }}
@@ -840,13 +948,13 @@ jobs:
     # Attaches Firefox beta artifacts to the existing draft (same tag) after
     # AMO signing, without publishing it. Depends on create-release so the
     # two jobs never race to create the same release.
-    needs: [tag, build-firefox-beta, create-release]
+    needs: [tag, metadata, build-firefox-beta, create-release]
     uses: AdGuardSoftwareLimited/actions/.github/workflows/create-gh-release.yml@master
     with:
       team: extensions
       target_repo: AdguardTeam/AdGuardVPNExtension
-      tag_name: ${{ needs.tag.outputs.tag }}
-      body: ${{ needs.tag.outputs.changelog }}
+      tag_name: ${{ needs.metadata.outputs.tag }}
+      body: ${{ needs.metadata.outputs.changelog }}
       artifact_name: release-assets-firefox-beta
       draft: true
       prerelease: true
@@ -857,12 +965,12 @@ jobs:
   gh-release-firefox:
     # Attaches the signed Firefox beta assets to the private release (same
     # tag), mirroring create-release-firefox for the public draft.
-    needs: [tag, gh-release, build-firefox-beta]
+    needs: [tag, metadata, gh-release, build-firefox-beta]
     uses: AdGuardSoftwareLimited/actions/.github/workflows/create-gh-release.yml@master
     with:
       team: extensions
-      tag_name: ${{ needs.tag.outputs.tag }}
-      body: ${{ needs.tag.outputs.changelog }}
+      tag_name: ${{ needs.metadata.outputs.tag }}
+      body: ${{ needs.metadata.outputs.changelog }}
       artifact_name: release-assets-firefox-beta
       prerelease: true
     permissions:
@@ -873,6 +981,7 @@ jobs:
     name: Notify (success)
     needs:
       - tag
+      - metadata
       - build
       - gh-release
       - create-release
@@ -919,7 +1028,7 @@ jobs:
         with:
           channel: '#adguard-extension-vcs'
           message: >-
-            :white_check_mark: *vpn-extension* *${{ needs.tag.outputs.tag }}*
+            :white_check_mark: *vpn-extension* *${{ needs.metadata.outputs.tag }}*
             published (channel: ${{ needs.build.outputs.channel }}) —
             CWS version waits for a manual publish after review —
             GitHub Release draft ready for manual publication —
@@ -931,6 +1040,7 @@ jobs:
     name: Notify (failure)
     needs:
       - tag
+      - metadata
       - version
       - checks
       - build
@@ -942,10 +1052,14 @@ jobs:
       - deploy-static-firefox-release
       - publish-amo
       - publish-edge
-    # `tag` must succeed so we have a version to report. A rejected approval
-    # skips the deploy jobs, so it is reported here too.
+    # `metadata` must succeed so we have a version to report; `tag` may be
+    # skipped when an earlier build step failed. A rejected approval skips the
+    # deploy jobs, so it is reported here too.
     if: >-
-      always() && needs.tag.result == 'success' && (
+      always() &&
+      needs.metadata.result == 'success' &&
+      (needs.tag.result == 'success' ||
+       needs.tag.result == 'skipped') && (
         needs.version.result != 'success' ||
         needs.checks.result != 'success' ||
         needs.build.result != 'success' ||
@@ -972,7 +1086,7 @@ jobs:
         with:
           channel: '#adguard-extension-vcs'
           message: >-
-            :cross-mark: *vpn-extension* *${{ needs.tag.outputs.tag }}*
+            :cross-mark: *vpn-extension* *${{ needs.metadata.outputs.tag }}*
             deploy failed (version: ${{ needs.version.result }},
             checks: ${{ needs.checks.result }},
             build: ${{ needs.build.result }},
@@ -989,14 +1103,15 @@ jobs:
 
   notify-tag-failure:
     name: Notify (tag failure)
-    needs: [resolve, tag]
+    needs: [resolve, metadata, tag]
     # failure or cancelled — a plain `!= 'success'` would also fire when the
-    # job was skipped (e.g. a plain PR close), which is not an error. A
-    # failed resolve is included explicitly: tag is then skipped, so without
-    # this branch a broken resolve would fail the whole run silently.
+    # job was skipped (e.g. a plain PR close), which is not an error. A failed
+    # resolve or metadata is included explicitly: tag is then skipped, so
+    # without these branches the run would fail silently.
     if: >-
       always() && (
         needs.resolve.result == 'failure' ||
+        needs.metadata.result == 'failure' ||
         needs.tag.result == 'failure' ||
         needs.tag.result == 'cancelled'
       )
@@ -1012,19 +1127,23 @@ jobs:
         with:
           channel: '#adguard-extension-vcs'
           message: >-
-            :cross-mark: *vpn-extension* release failed at the resolve/tag
-            step (resolve: ${{ needs.resolve.result }},
+            :cross-mark: *vpn-extension* release failed at the resolve/metadata/tag step
+            (resolve: ${{ needs.resolve.result }},
+            metadata: ${{ needs.metadata.result }},
             tag: ${{ needs.tag.result }}) —
             <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|run>
           color: danger
 
   notify-firefox-beta-success:
     name: Notify Firefox beta (success)
-    needs: [tag, build-firefox-beta, deploy-static-firefox-beta, create-release-firefox, gh-release-firefox]
+    needs: [tag, metadata, build-firefox-beta, deploy-static-firefox-beta, create-release, create-release-firefox, gh-release, gh-release-firefox]
     if: >-
-      always() && needs.tag.result == 'success' &&
+      always() && needs.metadata.result == 'success' &&
+      needs.tag.result == 'success' &&
       needs.build-firefox-beta.result == 'success' &&
       needs.deploy-static-firefox-beta.result == 'success' &&
+      needs.create-release.result == 'success' &&
+      needs.gh-release.result == 'success' &&
       needs.create-release-firefox.result == 'success' &&
       needs.gh-release-firefox.result == 'success'
     runs-on: team-extensions
@@ -1039,24 +1158,32 @@ jobs:
         with:
           channel: '#adguard-extension-vcs'
           message: >-
-            :fox_face: *vpn-extension* *${{ needs.tag.outputs.tag }}*
+            :fox_face: *vpn-extension* *${{ needs.metadata.outputs.tag }}*
             Firefox beta signed via AMO and deployed to static.adtidy.net —
             <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|run>
           color: good
 
   notify-firefox-beta-failure:
     name: Notify Firefox beta (failure)
-    needs: [tag, build-firefox-beta, approve-release, deploy-static-firefox-beta, create-release-firefox, gh-release-firefox]
-    # `tag` must succeed so we have a version to report; on release tags the
-    # Firefox beta chain is skipped legitimately. Without the release
-    # approval the static deploy is skipped on purpose: notify-failure
-    # reports that, it is not a signing problem.
+    needs: [tag, metadata, build-firefox-beta, approve-release, deploy-static-firefox-beta, create-release, create-release-firefox, gh-release, gh-release-firefox]
+    # `metadata` must succeed so we have a release tag to report; `tag` must
+    # succeed before the release-attachment results can count as Firefox beta
+    # failures. Each attachment failure counts only when its main release job
+    # succeeded, because a main public draft or private release failure alone
+    # is not a Firefox beta failure and belongs to notify-failure. A tag or
+    # build failure belongs to notify-failure or notify-tag-failure. On
+    # release tags the Firefox beta chain is skipped legitimately. Without
+    # the release approval the static deploy is skipped on purpose:
+    # notify-failure reports that, it is not a signing problem.
     if: >-
-      always() && needs.tag.result == 'success' &&
+      always() && needs.metadata.result == 'success' &&
       needs.build-firefox-beta.result != 'skipped' && (
         needs.build-firefox-beta.result != 'success' ||
-        needs.create-release-firefox.result != 'success' ||
-        needs.gh-release-firefox.result != 'success' ||
+        (needs.tag.result == 'success' && (
+          (needs.create-release.result == 'success' &&
+           needs.create-release-firefox.result != 'success') ||
+          (needs.gh-release.result == 'success' &&
+           needs.gh-release-firefox.result != 'success'))) ||
         (needs.approve-release.result == 'success' &&
          needs.deploy-static-firefox-beta.result != 'success')
       )
@@ -1072,7 +1199,7 @@ jobs:
         with:
           channel: '#adguard-extension-vcs'
           message: >-
-            :fox_face: *vpn-extension* *${{ needs.tag.outputs.tag }}*
+            :fox_face: *vpn-extension* *${{ needs.metadata.outputs.tag }}*
             Firefox beta build/signing incomplete
             (build-ff: ${{ needs.build-firefox-beta.result }},
             deploy-ff: ${{ needs.deploy-static-firefox-beta.result }},
