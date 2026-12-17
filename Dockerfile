@@ -1,7 +1,7 @@
 # ============================================================================
 # Base image with system dependencies
 # ============================================================================
-FROM adguard/node-ssh:22.23--0 AS base
+FROM adguard/node-ssh:22.23--1 AS base
 SHELL ["/bin/bash", "-lc"]
 
 RUN apt-get update \
@@ -13,15 +13,15 @@ RUN git config --global --add safe.directory '*'
 
 WORKDIR /extension
 
-ENV npm_config_store_dir=/pnpm-store
+ENV pnpm_config_store_dir=/pnpm-store
 
 # ============================================================================
 # Stage: deps
-# Cached until package.json/pnpm-lock.yaml changes
+# Cached until package.json/pnpm-lock.yaml/pnpm-workspace.yaml changes
 # ============================================================================
 FROM base AS deps
 
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
 RUN --mount=type=cache,target=/pnpm-store,id=vpn-extension-pnpm \
     pnpm install \
@@ -82,8 +82,9 @@ COPY --from=unit-tests /out/ /
 # ============================================================================
 # Stage: e2e-browsers
 # Installs the Playwright browsers of the nightly E2E suite.
-# Depends only on package.json/pnpm-lock.yaml, so the browsers are reused
-# until the lockfile changes and source changes do not invalidate them.
+# Depends only on package.json/pnpm-lock.yaml/pnpm-workspace.yaml, so the
+# browsers are reused until these files change and source changes do not
+# invalidate them.
 # ============================================================================
 FROM deps AS e2e-browsers
 
@@ -402,7 +403,7 @@ COPY --from=firefox-beta-build /out/artifacts/ /
 # never land in an image layer).
 # Uses adguard/extension-builder image which has go-webext pre-installed.
 # ============================================================================
-FROM adguard/extension-builder:22.23--0.4.1--0 AS firefox-beta-sign
+FROM adguard/extension-builder:22.23--0.4.1--1 AS firefox-beta-sign
 
 WORKDIR /sign
 

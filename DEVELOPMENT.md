@@ -11,7 +11,7 @@ Extension.
 | Tool | Version | Notes |
 |------|---------|-------|
 | [Node.js](https://nodejs.org/) | 22.23.5 | Use [nvm](https://github.com/nvm-sh/nvm) to manage versions |
-| [pnpm](https://pnpm.io/) | 10.x | Package manager |
+| [pnpm](https://pnpm.io/) | 12.26.0 | Package manager |
 | [Git](https://git-scm.com/) | Latest | Version control |
 
 > **Warning**: Node.js 24 is not supported. Node 24 introduced breaking changes
@@ -539,10 +539,10 @@ nvm use  # Uses version from .nvmrc
 **Solution**: Install pnpm globally:
 
 ```bash
-npm install -g pnpm
+npm install -g pnpm@12.26.0
 # or
 corepack enable
-corepack prepare pnpm@latest --activate
+corepack prepare pnpm@12.26.0 --activate
 ```
 
 ### ESLint Errors on Import Order

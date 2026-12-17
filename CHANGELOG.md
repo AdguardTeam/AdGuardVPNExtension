@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- Changed the package manager to pnpm 12.26.0 (required range
+  `>=12.26.0 <13`) to include the fix for CVE-2026-55698.
+
 ## [2.13.0] - 2026-12-11
 
 ## [2.13.0-beta.4] - 2026-12-10

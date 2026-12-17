@@ -3,3 +3,28 @@
 minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
   - '@adguard/*'
+
+# AG-63491: pnpm 11 and later ignore "engine-strict" in .npmrc.
+# engineStrict makes pnpm fail when Node.js is outside the engines range.
+engineStrict: true
+
+# AG-63491: pnpm 11 and later ignore the "pnpm" field in package.json,
+# so the overrides live here.
+overrides:
+  '@protobufjs/inquire': 1.1.2
+
+# AG-63491: pnpm 11 and later do not run dependency build scripts unless
+# the package is listed here. strictDepBuilds is true by default: a package
+# with a build script that is not listed fails the install.
+strictDepBuilds: true
+allowBuilds:
+  # postinstall.js selects the platform binding that the rspack/SWC build
+  # loads at runtime, so the script must run.
+  '@swc/core': true
+  # postinstall.js links the platform binary that rspack and vitest use.
+  esbuild: true
+  # postinstall.js only prints a version-scheme warning. Nothing to build.
+  protobufjs: false
+  # macOS-only optional dependency. The tarball already contains the
+  # prebuilt fsevents.node, and CI runs on Linux. Never build it.
+  fsevents: false
