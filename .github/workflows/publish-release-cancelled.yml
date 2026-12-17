@@ -1,0 +1,47 @@
+name: Publish release cancelled
+
+# Reports a cancelled Publish release run to Slack. Fires on every completed
+# Publish release run; the job runs only for a cancelled run started by
+# workflow_dispatch or by a release-bump PR, so non-release PR closes stay
+# silent and a run cancelled while pending (no jobs started) is still
+# reported.
+on:
+  workflow_run:
+    workflows: [Publish release]
+    types: [completed]
+
+jobs:
+  notify-cancelled:
+    name: Notify (cancelled)
+    if: >-
+      github.event.workflow_run.conclusion == 'cancelled' &&
+      (github.event.workflow_run.event == 'workflow_dispatch' ||
+       (github.event.workflow_run.event == 'pull_request' &&
+        startsWith(github.event.workflow_run.head_branch, 'release-bump/')))
+    runs-on: team-extensions
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Sanitize display title
+        id: sanitize
+        shell: bash
+        env:
+          DISPLAY_TITLE: ${{ github.event.workflow_run.display_title }}
+        run: |
+          set -euo pipefail
+          # Drop line breaks and truncate the raw title first, then escape
+          # Slack markup characters so the notification cannot be broken.
+          raw="$(printf '%s' "${DISPLAY_TITLE}" | tr -d '\r\n')"
+          raw="${raw:0:100}"
+          title="$(printf '%s' "${raw}" \
+            | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g')"
+          printf 'title=%s\n' "${title}" >> "$GITHUB_OUTPUT"
+
+      - name: Send Slack notification
+        uses: AdGuardSoftwareLimited/actions/actions/slack@master
+        with:
+          channel: '#adguard-extension-vcs'
+          color: danger
+          message: ':x: *${{ github.repository }}* *Publish release* cancelled: ${{ steps.sanitize.outputs.title }} (event: ${{ github.event.workflow_run.event }}, run_id: ${{ github.event.workflow_run.id }}) — <${{ github.event.workflow_run.html_url }}|run>'

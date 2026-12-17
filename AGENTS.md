@@ -56,8 +56,8 @@ AdGuard's VPN infrastructure.
 ├── Dockerfile                # Multi-stage Docker build used by CI
 ├── DEPLOYMENT.md             # Deployment / CI reference
 ├── .github/workflows/        # GitHub Actions: ci, cleanup-merged-branch,
-│                             # prepare-release, publish-release, mirror,
-│                             # e2e-nightly
+│                             # prepare-release, publish-release,
+│                             # publish-release-cancelled, mirror, e2e-nightly
 ├── scripts/                  # CI helper scripts (scripts/ci/); the decisions
 │                             # of e2e-nightly.yml are in scripts/ci/e2e-nightly/
 ├── package.json              # Project dependencies

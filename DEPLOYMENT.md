@@ -22,6 +22,7 @@ GitHub Release draft on the public `AdguardTeam/AdGuardVPNExtension` mirror.
   - [Publish Workflow](#publish-workflow)
     - [Release approvals](#release-approvals)
     - [Workflow artifacts](#workflow-artifacts)
+    - [Cancelled run notifications](#cancelled-run-notifications)
   - [Failure recovery](#failure-recovery)
   - [Mirror](#mirror)
   - [Merged Branch Cleanup](#merged-branch-cleanup)
@@ -239,6 +240,16 @@ The name describes the way of distribution, not the manifest version.
 `chrome-<channel>` and `chrome-standalone-<channel>` both carry the MV3
 `chrome.zip`.
 
+#### Cancelled run notifications
+
+**File:** `.github/workflows/publish-release-cancelled.yml`
+
+A `workflow_run` observer on `Publish release` (`completed`). When a
+`Publish release` run started by `workflow_dispatch` or by a `release-bump/*`
+PR is cancelled, the `Notify (cancelled)` job sends an alert to
+`#adguard-extension-vcs` with the event, run ID and run link. Other runs,
+including non-release PR closes, skip the job without a message.
+
 ### Failure recovery
 
 - Prefer **Re-run failed jobs**, not **Re-run all jobs**. Re-running
@@ -262,7 +273,9 @@ The name describes the way of distribution, not the manifest version.
 - Publish runs are serialized (`cancel-in-progress: false`). A hung
   Firefox sign holds the next publish until it finishes or times out
   (job cap 180 minutes). A run that waits for an approval holds the next
-  publish too.
+  publish too. Non-release PR closes get a unique per-run concurrency
+  group, so they do not occupy the release queue and cannot replace a
+  pending release run.
 - A rejected `release-approval` fails the run before any deploy. The tag
   already exists by then, and the private release may exist too: `gh-release`
   runs after the build and tag and is not gated by the approval.

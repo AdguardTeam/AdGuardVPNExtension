@@ -37,7 +37,11 @@ on:
 # run in parallel and race on the same beta/production environments and the
 # same store listings. An in-flight release is never cancelled.
 concurrency:
-  group: publish-release-${{ github.repository }}
+  # The group predicate repeats jobs.resolve.if, including the hardcoded
+  # release bot user ID 285975488. GitHub evaluates workflow-level
+  # concurrency.group before the job if, so non-release runs get their own
+  # group and cannot replace a pending release run.
+  group: ${{ (github.event_name == 'workflow_dispatch' || (github.event.pull_request.merged == true && startsWith(github.event.pull_request.head.ref, 'release-bump/') && github.event.pull_request.user.id == 285975488)) && format('publish-release-{0}', github.repository) || format('publish-release-skipped-{0}', github.run_id) }}
   cancel-in-progress: false
 
 # Production API endpoints baked into the published build. They live in
@@ -55,9 +59,11 @@ jobs:
     name: Resolve publish ref
     runs-on: team-extensions
     timeout-minutes: 5
-    # Same gate as the tag job: on a plain PR close (not a merged
-    # release-bump PR) the whole pipeline no-ops, so don't spin up a
-    # shared runner just to resolve a ref nobody will use.
+    # On a plain PR close (not a merged release-bump PR) the whole pipeline
+    # no-ops, so don't spin up a shared runner just to resolve a ref nobody
+    # will use. The tag job has no if of its own: it is skipped only through
+    # needs. Keep this predicate in sync with concurrency.group, which repeats
+    # it to pick the release group.
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.pull_request.merged == true &&
@@ -995,7 +1001,7 @@ jobs:
       - create-release-firefox
       - gh-release-firefox
     if: >-
-      always() &&
+      !cancelled() &&
       needs.tag.result == 'success' &&
       needs.build.result == 'success' &&
       needs.gh-release.result == 'success' &&
@@ -1056,7 +1062,7 @@ jobs:
     # skipped when an earlier build step failed. A rejected approval skips the
     # deploy jobs, so it is reported here too.
     if: >-
-      always() &&
+      !cancelled() &&
       needs.metadata.result == 'success' &&
       (needs.tag.result == 'success' ||
        needs.tag.result == 'skipped') && (
@@ -1104,12 +1110,13 @@ jobs:
   notify-tag-failure:
     name: Notify (tag failure)
     needs: [resolve, metadata, tag]
-    # failure or cancelled — a plain `!= 'success'` would also fire when the
-    # job was skipped (e.g. a plain PR close), which is not an error. A failed
-    # resolve or metadata is included explicitly: tag is then skipped, so
-    # without these branches the run would fail silently.
+    # failure or cancelled job — a plain `!= 'success'` would also fire when
+    # the job was skipped (e.g. a plain PR close), which is not an error. A
+    # failed resolve or metadata is included explicitly: tag is then skipped,
+    # so without these branches the run would fail silently. A cancelled run
+    # is reported by the workflow_run observer, not here.
     if: >-
-      always() && (
+      !cancelled() && (
         needs.resolve.result == 'failure' ||
         needs.metadata.result == 'failure' ||
         needs.tag.result == 'failure' ||
@@ -1138,7 +1145,7 @@ jobs:
     name: Notify Firefox beta (success)
     needs: [tag, metadata, build-firefox-beta, deploy-static-firefox-beta, create-release, create-release-firefox, gh-release, gh-release-firefox]
     if: >-
-      always() && needs.metadata.result == 'success' &&
+      !cancelled() && needs.metadata.result == 'success' &&
       needs.tag.result == 'success' &&
       needs.build-firefox-beta.result == 'success' &&
       needs.deploy-static-firefox-beta.result == 'success' &&
@@ -1176,7 +1183,7 @@ jobs:
     # the release approval the static deploy is skipped on purpose:
     # notify-failure reports that, it is not a signing problem.
     if: >-
-      always() && needs.metadata.result == 'success' &&
+      !cancelled() && needs.metadata.result == 'success' &&
       needs.build-firefox-beta.result != 'skipped' && (
         needs.build-firefox-beta.result != 'success' ||
         (needs.tag.result == 'success' && (
